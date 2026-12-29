@@ -1,6 +1,10 @@
-# Wildforge · Asterwake Basin v4
+# Wildforge · Asterwake Basin v5 · First migrations
 
 Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and face bosses that move like chess pieces. Between expeditions, tend crops at home or open Creator to build your own world.
+
+**Ten new families are waiting in Fernvale, Mothpine, Brindle Quay and Reedwater.** Each has two forms with separate field and battle artwork. In a fresh adventure, head south of the training court to find Bramblet, or follow the orchard path behind Orla to Rootjaw.
+
+**Already playing?** Continue keeps your saved maps and roster. To try the new encounters without replacing your project, [open the alpha preview](https://sedna11infinity.github.io/Wildforge/preview.html). It uses separate saves and controls. The title screen links to a single-file offline download. Back up your adventure before importing a different project.
 
 ## Start playing
 
@@ -22,6 +26,23 @@ Open the game link below on a desktop browser, or download `index.html` and open
 | H | Return to automatic targeting |
 
 Use **Esc → Settings → Controls** to change bindings. Running keeps the same dungeon turn rules and duel timing.
+
+## Field guide
+
+Seeing a wild monster reveals its name and a habitat hint. Catch it to read the full entry. In Team, choose a monster to see its passive and evolution requirements. A level-up checks all requirements after learning moves. If you miss one, try again at the next level. Evolution keeps held equipment.
+
+| Family | Where to look |
+| --- | --- |
+| Bramblet → Briarook | Fernvale’s southern meadow |
+| Nubbuck → Crownstride | Grass south of the eastern trail entrance in Mothpine |
+| Petalisk → Rosalisk | Pink clover on Mothpine’s east bank |
+| Sporeling → Postmorel | Violet caps west of the bridge. Recover the brass lens and learn Quickstep. |
+| Hushwing → Vesperlace | Blue bells east of the bridge after finding the lens |
+| Rootjaw → Plowtusk | Behind the orchard. Give Rootjaw an Ember fang. |
+| Glintfinch → Heliokite | Help Pip in the observatory, then check the roost just east of the door. Either choice works. |
+| Mossbell → Carilloom | Pick a Sunberry at home and follow the sound south. Put Mossbell in the lead before planting for an extra crop. |
+| Shellwake → Harborcoil | Clear the wire at the west nets, then check the pier tip. Give Shellwake a Shell charm. |
+| Eelume → Voltafin | Open the spillway, then search southwest of the brass dial in Reedwater. |
 
 ## Trainer paths and new stories
 
@@ -47,6 +68,10 @@ In **Creator → Dungeon**, adjust targeting, positioning, damage, pursuit, visi
 Under **Moves**, choose tile range and who can use each move automatically.
 
 ## Create a world
+
+- **Forms** → **Ecology and growth** edits habitat hints, lore, capture and XP rates, passives and eligibility for random dungeon encounters. Select an evolution target to add move, quest and equipment requirements. Unique form IDs preserve lineage across renames.
+- **Events** → **Wild grass** assigns a regional encounter pool. Add species with relative weights. Only unlocked rows participate. A Wild tile can override this list across maps. Remove all tile rows to inherit the region again.
+- **Events** → **Wild** → **Appear on flag** keeps an encounter hidden and the tile passable until its flag is set. To make a harvest unlock a visitor, give a crop a **Harvest flag** in Farming, add a first harvest message, and use the same flag on the visitor.
 
 Switch to **Creator** to edit terrain, encounters, forms, moves, types, and classes. Choose **Player** for your character, **Events** for an NPC or trainer on a map tile, or **Forms** for a monster.
 
@@ -118,9 +143,9 @@ Creator → Farming adds species and edits growth, soil, yield, thresholds, thre
 
 The offline engine, editor and default content share one HTML file. Maps use 16-pixel logical tiles, three layers and separate event records. The coast generator creates ordinary editable maps. Project data includes crops, supplies, balance settings, artwork and authored events. The adventure tracks party, reserves, inventory, equipment, flags, moving stones, dungeon state, claimed site, gardens and home layouts.
 
-The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2 and v3. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
+The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2, v3 and v4. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
 
-Limitations include one active project per browser origin, fixed supply roles and room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
+Limitations include one active project per edition in each browser profile, fixed supply roles and room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
 
 ## Saves and sharing
 
