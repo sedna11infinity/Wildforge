@@ -1,4 +1,4 @@
-# Wildforge · Orchard Coast v2
+# Wildforge · Asterwake Basin v3
 
 Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and face bosses that move like chess pieces. Between expeditions, tend crops at home or open Creator to build your own world.
 
@@ -35,16 +35,31 @@ Switch to **Creator** to edit terrain, encounters, forms, moves, types, and clas
 3. Put the idle pose first in the walk cycle. Preview the animation and choose **Apply & save**.
 4. For players and NPCs, add a separate run cycle if you like. Missing run directions reuse walk frames at a faster pace. NPCs can play a pose in place. Monster battle artwork stays independent.
 
+## Asterwake Basin v3
+
+This release expands the Orchard Coast adventure with 16 interconnected maps, a discovery chart and new side quests. The first chapter ends with the Lantern Mine expedition. The larger Meridian story, trainer skill trees and expanded monster families are still in development.
+
+Existing saves retain their original maps and quests. **To try the new world without replacing your own, open the game in a separate browser profile.** Make a full Backup before changing projects. Private windows typically discard saves when closed.
+
 ## Play the Orchard Coast
 
 Choose **Start adventure** in a fresh browser profile. In Fernvale walk six steps east and five north. Press Esc → Navigator to see your next objective and the exits for your current map. Approach characters, counters, doors and stones by walking into them.
 
 1. Follow the west road out of Brindle Quay. Find the monster just north of the Mothpine path. Weaken it and choose Bag → Catch. A full team sends captures to reserves.
-2. Collect the brass lens beside the path. Return to the resident at the crossroads for payment. The red roof offers free healing and the blue market sells tonics.
+2. Collect the brass lens beside the path. Bring it to Vale at the Quay crossroads to relight the beacon and open Bell Arena. The red roof offers free healing and the blue market sells tonics.
 3. Challenge the violet-roofed Bell Arena to learn Heave. Heal before continuing. Walk north through Glass Dunes and speak to the listener near its north exit to learn Echo.
-4. In Cobalt Ridge, push the stone west and walk around it to the tunnel. Reset displaced stones under Settings if needed. In Lantern Mine, approach the hollow twice to reveal and enter it.
+4. In Cobalt Ridge, push the stone four tiles west along the rail and walk around its north side to reach the tunnel. Reset displaced stones under Settings if needed. In Lantern Mine, approach the hollow twice to reveal and enter it.
 5. Move with WASD in dungeons. The arrows aim. Find the stairs, collect the Ash Key on the third floor and defeat the guardian. In a duel, use Bolt in line and Cleave at close range. The red squares forecast danger.
 6. Approach the cleared entrance to claim or visit the base. Moving your base reopens the previous dungeon and retains its stored garden and furnishings. Establish a farm, then return to the keeper east of the quay cottage for the closing reward.
+
+### Side trips
+
+- **Fernvale** — Visit Orla near the orchard. Choose Star fruit in your cottage, switch from Starter seed to Replant fruit and select a soil bed. The forecast reflects your soil and the extra yield. Across the river, visit the observatory to help Sol decipher a journal.
+- **Mothpine** — Check the timber near the western bank. Repair the upstream crossing for access to the spring kit.
+- **Brindle Quay** — Search the western nets, repair the ferry bell with Ivo and visit Tess at Low Tide Inn. Bram works under the hammer sign across the docks.
+- **Glass Dunes** — Rest at the striped awning. Learn Echo from Iria and search the eastern ruins for a resonator.
+- **Cobalt Ridge** — Listen to Tern before you slide onto the western shelf. Bring the notes to Venn at the far end of the long ice run.
+- **Reedwater** — Cross the causeway to the blue research station. Linn knows how to open the spillway and reach the submerged path.
 
 Esc → Team controls individual followers. Bag holds the armory and unlocked class refuge. The original cottage is two steps west of the Fernvale spawn. Existing projects keep their maps and events. **New adventure restarts the open world**, so use a fresh browser profile to try the new campaign alongside an older version. Alternatively, in a backed-up older project select a free entrance with open ground below in Events and choose **Connect Brindle Quay** to add the new region.
 
@@ -61,6 +76,12 @@ Open World creator → Events. Use **Backup** before replacing anything. **Blank
 
 Choose Adventure. Try moving east before learning Lift. Walk north into the tutor, east to push the stone, then north twice. You should receive exactly one reward. To add a quest to Navigator, supply an Objective, Sequence and Set flag. Use matching flag and ability names, including capitalization. Requirements are combined. A trainer grants its rewards after victory.
 
+### Terrain and events
+
+Tiles offers single-tile painting, round brushes, an editable 5×5 tip and connected flood fill. Drag to paint or right-drag to erase. Undo and Redo apply to terrain. Copy area takes two opposite corners and stores all three layers in a reusable stamp up to 16×16. Event logic stays in place. Use Fit or 2× through 8× in Tiles and Events. Choose Pan to drag the map, then switch back to editing.
+
+In Events, choose a Navigator chart and position, then connect regions with gates. Choose an Outfit for a resident or supply your own walking sheet. Cover tile shows a selected graphic in place of an event. For a floodgate, place a walkable bridge, add a blocking NPC covered by Pond and enter a flag name under Remove on flag. Give a nearby control the same Set flag value. Activate the control in Adventure to expose the crossing.
+
 Use **+ Map** for a destination. Place a Gate with its destination map, column and row. Add a return gate separately. Keep arrival tiles clear. A Hollow can require a learned ability. Under Floors and rewards, choose a fixed enemy or the shared pool, room categories, healing, treasure and guardian set. Key and boss rooms stay mandatory. The Dungeon tab adjusts party behavior, vision and enemy difficulty. Items adjusts starting quantities, supply descriptions, economy, XP and equipment multipliers.
 
 ## Grow your own supplies
@@ -75,7 +96,7 @@ Creator → Farming adds species and edits growth, soil, yield, thresholds, thre
 
 The offline engine, editor and default content share one HTML file. Maps use 16-pixel logical tiles, three layers and separate event records. The coast generator creates ordinary editable maps. Project data includes crops, supplies, balance settings, artwork and authored events. The adventure tracks party, reserves, inventory, equipment, flags, moving stones, dungeon state, claimed site, gardens and home layouts.
 
-This release passed 414 original regression checks, 20 harvest checks and a 26-transition audit across 12 maps. Separate Edge tests played the campaign from scratch and built the small adventure above through Creator controls. The campaign test followed discovered floor tiles, defeated the guardian, farmed at the claimed base, finished the quest and restored a full backup. These runs do not exhaust all procedural layouts or class combinations.
+The v3 test suite uses fresh Edge profiles. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
 
 Limitations include one active project per browser origin, fixed supply roles and room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
 

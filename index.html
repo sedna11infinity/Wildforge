@@ -1210,15 +1210,18 @@ function grow(){
   plot.left=Math.max(limit,plot.left-rate)
  }
 }
+function plantingPlan(plant,soil,fruit){
+ const bonus=fruit?1:0
+ return {duration:Math.ceil(plant.steps*(soil===plant.soil?1:1.25)),bonus,amount:plant.yieldCount+bonus}
+}
 function tend(i){
  if(!atHome())return
  const plots=privateBed(),bed=plots[i],p=w.plants[bed?.id??seedChoice]
  if(!p)return
  if(!bed){
-  const item=produceId(seedChoice),bonus=replant?1:0
+  const item=produceId(seedChoice),{duration,bonus}=plantingPlan(p,soilChoice,replant)
   if(bonus&&!bag[item]){homeNote='No fruit left. Choose starter seed.';menuView();return}
   if(bonus)bag[item]--
-  const duration=Math.ceil(p.steps*(soilChoice===p.soil?1:1.25))
   plots[i]={id:seedChoice,left:duration,duration,soil:soilChoice,water:p.water,required:p.water,bonus}
   homeNote=p.name+' · '+soils[soilChoice]+' · '+duration+' steps · '+p.water+' waterings'
  }else if(bed.water){
@@ -1231,9 +1234,10 @@ function tend(i){
 }
 function seedPanel(){
  const p=w.plants[seedChoice]||w.plants[seedChoice=0]
+ const plan=plantingPlan(p,soilChoice,replant)
  return '<small>PLANTING</small>'+sel(w.plants,seedChoice,'seedChoice=+this.value')+sel(soils,soilChoice,'soilChoice=+this.value')+
  btn(replant?'Replant fruit · +1 yield':'Starter seed','replant=!replant;menuView()',replant)+
- '<p>'+cropKinds[p.group]+' · '+p.steps+' steps on '+soils[p.soil]+' · '+p.water+' watering'+(p.water===1?'':'s')+' · yields '+p.yieldCount+'</p><p>Click a bed to sow, water or pick. Blue marks mean water needed. Travel to grow.</p>'
+ '<p>'+cropKinds[p.group]+' · '+plan.duration+' steps on '+soils[soilChoice]+' · '+p.water+' watering'+(p.water===1?'':'s')+' · yields '+plan.amount+(soilChoice===p.soil?'':'<br>Faster on '+soils[p.soil]+' · '+p.steps+' steps')+'</p><p>Click a bed to sow, water or pick. Blue means thirsty. Walk to grow.</p>'
 }
 function feed(a,p){
  if(!a||!p||p.benefit===6||(!a.hp&&p.benefit!==4))return false
@@ -2293,7 +2297,18 @@ function upgrade(world,runSeed=null){
 }
 // The template emits ordinary maps, tiles and events. Adventures use only the saved data.
 const services=['Care','Vendor','Find','Task','Tutor','Hollow']
-function coastTemplate(world,origin,anchor){
+function terrainStamp(region,left,top,rows,legend){
+ const edits=[]
+ rows.forEach((row,y)=>Array.from(row).forEach((mark,x)=>{
+  const tiles=Array.isArray(mark)?mark:legend[mark]
+  if(mark===' ')return
+  const u=left+x,v=top+y,cell=u+region.width*v
+  if(u<0||v<0||u>=region.width||v>=region.height||!tiles||region.events[cell])throw Error('Check stamp bounds, legend and events')
+  edits.push([cell,tiles])
+ }))
+ for(const [cell,tiles] of edits)tiles.forEach((tile,l)=>{if(tile!=null)region.layers[l][cell]=tile})
+}
+function coastTemplate(world,origin,anchor,afterRoutes=null){
  const tiles=world.tiles,maps=world.maps,from=maps[origin],W=from.width
  const ax=anchor%W,ay=Math.floor(anchor/W)
  if(from.events[anchor]||ay>=from.height-1||from.events[anchor+W]||from.layers.some(a=>tiles[a[anchor+W]]?.solid))return false
@@ -2317,15 +2332,115 @@ function coastTemplate(world,origin,anchor){
   if(x===14||y===10||y===8||y===14)paint(town,x,y,1)
   else if((x*7+y*11)%13<2)paint(town,x,y,7,1)
  }
- for(let y=1;y<14;y++)for(let x=1;x<22;x++){
-  const n=(x*7+y*13+x*y)%17
-  for(const r of [pine,sand,crag,bay]){
-   if(x===11||y===7){paint(r,x,y,r===bay?8:1);continue}
-   if(r===bay){if(x>4&&x<18)paint(r,x,y,3);else if(n<6)paint(r,x,y,4,1)}
-   if(r===pine)paint(r,x,y,n<4&&x%3!==0&&y%3!==0?2:n<10?4:7,1)
-   if(r===sand&&n<4)paint(r,x,y,n===0?9:49,1)
-   if(r===crag&&n<6)paint(r,x,y,n===0?9:5,1)
-  }
+ // The causeway stays dry between two tidal inlets.
+ terrainStamp(town,0,14,[
+  '~~~========...=...========~~~',
+  '~~~~+..~+~~...=..~~+~~~++~~~~',
+  '~~~~+~~~+~~~..=..~~+~~~~+~~~~',
+  '~~~++++++~~~~.=.~~~++++++~~~~',
+  '~~~~~~~~~~~~~~=~~~~~~~~~~~~~~'
+ ],{'~':[3,-1],'+':[8,-1],'=':[1,-1],'.':[0,-1]})
+ add(town,6,15,'NPC','Nell • At low tide I walk the western nets. At high tide the nets walk me.',{outfit:'Scout'})
+ add(town,23,15,'NPC','Captain Senn • Starfall is three leagues away. Four if the lighthouse goes dark.',{outfit:'Skipper'})
+ for(const x of [6,21])paint(town,x,16,8)
+ add(town,6,16,'Find','A spool of brass wire, snagged in the nets.',{flag:'netWire',vanish:'netWire'})
+ add(town,21,16,'Task','Ivo • My ferry bell has lost its voice. Check the west nets for brass wire.',{outfit:'Tinker',needs:'netWire',flag:'ferryBell',reward:8,after:'Ivo • Hear that? First honest note this boat has made in years.'})
+ // Reedwater Fen. Isolated southern ruins become accessible when the spillway drains.
+ const pads=material('Water lilies','pads',false,'#488856')
+ const cattails=material('Reed bed','reeds',false,'#508655')
+ tiles[cattails].effect='Wild'
+ const timber=material('Fen boardwalk','boards',false,'#b88554')
+ const sluice=material('Sluice wheel','sluice',false,'#c5693a')
+ const marker=material('Flood marker','relic',true,'#6c8273')
+ terrainStamp(bay,1,1,[
+  '~~~gg..~~~+~~+++++++~',
+  '~l..g..~~l=~~......+~',
+  '~..====l~~=~~........',
+  '~..=.~+l~~+~~........',
+  '~..=~l+~~~+~l~~..=.g.',
+  '..g=~~+~~~+~~l~..=.gg',
+  '====++++++=++++======',
+  '..g..~~..~+~..l~.=..~',
+  '~gg.~~~gg~+~g.~l~+~~~',
+  '~~..~~l~~~+~~l~~~+l~~',
+  '~l~~~l~~~.=..~~..=..l',
+  '~~~l~~~lo.===o~.gg..~',
+  '~~~~~~~~~..o.~~~...~~'
+ ],{'~':[3,-1],l:[3,pads],'.':[0,-1],g:[0,cattails],'=':[1,-1],'+':[timber,-1],o:[0,marker]})
+ add(bay,5,4,'Task','The wheel is chained. Ask Linn at the blue station on the east bank.',{cover:sluice+1,needs:'fenPermit',flag:'spillway',after:'The wheel turns. Water drains from the south boardwalk.'})
+ for(const y of [9,10])add(bay,11,y,'NPC','Deep water covers the planks. Open the spillway on the west bank.',{cover:4,vanish:'spillway'})
+ add(bay,13,12,'Find','A wet brass dial. Its needle points to the roots beneath your feet.',{flag:'fenDial',vanish:'fenDial'})
+ // The mine rail crosses a narrow cut. The turnout on the north side lets walkers pass a displaced stone.
+ const ledge=material('Cobalt bluff','bluff',true,'#476080')
+ const track=material('Ore rail','track',false,'#6e5649')
+ const scree=material('Frost sedge','rush',false,'#63969c')
+ tiles[scree].effect='Wild';tiles[scree].frost=true
+ const cable=material('Lift drum','cable',true,'#a66146')
+ const canvas=[0,1,2].map(i=>material('Survey tent '+(i+1),'awning',true,'#345f82',i))
+ for(let i=0;i<crag.width*crag.height;i++)if(crag.layers[1][i]===9)crag.layers[1][i]=ledge
+ terrainStamp(crag,1,1,[
+  '#########...##...####',
+  '##....###.=....oo..##',
+  '#..gg.##..=====..==.#',
+  '#.gg..##.i=...=..==.#',
+  '###...##.i=.abc=..###',
+  '=======###=..T.==..##',
+  'rrrrrrrrrr===========',
+  '###...####=..#..=..##',
+  '#...g..#..=.##..=..##',
+  '#.ggg..#..=iiiii=...#',
+  '###...##..=..#..===.#',
+  '####..##..=.###.gg..#',
+  '########..=.####gg.##'
+ ],{'#':[52,ledge],'.':[52,-1],'=':[49,-1],i:[5,-1],r:[track,-1],o:[52,cable],g:[52,scree],T:[49,-1],
+    a:[52,canvas[0]],b:[52,canvas[1]],c:[52,canvas[2]]})
+ add(crag,18,9,'Task','Venn • A surveyor left her notes on the western ice shelf. Take the north path, then slide south beside the cliff.',{outfit:'Tinker',needs:'summit',flag:'ridgeSurvey',after:'Venn • The rock is hollow. Push west along the rail, then pass the stone on its north side.',give:1,amount:2})
+ add(crag,19,10,'Care','Nia • Warm your hands. I’ll check your team before you cross the ice.',{outfit:'Medic'})
+ add(crag,12,3,'NPC','Tern • From the trail just west of me, take one step west, then slide south to the survey cache.',{outfit:'Scout'})
+ // Glass Dunes. Pale caravan tracks, two sheltered basins and a ruined east channel.
+ const mesa=material('Sandstone shelf','mesa',true,'#a4573b')
+ const palm=material('Date palm','palm',true,'#2c805a')
+ const relic=material('Relay pillar','relic',true,'#967751')
+ const rush=material('Dune grass','rush',false,'#b79235')
+ tiles[rush].effect='Wild'
+ const awning=[0,1,2].map(i=>material('Shade cloth '+(i+1),'awning',true,'#993e53',i))
+ for(let i=0;i<sand.width*sand.height;i++)if(sand.layers[1][i]===9)sand.layers[1][i]=mesa
+ terrainStamp(sand,1,1,[
+  '####..gg.#=..#..o####',
+  '##...gg...=T.....o.##',
+  '#..o.==========..o..#',
+  '#..o.=.pp~=~..=..oo.#',
+  '##abc=p~~~=~~.=...o.#',
+  '#...p=p~~.=.~~+~..o.#',
+  '#.=====p..=...=~~...#',
+  '#.=.pp=========.~~.##',
+  '#.=...=..~+~.p=..~~.#',
+  '#.====+~~~=~.p===...#',
+  '##...~~...=.....=...#',
+  '###.~~.gg.===...=.g.#',
+  '####..gg..=.=====.gg#'
+ ],{'#':[48,mesa],'.':[48,-1],g:[48,rush],o:[48,relic],p:[48,palm],'~':[3,-1],'+':[8,-1],'=':[49,-1],T:[49,-1],
+    a:[48,awning[0]],b:[48,awning[1]],c:[48,awning[2]]})
+ add(sand,4,6,'Care','Suri • Cool water for your team. The northern listener knows why the east pillars sing.',{outfit:'Medic'})
+ add(sand,19,7,'Find','The glass answers in two voices. One is coming from beneath the mine.',{ability:'Echo',locked:'A sealed resonator. Learn Echo from the listener by the north pass.',flag:'glassSong',give:2,amount:1,vanish:'glassSong'})
+ add(sand,2,7,'Task','Mell • My sister heard a second voice out east. Try Echo at the end of the pillars.',{outfit:'Scout',needs:'glassSong',flag:'duneReport',after:'Mell • Two voices! I owe her an apology. Take our expedition fund.',reward:12})
+ terrainStamp(pine,1,1,[
+  '#####...f.=...#######',
+  '###..f.=======..#####',
+  '##.====.##=...==..###',
+  '#gg=..~~~#=..#.==gg##',
+  '#fg=.~~~~.=...f.=gf.#',
+  '#..=..f~~.=..##.=...#',
+  '#..===+++============',
+  '##.=..~~~.=...#.==.f#',
+  '##.==..~~.=..##..=gg#',
+  '###.==.~~.=.====.=.##',
+  '####.==++===...===.##',
+  '#####..~~.=f.#..f.###',
+  '#######~~.=.#########'
+ ],{'#':[0,2],'.':[0,-1],'=':[1,-1],'+':[8,-1],'~':[3,-1],f:[0,7],g:[0,4]})
+ for(const [r,col,row] of [[from,1,3],[town,1,2],[pine,0,2],[sand,1,1],[crag,1,0],[cave,0,0],[bay,2,2]]){
+  if(!r.chart)r.chart=[origin,anchor,col,row]
  }
  for(let x=2;x<17;x+=3)for(const y of [2,3,9,10])paint(cave,x,y,54,1)
  for(const x of [4,14])paint(cave,x,6,11,1)
@@ -2333,24 +2448,30 @@ function coastTemplate(world,origin,anchor){
  gate(town,0,10,pine,21,7);gate(pine,22,7,town,1,10)
  gate(town,28,10,bay,1,7);gate(bay,0,7,town,27,10)
  gate(town,14,0,sand,11,13);gate(sand,11,14,town,14,1)
- gate(sand,11,0,crag,11,13);gate(crag,11,14,sand,11,1)
+ const ridgePass={ability:'Heave',locked:'A rockfall seals the pass. Earn Heave at Bell Arena in Brindle Quay.'}
+ Object.assign(gate(sand,11,0,crag,11,13),ridgePass);gate(crag,11,14,sand,11,1)
  gate(pine,11,0,cave,9,11);gate(cave,9,12,pine,11,1)
- gate(cave,18,6,crag,1,7,'path','lens');gate(crag,0,7,cave,17,6,'path','lens')
- gate(crag,22,7,bay,11,1);gate(bay,11,0,crag,21,7)
+ Object.assign(gate(cave,18,6,crag,1,7,'path','lens'),ridgePass);gate(crag,0,7,cave,17,6,'path','lens')
+ gate(crag,22,7,bay,11,1);Object.assign(gate(bay,11,0,crag,21,7),ridgePass)
  add(town,13,15,'NPC','North for the dunes, west for Mothpine, east for the piers. Visit the red roof to heal.')
- add(town,15,10,'Task','Find the brass lens in Mothpine Trail. Bring it here for 35 coins.',{needs:'lens',reward:35,flag:'repaired',after:'Lighthouse repaired. Visit Bell Arena.'})
- add(pine,7,6,'Find','Brass lens acquired. The ridge tunnel is open.',{flag:'lens',reward:6})
- add(sand,12,2,'Tutor','Listen to the stone. Use Echo at a marked hollow.',{flag:'echo',teach:'Echo'})
+ add(town,15,10,'Task','Vale • Bell Arena runs on beacon light. Bring me the brass lens from Mothpine for 35 coins.',{outfit:'Tinker',needs:'lens',reward:35,flag:'repaired',after:'Vale • The beacon is lit! Bell Arena is open under the violet roof.'})
+ add(pine,3,8,'Find','Dry cedar boards. Enough to mend the upstream crossing.',{flag:'cedar',vanish:'cedar'})
+ for(let x=7;x<=9;x++){
+  paint(pine,x,4,8)
+  add(pine,x,4,'Task','The crossing washed out. Look for cedar just southwest of the main bridge.',{needs:'cedar',flag:'footbridge',vanish:'footbridge',barrier:true,after:'Cedar planks click into place. A spring bubbles on the west bank.'})
+ }
+ paint(pine,10,4,1);paint(pine,10,4,-1,1);paint(pine,6,5,0)
+ add(pine,6,5,'Find','A sealed field kit beside the spring. The label reads “For the next traveller.”',{needs:'footbridge',locked:'Repair the upstream bridge to free the kit from its tangled ropes.',flag:'springKit',give:1,amount:2,vanish:'springKit'})
+ add(pine,7,6,'Find','Brass lens found. Take it to Vale at the crossroads in Brindle Quay.',{flag:'lens',reward:6})
+ add(sand,12,2,'Tutor','Iria • Match your breath to the stone. Echo opens the eastern resonator and the hollow in Lantern Mine.',{flag:'echo',teach:'Echo',outfit:'Scholar'})
  add(cave,9,3,'Hollow','The stone hums. Seek the listener north of the dunes.',{needs:'echo',ability:'Heave',locked:'Learn Echo north of the dunes and Heave in Bell Arena.',siteName:'Lantern Mine',flag:'cleared',piece:'Rook',solo:'Team',bossHP:64,bossPower:10})
  add(bay,18,6,'Find','A purse washed ashore.',{flag:'pearl',reward:15})
- add(crag,14,6,'Trainer','One more climb!',{enemy:2})
+ add(crag,14,6,'Trainer','Bo • We haul ore in pairs. Show me how your team works together.',{enemy:2,outfit:'Tinker'})
  add(town,13,12,'Home')
  add(town,17,12,'Reward','Orchard Coast complete! The lanterns burn again.',{needs:'cleared',locked:'Win the Bell Arena trial and lift the curse in Lantern Mine.',after:'Your beacon guides the ships home.',once:true,flag:'champion',give:3,amount:2,reward:60})
  add(pine,19,6,'Wild','A wild monster approaches!',{enemy:4,level:1,once:true})
  add(crag,10,7,'Boulder','',{ability:'Heave',locked:'Learn Heave at the Bell Arena.'})
- for(const y of [6,8])for(let x=8;x<=10;x++)paint(crag,x,y,9,1)
- for(let x=1;x<=7;x++)paint(crag,x,6,1,1)
- add(crag,9,5,'Find','A ridge cache.',{flag:'summit',reward:15})
+ add(crag,9,5,'Find','Survey notes and a brass plumb bob. Bring the notes to Venn at the east ice landing.',{flag:'summit',reward:15})
  add(town,12,11,'NPC','A brass lens lies west in Mothpine. Win at the violet roof to move stones.')
 
  ;[['Lantern Clinic',4,'#be4950','Care'],['Spindle Market',10,'#337ba0','Vendor'],['Tallow House',18,'#b96537','NPC'],['Bell Arena',24,'#684f9a','Trainer']].forEach(([name,x,color,kind],j)=>{
@@ -2359,12 +2480,24 @@ function coastTemplate(world,origin,anchor){
    const part=a+b*5
    const tile=material(name+' '+(part+1),'house',true,color,part);tiles[tile].emblem=j;paint(town,x+a-2,4+b,tile,1)
   }
-  gate(town,x,7,room,7,8,'door');gate(room,7,9,town,x,8,'exit')
+  const entrance=gate(town,x,7,room,7,8,'door')
+  if(kind==='Trainer')Object.assign(entrance,{needs:'repaired',locked:'Bell Arena is dark. Bring the Mothpine lens to Vale at the crossroads.'})
+  gate(room,7,9,town,x,8,'exit')
   for(let y=4;y<9;y++)for(let a=6;a<=8;a++)paint(room,a,y,rug)
   if(j<2){
    for(let a=5;a<=9;a++)paint(room,a,4,desk,1)
-   for(const a of [2,3,11,12])for(const y of [2,6])paint(room,a,y,j?books:bed,1)
-   add(room,7,4,kind,j?'Field tonic · 6 coins':'All companions restored.',{price:6})
+   if(j){
+    for(const col of [2,4,10,12])for(const row of [2,6,7])paint(room,col,row,books,1)
+    for(const col of [2,3,4,10,11,12])paint(room,col,1,desk,1)
+    add(room,5,6,'NPC','Pip • The eastern landing is buying salvage. Check the nets across the bay.',{outfit:'Grower'})
+   }else{
+    for(const col of [2,11])for(const row of [2,5]){
+     paint(room,col,row,bed,1);paint(room,col+1,row,desk,1)
+    }
+    for(const col of [4,5,9,10])paint(room,col,7,seat,1)
+    add(room,9,6,'NPC','Mira • We take our patients in pairs. A familiar heartbeat helps them rest.',{outfit:'Medic'})
+   }
+   add(room,7,4,kind,j?'Field tonic · 6 coins':'All companions restored.',{price:6,outfit:j?'Tinker':'Medic'})
   }else if(j===2){
    for(const a of [2,3,4])paint(room,a,2,books,1)
    paint(room,11,2,bed,1);paint(room,5,5,desk,1);paint(room,4,5,seat,1);paint(room,6,5,seat,1)
@@ -2372,18 +2505,82 @@ function coastTemplate(world,origin,anchor){
   }else{
    for(let a=3;a<=11;a++)for(let y=2;y<=6;y++)paint(room,a,y,rug)
    for(const a of [1,13])for(let y=2;y<8;y+=2)paint(room,a,y,seat,1)
-   add(room,7,3,kind,'Ring the bell!',{enemy:4,level:2,teach:'Heave',flag:'bell',after:'Use Heave by walking into the ridge stone.'})
+   add(room,7,3,kind,'Lyra • One clean ring will wake the pass. Show me your team.',{outfit:'Skipper',enemy:4,level:2,teach:'Heave',flag:'bell',after:'Use Heave by walking into the ridge stone.'})
   }
  })
  const leads=[
   [pine,7,6,'Find the brass lens west of Brindle Quay.'],
-  [town,15,10,'Return the lens to the resident at the crossroads.'],
+  [town,15,10,'Bring the lens to Vale at the Quay crossroads.'],
   [maps.at(-1),7,3,'Win Heave from the violet-roofed arena.'],
   [sand,12,2,'Learn Echo at the north end of Glass Dunes.'],
   [cave,9,3,'Push west through the ridge. Echo reveals the mine.'],
   [town,17,12,'Visit the keeper east of the cottage.']
  ]
  leads.forEach(([r,x,y,name],rank)=>Object.assign(r.events[x+y*r.width],{objective:name,rank:rank+1}))
+ // Append optional interiors after existing regional destinations to keep their IDs stable.
+ if(afterRoutes)afterRoutes()
+ const slate=material('Forge paving','slate',false,'#5f7684')
+ const crate=material('Freight crate','crate',true,'#ad7242')
+ const anvil=material('Bench anvil','anvil',true,'#85a1aa')
+ const hearth=material('Copper kiln','kiln',true,'#ac4528')
+ const quilt=material('Tide quilt','rug',false,'#497272')
+ const library={'.':[wood,-1],'#':[wood,wall],'~':[quilt,-1],b:[wood,bed],t:[wood,desk],s:[wood,seat],l:[wood,books],'-':[slate,-1],c:[slate,crate],a:[slate,anvil],k:[slate,hearth]}
+ function waterfront(name,door,roof,plan,inn,street=town,row=13){
+  const width=plan[0].length,height=plan.length,x=Math.floor(width/2)
+  if(plan.some(row=>row.length!==width))throw Error('Check '+name+' floor plan')
+  const room=make(name,width,height,wood,wall)
+  room.peaceful=true
+  terrainStamp(room,0,0,plan,library)
+  for(let part=0;part<15;part++){
+   const tile=material(name+' '+(part+1),'wharf',true,roof,part)
+   tiles[tile].inn=inn;tiles[tile].station=street===bay
+   paint(street,door-2+part%5,row-2+Math.floor(part/5),tile,1)
+  }
+  gate(street,door,row,room,x,height-2,'door')
+  gate(room,x,height-1,street,door,row+1,'exit')
+  return room
+ }
+ const inn=waterfront('Low Tide Inn',4,'#337476',[
+  '#############',
+  '#b..b#l...lb#',
+  '#....#......#',
+  '##..##..tt..#',
+  '#....~~~....#',
+  '#.s..~~~.s..#',
+  '#.ts.~~~.ts.#',
+  '#....~~~....#',
+  '######~######'
+ ],true)
+ add(inn,6,3,'Care','Edda • You slept through the gulls. Even your companions look rested.',{outfit:'Medic'})
+ add(inn,4,4,'Task','Tess • My sister tends the ferry. Please help Ivo repair the bell before the fog rolls in.',{outfit:'Skipper',needs:'ferryBell',flag:'tideLetter',after:'Tess • I heard the bell! Take my tuning notes to Bram in the eastern workshop.'})
+ add(inn,9,4,'NPC','Edda’s guest • At low tide the windows hum. I counted five notes last night.',{outfit:'Scholar'})
+ const shop=waterfront('Saltglass Works',24,'#ad573c',[
+  '###############',
+  '#cc--k---k--cc#',
+  '#c---a---a---c#',
+  '#-------------#',
+  '#-ttt-----ttt-#',
+  '#-------------#',
+  '#cc--a---a--cc#',
+  '#cc---------cc#',
+  '#######-#######'
+ ],false)
+ add(shop,7,3,'Task','Bram • A bell without its tuning notes is just a loud pot. Ask Tess at the inn.',{outfit:'Tinker',needs:'tideLetter',flag:'bellCharm',give:5,amount:1,after:'Bram • Her low note fits a shell perfectly. Give this charm to a companion for protection.'})
+ add(shop,11,3,'Vendor','Remedy',{stock:6,price:4,outfit:'Grower'})
+ add(shop,3,3,'NPC','Siv • Four coins for a Remedy at the far counter. A sick companion can use one in battle.',{outfit:'Scout'})
+ const lab=waterfront('Reedwater Station',17,'#346896',[
+  '###########',
+  '#ll-...-ll#',
+  '#---t.tt--#',
+  '#--..~..--#',
+  '#ct..~....#',
+  '#cc..~.tt.#',
+  '#....~..ss#',
+  '###..~..###',
+  '#####~#####'
+ ],false,bay,4)
+ add(lab,5,3,'Tutor','Linn • Here’s the wheel key. Drain the west spillway, then cross south for our missing dial.',{flag:'fenPermit',outfit:'Scholar',once:true,after:'Linn • The wheel is on the western fork. Take the brass dial to Moss by the desks.'})
+ add(lab,8,4,'Task','Moss • Our tide dial fell near the pillars south of the causeway. Linn can lend you the key.',{needs:'fenDial',flag:'fenReport',outfit:'Scout',reward:18,give:6,amount:2,after:'Moss • That needle used to follow the tides. Something in the roots is pulling harder.'})
  return true
 }
 function buildQuay(){
@@ -2394,6 +2591,166 @@ function buildQuay(){
 function cityTile(c,a){
  const r=(x,y,w,h,color)=>rect(c,x,y,w,h,color),paint=color=>r(0,0,16,16,color)
  const ink='#392f43',cream='#ffe5a5',brown='#91533c',color=a.color
+ if(a.pattern==='pads'){
+  for(const [x,y] of [[2,4],[9,9],[10,2]]){
+   r(x,y+1,5,3,'#215749');r(x+1,y,3,4,color);r(x,y,2,2,'#8abe68')
+  }
+  r(10,8,4,2,'#ffb7cd');r(11,7,2,3,cream);return
+ }
+ if(a.pattern==='reeds'){
+  for(const [x,y] of [[1,10],[4,14],[7,9],[10,13],[13,10]]){
+   r(x,y-6,2,7,color);r(x,y-8,2,4,'#773a2d');r(x,y-9,1,2,cream)
+   r(x-1,y-3,1,4,'#bbcd62');r(x+2,y-4,1,3,'#38684a')
+  }
+  return
+ }
+ if(a.pattern==='boards'){
+  paint('#564139')
+  for(let y=0;y<16;y+=4){r(0,y,16,3,color);r(1,y,11,1,'#d3aa70');r(3,y+1,1,1,ink);r(12,y+1,1,1,ink)}
+  return
+ }
+ if(a.pattern==='sluice'){
+  r(1,2,14,12,ink);r(3,1,10,14,ink);r(3,3,10,10,color);r(4,4,8,8,'#284654')
+  r(7,1,2,14,cream);r(1,7,14,2,cream);r(6,6,4,4,brown);r(7,7,2,2,'#ffc652');return
+ }
+ if(a.pattern==='bluff'){
+  paint('#253951')
+  for(const [x,y,width] of [[0,1,6],[6,0,4],[10,2,6]]){
+   r(x,y,width,12,color);r(x,y+5,width-1,4,'#627d98')
+   r(x,y+10,width-2,3,'#375072');r(x,y+3,width,2,'#89b5cd')
+   r(x,y,width,3,'#d6eff5');r(x,y,width-1,1,'#ffffff')
+  }
+  r(3,6,1,5,'#97d8e4');r(12,11,2,2,'#7e9abb');return
+ }
+ if(a.pattern==='track'){
+  paint('#889297')
+  for(const x of [2,10]){r(x,1,4,14,ink);r(x,1,3,13,color);r(x,2,1,11,'#b99370')}
+  for(const y of [3,11]){r(0,y,16,3,ink);r(0,y,16,1,'#d8e7e5');r(0,y+1,16,1,'#627580')}
+  return
+ }
+ if(a.pattern==='cable'){
+  r(1,12,14,3,ink);r(3,4,10,10,color);r(1,1,14,10,ink)
+  for(let j=0;j<5;j++){r(3+j*2,2,1,8,'#7f98a3');r(3+j*2,3,1,2,'#dee8cf')}
+  r(0,5,16,1,cream);r(6,5,4,4,brown);r(7,6,2,2,cream);return
+ }
+ if(a.pattern==='mesa'){
+  paint('#773f38')
+  for(const [x,y,width] of [[0,2,5],[5,0,8],[13,3,3]]){
+   r(x,y,width,12,color);r(x,y,width,6,'#dc8650');r(x,y,width,2,'#f5bb72')
+   r(x,y+7,width-1,1,'#efaa67');r(x+1,y+10,2,4,'#8e4536')
+  }
+  return
+ }
+ if(a.pattern==='palm'){
+  r(2,13,12,2,'#9a613f77')
+  for(let j=0;j<5;j++){r(8-Math.floor(j/2),5+j*2,4,3,'#693934');r(9-Math.floor(j/2),5+j*2,2,2,'#c27d46')}
+  for(const side of [-1,1])for(let i=0;i<7;i++){
+   const x=7+side*i,y=Math.round((i-3)**2/3)
+   r(x,y,2,4,'#184c42');r(x,y,2,2,color);r(x,y,1,1,'#9fbe5f')
+   r(x,y+4,2,3,'#19503e');r(x,y+4,2,1,'#529957')
+  }
+  r(7,5,3,3,'#c46830');r(7,5,2,1,cream);return
+ }
+ if(a.pattern==='relic'){
+  r(1,12,14,3,ink);r(3,1,10,13,ink);r(4,2,8,11,color)
+  r(5,2,2,10,'#f7c776');r(7,3,4,8,'#234853');r(8,4,2,6,'#73eadb')
+  r(2,1,12,2,'#865240');r(3,0,9,2,cream);r(2,12,11,1,'#eeba71');return
+ }
+ if(a.pattern==='rush'){
+  for(const [x,y] of [[3,9],[9,8],[6,14],[13,13]]){
+   r(x-2,y,5,1,'#87562e');r(x,y-5,2,5,color);r(x-2,y-3,2,3,a.frost?'#477786':'#827334')
+   r(x+2,y-4,1,4,a.frost?'#486a8e':'#a3662e');r(x,y-7,2,3,cream);r(x+2,y-5,1,2,'#faaf45')
+  }
+  return
+ }
+ if(a.pattern==='awning'){
+  c.save();c.translate(-16*a.part,0)
+  for(const x of [1,44]){r(x,0,3,16,ink);r(x+1,1,1,14,brown)}
+  r(0,1,48,10,ink)
+  for(let x=0;x<48;x+=6){
+   r(x,2,6,8,x%12?cream:color);r(x+1,3,4,2,'#ffffff40')
+   r(x+1,10,4,2,x%12?'#d49d59':'#722d44')
+  }
+  c.restore();return
+ }
+ if(a.pattern==='wharf'){
+  const col=a.part%5,row=Math.floor(a.part/5)
+  c.save();c.translate(-16*col,-16*row)
+  r(2,10,76,38,ink);r(5,16,70,29,a.inn?'#d4b57c':'#ba8157')
+  for(let y=22;y<45;y+=5)r(5,y,70,1,'#613a3b55')
+  for(const x of [5,25,52,72]){r(x,16,3,30,ink);r(x,17,1,27,brown)}
+  for(let y=0;y<4;y++){
+   const dx=(3-y)*3
+   r(dx,y*5,80-dx*2,7,ink);r(dx+2,y*5+1,76-dx*2,4,color)
+   for(let j=dx+4;j<77-dx;j+=7){r(j,y*5+1,1,4,'#35213460');r(j+1,y*5+1,4,1,'#fff2ba60')}
+  }
+  for(const x of [10,57]){
+   r(x,26,13,13,ink);r(x+1,27,11,10,a.inn?'#ffd874':'#82bfd2')
+   r(x+6,27,1,10,brown);r(x+1,32,11,1,brown);r(x-1,38,15,2,cream)
+  }
+  r(28,15,24,16,ink);r(30,17,20,12,color)
+  if(a.station){r(38,18,4,2,cream);r(39,20,2,3,cream);r(37,22,6,2,cream);r(36,24,8,3,cream);r(37,25,6,1,'#47bdbe')}
+  else if(a.inn){r(34,19,7,8,cream);r(36,18,6,7,color);r(44,21,3,3,cream)}
+  else{r(38,19,4,9,brown);r(34,19,12,4,cream);r(34,19,12,1,'#fff7bc')}
+  c.restore();return
+ }
+ if(['crate','kiln','anvil'].includes(a.pattern)){
+  r(1,3,14,12,ink)
+  if(a.pattern==='crate'){
+   r(2,4,12,10,color);for(let j=0;j<10;j++){r(2+j,4+j,2,1,cream);r(12-j,4+j,2,1,brown)}
+   r(1,2,14,2,'#dca868')
+  }else if(a.pattern==='kiln'){
+   r(3,0,10,5,ink);r(2,4,12,10,color);r(4,6,8,7,ink)
+   r(5,9,6,4,'#ec5721');r(7,7,2,6,'#ffbc31');r(6,11,4,2,'#fff39d')
+  }else{
+   r(2,3,12,11,brown);r(1,3,14,5,ink);r(0,2,15,3,color);r(5,6,6,5,ink);r(3,10,10,2,color)
+  }
+  return
+ }
+ if(a.pattern==='orchard'){
+  r(2,13,12,2,'#18493266');r(6,8,4,7,'#553638');r(7,10,1,4,'#c3814c')
+  for(const [x,y] of [[1,5],[7,5],[4,1]]){
+   r(x+1,y-1,6,8,'#164638');r(x,y,8,6,'#164638')
+   r(x+1,y,6,5,'#348351');r(x+2,y,4,3,'#84bd48');r(x+1,y+1,2,2,'#b8d658')
+  }
+  for(const [x,y] of [[3,7],[7,3],[10,8]]){
+   r(x,y+1,3,3,'#7d3b35');r(x,y,3,3,color);r(x,y,1,1,cream)
+  }
+  return
+ }
+ if(a.pattern==='court'){
+  paint(color);r(1,3,3,1,'#ffe6a059');r(10,12,2,1,'#42232d44');r(8,6,1,1,'#fff2ad99')
+  if(a.part===1)for(let j=0;j<=5;j++){r(7-j,3+j,2,1,cream);r(7+j,3+j,2,1,cream);r(7-j,13-j,2,1,cream);r(7+j,13-j,2,1,cream)}
+  if(a.part===2){r(4,6,2,2,'#699844');r(6,5,1,3,'#d3d975')}
+  return
+ }
+ if(a.pattern==='slate'){
+  paint('#303f54')
+  for(const [x,y] of [[0,0],[8,0],[0,8],[8,8]]){
+   r(x,y,7,7,color);r(x,y,7,1,'#667f8a');r(x,y+1,1,6,'#5e7684')
+  }
+  return
+ }
+ if(a.pattern==='scope'){
+  for(let j=0;j<8;j++){r(7-Math.floor(j/2),7+j,2,1,ink);r(8+Math.floor(j/2),7+j,2,1,ink)}
+  for(let j=0;j<5;j++){r(1+2*j,6-j,5,5,ink);r(1+2*j,7-j,4,3,'#d59047');r(1+2*j,7-j,3,1,cream)}
+  r(10,1,5,6,ink);r(11,2,3,4,color);r(12,2,2,1,'white');return
+ }
+ if(a.pattern==='dome'){
+  c.save();c.translate(-16*(a.part%3),-16*Math.floor(a.part/3))
+  r(2,21,44,27,ink);r(4,23,40,23,'#dab079')
+  for(let y=0;y<20;y++){
+   const dx=Math.round(Math.sqrt(400-(19-y)**2))
+   r(24-dx,3+y,dx*2,1,ink);if(y>0){
+    r(26-dx,3+y,dx*2-4,1,color)
+    r(27-dx,3+y,Math.floor(dx*.34),1,'#6fc2c4')
+    r(21+Math.floor(dx*.65),3+y,Math.floor(dx*.38),1,'#30516a')
+   }
+  }
+  r(3,17,42,2,ink);r(4,17,40,1,'#dfa551');r(21,3,6,20,ink);r(24,4,2,19,'#df9952');r(1,22,46,5,ink);r(2,23,44,2,'#ffcb78')
+  for(const x of [6,34]){r(x,30,8,11,ink);r(x+1,31,6,8,'#558598');r(x+3,31,1,8,cream);r(x+1,34,6,1,cream)}
+  r(21,26,6,5,ink);r(23,27,2,3,cream);c.restore();return
+ }
  if(a.pattern==='house'){
   const x=a.part%5,y=Math.floor(a.part/5)
   if(y<2){
@@ -2430,6 +2787,7 @@ function eventKey(i){return m+':'+i}
 function eventAt(i){
  const e=map().events[i]
  if(!hero||!playing&&!run)return e
+ if(e?.vanish&&hasFlag(e.vanish))return null
  const moved=hero.blocks?.[m]
  if(e?.kind==='Wild'&&e.once&&hasFlag(eventKey(i)))return null
  if(!moved)return e
@@ -2473,7 +2831,7 @@ function siteEntrance(e,i){
 let pushFx=null
 function pushBlock(e,i,dx,dy){
  const W=map().width,n=i+dx+dy*W
- if(dx&&dy||n<0||n>=W*map().height||Math.abs(i%W-n%W)>1||eventAt(n)||map().layers.some(row=>w.tiles[row[n]]?.solid)||roam.foes.includes(n)){say('No room to push.');return}
+ if(dx&&dy||n<0||n>=W*map().height||Math.abs(i%W-n%W)>1||eventAt(n)||terrainAnchors().has(n)||map().layers.some(row=>w.tiles[row[n]]?.solid)||roam.foes.includes(n)){say('No room to push.');return}
  if(map().layers.some(row=>w.tiles[row[i]]?.solid))return say('Place stones on open ground.')
  const src=Object.keys(map().events).find(k=>map().events[k]===e)
  const blocks=(hero.blocks??={})[m]??={}
@@ -2507,14 +2865,14 @@ function serviceEvent(e,i,dx,dy){
  say([e.kind==='Task'?e.after||'Task complete':e.text,result].filter(Boolean).join(' · '))
 }
 function eventEditor(e){
- const defaults={text:'',locked:'',after:'',objective:'',rank:0,needs:'',ability:'',minLevel:1,requireItem:0,consume:false,flag:'',teach:'',give:0,amount:1,reward:0,once:false,stock:0,price:6,level:0,siteName:'',enemy:0,target:0,x:1,y:1}
+ const defaults={cover:0,vanish:'',text:'',locked:'',after:'',objective:'',rank:0,needs:'',ability:'',minLevel:1,requireItem:0,consume:false,flag:'',teach:'',give:0,amount:1,reward:0,once:false,stock:0,price:6,level:0,siteName:'',enemy:0,target:0,x:1,y:1}
  for(const [k,v] of Object.entries(defaults))if(e[k]==null)e[k]=v
  const toggle=(label,k)=>'<label>'+label+'<input type=checkbox '+(e[k]?'checked':'')+' onchange="obj.'+k+'=this.checked;ui()"></label>'
  const list=['None',...goods().map(a=>a.name)]
  let h='<section class=card><small>WHEN YOU APPROACH · '+cell%map().width+', '+Math.floor(cell/map().width)+'</small>'+field('Action','kind',eventKinds)+field('Dialogue','text')+field('Objective','objective')+field('Sequence','rank')+'</section>'
- h+='<details class=card open><summary>Requirements</summary>'+field('Quest flag','needs')+field('Ability','ability')+field('Trainer level','minLevel',null,1,999)+field('Bring','requireItem',list)+field('If locked','locked')+'</details>'
+ h+='<details class=card open><summary>Requirements</summary>'+field('Quest flag','needs')+field('Ability','ability')+field('Trainer level','minLevel',null,1,999)+field('Bring','requireItem',list)+field('If locked','locked')+field('Remove on flag','vanish')+field('Cover tile','cover',['Default',...w.tiles.map(a=>a.name)])+toggle('Broken crossing artwork','barrier')+'</details>'
  if(e.kind==='Gate')return h+'<section class=card>'+field('Destination','target',w.maps)+field('Column','x',null,0,w.maps[e.target].width-1)+field('Row','y',null,0,w.maps[e.target].height-1)+'</section>'
- if(e.kind==='Vendor')return h+field('Stock','stock',goods())+field('Price','price')
+ if(e.kind==='Vendor')return h+field('Stock','stock',goods())+field('Price','price')+actorTools(e.kind)
  if(['Home','Care'].includes(e.kind))return h
  if(['Trial','Hollow','Dungeon'].includes(e.kind)){
   e.piece??='Rook';e.solo??='Team'
@@ -2538,12 +2896,74 @@ function blankWorld(){
  if(playing||!confirm('Start a blank 16 × 11 map with your current asset library? A full backup will download before replacing this editing session.'))return
  downloadWorld(true)
  w.intro='';w.maps=[{name:'New shore',width:16,height:11,layers:[blank().fill(0),blank(),blank()],wild:0,events:{}}]
- w.start=[0,83];run=null;historyList=[];worldJSON='';m=0;pos=cell=83;tab=3;hero=newHero();ui()
+ w.start=[0,83];run=null;historyList=[];redoList=[];stampMode=null;brushKind='Brush';stroke=null;worldJSON='';m=0;pos=cell=83;tab=3;hero=newHero();ui()
 }
 
 upgrade(w)
-coastTemplate(w,0,9)
-w.intro='Orchard Coast · Follow the north gate to Brindle Quay. Esc → Navigator tracks objectives.'
+// New adventures only. Existing Fernvale projects retain their own events.
+// These pieces are ordinary project tiles. Gates and story checks use the event editor.
+function buildLookout(r){
+ const material=(name,pattern,solid,color,part=0)=>w.tiles.push({name,pattern,solid,color,part,effect:'None'})-1
+ const fruit=material('Star orchard','orchard',true,'#ed653e')
+ const blossom=material('Spring bloom','orchard',true,'#ffc1d7')
+ const court=material('Sparring sand','court',false,'#cc8657')
+ const chalk=material('Chalk diamond','court',false,'#cc8657',1)
+ const grass=material('Mown verge','court',false,'#7eaf60',2)
+ r.layers[1][34]=7;r.layers[1][36]=-1;r.layers[1][52]=-1;r.layers[0][36]=grass
+ for(const [i,id] of [[17,fruit],[18,blossom],[19,fruit],[21,blossom],[22,fruit],[23,blossom],[33,blossom],[37,fruit],[49,fruit],[65,blossom]]){
+  if(!r.events[i])r.layers[1][i]=id
+ }
+ for(let y=4;y<=6;y++)for(let x=5;x<=8;x++){
+  const i=x+16*y
+  r.layers[0][i]=(x===5||x===8)&&(y===4||y===6)?chalk:court
+  r.layers[1][i]=-1
+ }
+ for(const i of [52,53,54,55,56,68,100])r.layers[0][i]=grass
+ Object.assign(r.events[72],{text:'Rin • A friendly bout? A fast companion acts first. I’ll bring my shore runner.',outfit:'Scout',after:'Rin • Take the north trail. Bell Arena is over the river in Quay.'})
+ const port=(target,x,y,sign)=>({kind:'Gate',target,x,y,sign,text:'',enemy:0})
+ const stone=material('Night slate','slate',false,'#506577')
+ const rail=material('Oak panel','wall',true,'#926045')
+ const brass=material('Star chart','rug',false,'#254863')
+ const glass=material('Sky glass','scope',true,'#6ecddd')
+ const books=material('Survey journals','shelf',true,'#754548')
+ const bench=material('Map table','desk',true,'#b47b50')
+ const room={name:'Fernvale Observatory',width:13,height:10,wild:0,peaceful:true,layers:[Array(130).fill(stone),Array(130).fill(-1),Array(130).fill(-1)],events:{}}
+ terrainStamp(room,0,0,[
+  '#############',
+  '##BB.....BB##',
+  '#B...*T*...B#',
+  '#...*****...#',
+  '#..*******..#',
+  '#..=*****=..#',
+  '#...*****...#',
+  '##...***...##',
+  '####..*..####',
+  '######.######'
+ ],{'#':[stone,rail],B:[stone,books],'.':[stone,-1],'*':[brass,-1],T:[brass,glass],'=':[stone,bench]})
+ room.events[3+4*13]={kind:'Find',text:'Log 17 • The trees flowered as the beacon failed. The Meridian carried more than light.',flag:'skyLog',enemy:0,target:0,x:1,y:1}
+ room.events[9+4*13]={kind:'Task',needs:'skyLog',text:'Sol • My journal is across the room. Read the last entry and tell me what you think.',after:'Sol • So you noticed it too. Take these tonics. Something is driving the marsh flocks uphill.',flag:'skySurvey',give:1,amount:2,outfit:'Scholar',enemy:0,target:0,x:1,y:1}
+ room.events[123]=port(w.maps.indexOf(r),13,3,'exit')
+ for(let part=0;part<9;part++){
+  const i=12+part%3+16*Math.floor(part/3)
+  r.layers[0][i]=0;r.layers[1][i]=material('Observatory '+(part+1),'dome',part!==7,'#3e7690',part)
+ }
+ r.events[45]=port(w.maps.push(room)-1,6,8,'door')
+ for(const i of [61,77]){r.layers[0][i]=1;r.layers[1][i]=-1}
+}
+function orchardWelcome(r){
+ buildLookout(r)
+ const talk=(i,text,extra={})=>{
+  if(r.events[i])return
+  r.layers[1][i]=-1
+  r.events[i]={kind:'NPC',text,enemy:0,target:0,x:1,y:1,...extra}
+ }
+ talk(66,'Orla • My orchard bloomed twice last night. Take a Star fruit. Plant it in the cottage west of here.',{outfit:'Grower',give:3,amount:1,once:true,flag:'orchardGift',after:'Orla • West to your cottage. In the garden, choose a bed to plant or water.'})
+ talk(98,'Fen • The grass is full of visitors. Weaken one, then open Bag and choose Catch. I record each new face in the Bestiary.',{outfit:'Scout'})
+ r.layers[0][42]=8
+ talk(42,'Ada • The brass lens vanished when the relay went dark. Go north to Quay, then west to Mothpine.',{outfit:'Scholar'})
+}
+coastTemplate(w,0,9,()=>orchardWelcome(w.maps[0]))
+w.intro='Fernvale · Meet Orla northwest of the path or head north to Brindle Quay. Esc → Navigator.'
 // Store a world and its adventure together so a failed write leaves the prior save intact.
 let run=null,storageError=false,worldJSON=''
 try{
@@ -2691,8 +3111,17 @@ function detailTile(c,id,i,style){
  }
  c.restore()
 }
-function person(c,npc,walking=false,running=false,phase=null){
- const r=(...args)=>rect(c,...args),ink='#28273a',coat=npc?'#885797':'#27638b',light=npc?'#d5a9d5':'#55b3bd',hair=npc?'#634665':'#623733',hat=npc?'#afa1e5':'#b94437',sun=npc?'#ebe2ff':'#f47847'
+const wardrobe={
+ Grower:['#518857','#aeda71','#ad502d','#d8913b','#ffe799'],
+ Scout:['#286476','#74d1c0','#45344b','#318b80','#98e4bc'],
+ Scholar:['#644092','#d599c9','#432e48','#c8c2e3','#fff1cf'],
+ Skipper:['#293c72','#719ccc','#9b5e3e','#e0e6ef','#ffffff'],
+ Tinker:['#974537','#fe973c','#62351f','#7c5550','#d6a350'],
+ Medic:['#38788a','#e7ffff','#664052','#eeeeee','#ffffff']
+}
+function person(c,npc,walking=false,running=false,phase=null,outfit='Classic'){
+ const style=npc&&Object.hasOwn(wardrobe,outfit)?wardrobe[outfit]:null
+ const r=(...args)=>rect(c,...args),ink='#28273a',[coat,light,hair,hat,sun]=style||[npc?'#885797':'#27638b',npc?'#d5a9d5':'#55b3bd',npc?'#634665':'#623733',npc?'#afa1e5':'#b94437',npc?'#ebe2ff':'#f47847']
  const step=walking?Math.round((running?2:1)*Math.sin(phase==null?Date.now()/(running?44:72):phase*Math.PI*2)):0
  r(4,20,16,3,'#17223155');r(6,19,12,4,'#17223144')
  for(const x of [7,13]){
@@ -2706,8 +3135,30 @@ function person(c,npc,walking=false,running=false,phase=null){
  r(6,7,3,3,hair);r(15,7,3,2,hair)
  for(let x of [9,14]){r(x,9,2,3,ink);r(x,9,1,1,'white')}
  r(7,14,10,2,'#e39230');r(7,14,9,1,'#ffe17c');r(15,15,2,3,'#fbba40')
+ if(style){
+  r(7,2,10,5,ink);r(8,3,8,4,hat);r(8,3,5,1,sun)
+  if(outfit==='Grower'){
+   r(2,5,20,3,ink);r(3,5,18,2,sun);r(7,4,10,1,coat);r(15,3,3,3,'#e64e3f');r(16,4,1,1,sun)
+   r(9,16,6,4,'#ead093');r(9,18,6,1,'#b78148')
+  }else if(outfit==='Scout'){
+   r(5,4,4,3,hat);r(6,3,3,1,sun);r(16,5,4,2,coat)
+   r(9,15,5,3,ink);r(9,16,2,1,light);r(12,16,2,1,light)
+  }else if(outfit==='Scholar'){
+   r(5,2,5,5,ink);r(6,1,3,4,hat);r(7,2,1,1,sun);r(6,5,12,3,hat)
+   for(const x of [8,13]){r(x,9,4,4,ink);r(x+1,10,2,2,'#9ce0eb');r(x+1,10,1,1,'white')}
+   r(12,10,1,1,ink)
+  }else if(outfit==='Medic'){
+   r(6,3,12,4,sun);r(11,3,2,4,coat);r(9,4,6,2,coat);r(9,15,6,5,sun)
+  }else if(outfit==='Skipper'){
+   r(5,3,14,3,hat);r(6,6,13,2,coat);r(11,4,2,2,'#ffe493');r(8,12,8,2,hair)
+  }else{
+   for(const x of [7,13]){r(x,4,5,4,ink);r(x+1,5,3,2,'#72d1ec')}
+   r(10,16,4,4,hair)
+  }
+ }else{
  r(7,1,10,6,ink);r(5,3,14,5,ink);r(6,4,12,3,hat);r(8,2,8,4,hat);r(8,2,6,2,sun);r(6,4,4,1,sun)
  r(5,6,14,2,'#673137');r(7,6,13,1,'#ffc253');r(13,3,3,3,'#fff2c2');r(14,4,1,1,hat)
+ }
  c.restore()
 }
 // Original field sprites. Build a single-pixel contour around the painted silhouette.
@@ -2838,7 +3289,7 @@ function fieldTrainer(c,npc,walking,face='down',art=null,running=false,phase=nul
  }
  c.save();c.translate(-4,-8)
  if(face==='left'){c.translate(24,0);c.scale(-1,1)}
- person(c,npc,walking,running,phase)
+ person(c,npc,walking,running,phase,art?.outfit)
  if(face!=='down'){
   const r=(...args)=>rect(c,...args)
   c.translate(0,walking?-Math.abs(Math.round((running?2:1)*Math.sin(phase==null?Date.now()/(running?44:72):phase*Math.PI*2)))*.5:0)
@@ -2860,7 +3311,7 @@ function riverEdge(c,i,W){
  c.save();c.scale(1/3,1/3)
  for(const [x,y] of dirs.slice(0,4)){
   const j=i+x+y*W
-  if(layer[j]==null||layer[j]===3||layer[j]===8||Math.abs(i%W-j%W)>1)continue
+  if(layer[j]==null||layer[j]===3||layer[j]===8||w.tiles[layer[j]]?.pattern==='boards'||Math.abs(i%W-j%W)>1)continue
   for(let k=0;k<48;k+=3){
    const v=Math.floor(2*Math.sin(k*.23+i)+Math.sin(k*.47))+4
    const strip=(start,length,color)=>rect(c,x>0?48-start-length:x<0?start:k,y>0?48-start-length:y<0?start:k,x?length:3,y?length:3,color)
@@ -2891,7 +3342,7 @@ if(playing&&glide?.routes&&glide.d===roam){
  left=Math.round(48*Math.max(0,Math.min(W-cols,x-7)))/3/16;top=Math.round(48*Math.max(0,Math.min(H-rows,y-5)))/3/16
 }
 if(!battle)for(let y=Math.floor(top);y<top+rows;y++)for(let x=Math.floor(left);x<left+cols;x++){let i=y*W+x;c.save();c.translate((x-left)*16,(y-top)*16);tile(c,0,i)
-const evAt=playing?eventAt(i):map().events[i];map().layers.forEach((a,j)=>{if(j==2){c.save();c.scale(2/3,2/3);if(evAt?.kind==='Boulder'){if(playing&&pushFx?.m===m&&pushFx.to===i){const q=Math.min(1,(performance.now()-pushFx.start)/140);c.translate(-24*pushFx.x*(1-q),-24*pushFx.y*(1-q))}rect(c,1,7,22,15,'#38344a');rect(c,3,3,17,16,'#736783');rect(c,5,3,11,5,'#bab4bd');rect(c,4,10,7,5,'#968ea6')}else if(evAt?.kind==='Wild'&&(!playing||!evAt.once||!hasFlag(eventKey(i)))){c.scale(1.5,1.5);companion(c,{id:evAt.enemy},null,i,W,0)}else if(evAt?.kind==='Trial')trialMarker(c,evAt);else if(evAt?.kind=='Gate')portalGlyph(c,evAt);else if(['Find','Hollow'].includes(evAt?.kind)){const ev=evAt;if(ev.kind==='Hollow'||!playing||!hero.flags?.[ev.flag]){rect(c,3,5,18,16,'#4d3243');rect(c,4,7,16,6,ev.kind==='Find'?'#ffbb43':'#62e6d0');rect(c,10,11,4,5,'#fff8bf')}}else if(['Trainer','NPC','Reward',...services].includes(evAt?.kind)){c.scale(1.5,1.5);const ev=evAt;fieldTrainer(c,true,ev.pose==='Walk'||ev.pose==='Run',ev.facing,ev,ev.pose==='Run')}else if(!playing&&i===pos){c.scale(1.5,1.5);fieldTrainer(c,false,false,'down',w.playerArt)}c.restore()}if(j===1&&a[i]===2&&!w.tiles[2].img&&y>0&&map().layers[1][i-W]!==2&&map().styleId!==2&&map().styleId!==3){
+const evAt=playing?eventAt(i):map().events[i];map().layers.forEach((a,j)=>{if(j==2){c.save();c.scale(2/3,2/3);if(evAt?.cover){c.scale(1.5,1.5);tile(c,evAt.cover-1,i)}else if(evAt?.barrier){rect(c,0,0,24,24,'#2d83a5');rect(c,4,8,12,2,'#70cfda');rect(c,11,16,11,2,'#70cfda');for(const y of [1,19]){rect(c,0,y,24,4,'#613e39');rect(c,0,y,24,2,'#d29d5c')}rect(c,3,2,4,12,'#754b39');rect(c,16,12,5,10,'#b47a48')}else if(evAt?.kind==='Boulder'){if(playing&&pushFx?.m===m&&pushFx.to===i){const q=Math.min(1,(performance.now()-pushFx.start)/140);c.translate(-24*pushFx.x*(1-q),-24*pushFx.y*(1-q))}rect(c,1,7,22,15,'#38344a');rect(c,3,3,17,16,'#736783');rect(c,5,3,11,5,'#bab4bd');rect(c,4,10,7,5,'#968ea6')}else if(evAt?.kind==='Wild'&&(!playing||!evAt.once||!hasFlag(eventKey(i)))){c.scale(1.5,1.5);companion(c,{id:evAt.enemy},null,i,W,0)}else if(evAt?.kind==='Trial')trialMarker(c,evAt);else if(evAt?.kind=='Gate')portalGlyph(c,evAt);else if(['Find','Hollow'].includes(evAt?.kind)){const ev=evAt;if(ev.kind==='Hollow'||!playing||!hero.flags?.[ev.flag]){rect(c,3,5,18,16,'#4d3243');rect(c,4,7,16,6,ev.kind==='Find'?'#ffbb43':'#62e6d0');rect(c,10,11,4,5,'#fff8bf')}}else if(['Trainer','NPC','Reward',...services].includes(evAt?.kind)){c.scale(1.5,1.5);const ev=evAt;fieldTrainer(c,true,ev.pose==='Walk'||ev.pose==='Run',ev.facing,ev,ev.pose==='Run')}else if(!playing&&i===pos){c.scale(1.5,1.5);fieldTrainer(c,false,false,'down',w.playerArt)}c.restore()}if(j===1&&a[i]===2&&!w.tiles[2].img&&y>0&&!map().events[i-W]&&map().layers[1][i-W]!==2&&map().styleId!==2&&map().styleId!==3){
  c.save();c.translate(-1,-10);c.scale(1.125,1.625);tile(c,2,i);c.restore()
 }else tile(c,a[i],i)
 if(!j)riverEdge(c,i,W)})
@@ -3156,9 +3607,9 @@ function activeSheet(){
 }
 function actorTools(name){
  const player=name==='Player'
- if(!player){obj.facing??='down';obj.pose??='Idle'}
+ if(!player){obj.outfit??='Classic';obj.facing??='down';obj.pose??='Idle'}
  let html='<h3>'+name+' sprites</h3>'
- if(!player)html+=field('Face','facing',directions)+field('Pose','pose',['Idle','Walk','Run'])
+ if(!player)html+=field('Outfit','outfit',['Classic',...Object.keys(wardrobe)])+field('Face','facing',directions)+field('Pose','pose',['Idle','Walk','Run'])
  html+='<canvas id="actorDemo" width="120" height="40" style="display:block;width:100%;background:#19343c;border-radius:8px"></canvas><div style="display:flex;text-align:center;margin:6px 0 14px"><small style="flex:1">IDLE</small><small style="flex:1">WALK</small><small style="flex:1">RUN</small></div>'
  for(const prop of ['walk','run']){
   const label=prop==='walk'?'Walk':'Run'
@@ -3394,6 +3845,7 @@ if(!Number.isInteger(n)||n<0||n&&((im.width%n)||(im.height%n)||im.width*im.heigh
 let c=document.createElement('canvas');c.width=c.height=tileMode?16:48;let g=c.getContext('2d');g.imageSmoothingEnabled=false
 for(let y=0;y<im.height;y+=n||im.height)for(let x=0;x<im.width;x+=n||im.width){g.clearRect(0,0,c.width,c.height);g.drawImage(im,x,y,n||im.width,n||im.height,0,0,c.width,c.height);let img=c.toDataURL();t=w.tiles.push({name:'Tile '+w.tiles.length,img,solid:false,effect:'None'})-1}ui()};im.src=url};input.click()}
 function ui(){cache.clear();$('reticle').hidden=true
+ syncEditorCamera()
 if(playing&&!deep&&!trial&&!battle)fieldPatrol()
 if(deep&&!battle&&!trial)illuminate()
 if(playing&&hero){
@@ -3410,9 +3862,10 @@ $('bar').innerHTML=menu?'<small>16 × 16 PX TILES</small> '+esc(map().name):play
 let h=''
 if(menu||playing)h=''
 else{
-h='<div class="row tabs">'+['Tiles','Forms','Moves','Events','Types','Classes','Player','Dungeon','Farming','Items'].map((a,i)=>btn(a,'tab='+i+';ui()',tab==i)).join('')+'</div><hr>'
+h='<div class="row tabs">'+['Tiles','Forms','Moves','Events','Types','Classes','Player','Dungeon','Farming','Items'].map((a,i)=>btn(a,'stampMode=null;tab='+i+';ui()',tab==i)).join('')+'</div><hr>'
+if(!tab||tab===3)h+=cameraTools()
 if(!tab){
-obj=w.tiles[t];h+='<small>MAP TEXTURES</small><div class=row>'+biomes.map((name,j)=>btn(name,'map().styleId='+j+';ui()',j===(map().styleId||0))).join('')+'</div><label>Peaceful map<input type=checkbox '+(map().peaceful?'checked':'')+' onchange="map().peaceful=this.checked;ui()"></label><small>PAINT LAYER</small><p>'+['Ground','Objects','Above'].map((a,i)=>btn(a,'l='+i+';ui()',l==i)).join(' ')+'</p><div class=tiles>'+w.tiles.map((a,i)=>(i===0||w.tiles[i-1].styleId!==a.styleId||a.land===0||w.tiles[i-1].land!=null&&a.land==null?'<small style="grid-column:1/-1">'+(a.styleId?biomes[a.styleId]:a.land!=null?'Wildlands':i?'Imported':'Map default')+'</small>':'')+'<button class="'+(t==i?'on':'')+'" onclick="t='+i+';ui()"><canvas width=16 height=16 id=t'+i+'></canvas>'+esc(a.name)+'</button>').join('')+'</div>'+btn('Erase','t=-1;ui()',t==-1)+' '+btn('+ Tileset','upload(true)')
+obj=w.tiles[t];h+=stampTools();h+='<small>MAP TEXTURES</small><div class=row>'+biomes.map((name,j)=>btn(name,'map().styleId='+j+';ui()',j===(map().styleId||0))).join('')+'</div><label>Peaceful map<input type=checkbox '+(map().peaceful?'checked':'')+' onchange="map().peaceful=this.checked;ui()"></label><small>PAINT LAYER</small><p>'+['Ground','Objects','Above'].map((a,i)=>btn(a,'l='+i+';ui()',l==i)).join(' ')+'</p><div class=tiles>'+w.tiles.map((a,i)=>(i===0||w.tiles[i-1].styleId!==a.styleId||a.land===0||w.tiles[i-1].land!=null&&a.land==null?'<small style="grid-column:1/-1">'+(a.styleId?biomes[a.styleId]:a.land!=null?'Wildlands':i?'Imported':'Map default')+'</small>':'')+'<button class="'+(t==i?'on':'')+'" onclick="t='+i+';ui()"><canvas width=16 height=16 id=t'+i+'></canvas>'+esc(a.name)+'</button>').join('')+'</div>'+btn('Erase','t=-1;ui()',t==-1)+' '+btn('+ Tileset','upload(true)')
 if(obj)h+='<hr>'+field('Name','name')+field('Effect','effect',['None','Wild','Slide','Damage','Heal','Safe'])+'<label>Solid<input type=checkbox '+(obj.solid?'checked':'')+' onchange="obj.solid=this.checked"></label>'
 
 }else if(tab==1){
@@ -3425,7 +3878,7 @@ else if(tab===7)h+=dungeonEditor()
 else if(tab===8)h+=farmStudio()
 else if(tab===9)h+=itemStudio()
 else{
-w.intro??='';h+='<label>First message<input value="'+esc(w.intro)+'" onchange="w.intro=this.value"></label>';obj=map();h+=field('Region','name')+field('Wild form','wild',w.forms)+'<hr><p>'+btn('Place event','place()')+btn('Connect Brindle Quay','buildQuay()')+btn('Blank world','blankWorld()')+btn('Set spawn','setSpawn()')+' '+btn('Remove','delete map().events[cell];ui()')+'</p>'
+w.intro??='';h+='<label>First message<input value="'+esc(w.intro)+'" onchange="w.intro=this.value"></label>';obj=map();h+=field('Region','name')+field('Wild form','wild',w.forms)+chartEditor()+'<hr><p>'+btn('Place event','place()')+btn('Connect Brindle Quay','buildQuay()')+btn('Blank world','blankWorld()')+btn('Set spawn','setSpawn()')+' '+btn('Remove','delete map().events[cell];ui()')+'</p>'
 obj=map().events[cell];if(obj)h+=eventEditor(obj)}
 }
 $('panel').innerHTML=h
@@ -3451,14 +3904,165 @@ function resizeMap(){
  resizeAdventure(index,inside)
  if(w.start?.[0]===m)w.start[1]=inside(w.start[1])?index(w.start[1]):0
  cell=inside(cell)?index(cell):0;pos=inside(pos)?index(pos):0
- r.width=W;r.height=H;historyList=[];ui();say('Map resized to '+W+' × '+H+' tiles.')
+ r.width=W;r.height=H;historyList=[];redoList=[];stampMode=null;brushKind='Brush';stroke=null;ui();say('Map resized to '+W+' × '+H+' tiles.')
 }
 function addMap(){let name=prompt('Region name');if(name){cell=pos=0;m=w.maps.push({name,width:16,height:11,layers:[blank().fill(0),blank(),blank()],wild:0,events:{}})-1;ui()}}
-function undo(){let a=historyList.pop();if(a){if(m!=a.m)cell=pos=0;m=a.m;map().layers[a.l]=a.data;ui()}}
+let redoList=[],stampMode=null,brushKind='Brush',brushWidth=3,stroke=null
+const tip=new Set([7,11,12,13,17])
+function chooseBrush(kind){
+ stampMode=null;brushKind=kind;stroke=null;drag=false;ui()
+}
+function brushOptions(){
+ const buttons=['Brush','Round','Custom tip','Flood fill'].map(k=>btn(k,"chooseBrush('"+k+"')",!stampMode&&brushKind===k)).join('')
+ let detail=''
+ if(!stampMode&&brushKind==='Round')detail='<label>Diameter<select onchange="brushWidth=+this.value">'+[3,5,7,9].map(d=>'<option '+(brushWidth===d?'selected':'')+' value="'+d+'">'+d+' tiles</option>').join('')+'</select></label>'
+ if(!stampMode&&brushKind==='Custom tip'){
+  detail='<div style="display:grid;grid-template-columns:repeat(5,28px);gap:3px;margin:8px auto;width:max-content" role="group" aria-label="Brush footprint">'+
+   Array.from({length:25},(_,i)=>'<button type="button" style="height:28px;padding:0" aria-label="Tip '+(1+i%5)+', '+(1+Math.floor(i/5))+'" aria-pressed="'+tip.has(i)+'" class="'+(tip.has(i)?'on':'')+'" onclick="toggleTip('+i+',this)">'+(i===12?'⊕':'')+'</button>').join('')+'</div>'
+ }
+ return '<div class=row>'+buttons+'</div>'+detail
+}
+function toggleTip(i,b){
+ if(tip.has(i)){if(tip.size===1)return;tip.delete(i)}else tip.add(i)
+ b.classList.toggle('on',tip.has(i));b.setAttribute('aria-pressed',String(tip.has(i)))
+}
+function terrainAnchors(){
+ const fixed=new Set()
+ if(w.start?.[0]===m)fixed.add(w.start[1])
+ if(!playing&&run?.m===m)fixed.add(run.pos)
+ for(const region of w.maps)for(const e of Object.values(region.events)){
+  if(e.kind==='Gate'&&e.target===m)fixed.add(e.x+e.y*map().width)
+ }
+ return fixed
+}
+function brushOffsets(){
+ if(brushKind==='Custom tip')return Array.from(tip,i=>[i%5-2,Math.floor(i/5)-2])
+ if(brushKind!=='Round')return [[0,0]]
+ const radius=(brushWidth-1)/2,out=[]
+ for(let y=-radius;y<=radius;y++)for(let x=-radius;x<=radius;x++)if(x*x+y*y<=radius*radius)out.push([x,y])
+ return out
+}
+function applyTerrain(x,y,e){
+ const r=map(),W=r.width,H=r.height,layer=r.layers[l]
+ if(!stroke)stroke={x,y,kind:brushKind,offsets:brushOffsets(),tile:e.button===2||e.buttons===2?-1:t,anchors:terrainAnchors(),changed:false}
+ const job=stroke,solid=w.tiles[job.tile]?.solid
+ const editable=i=>!r.events[i]&&!(solid&&job.anchors.has(i))
+ function put(i){
+  if(layer[i]===job.tile||!editable(i))return
+  if(!job.changed){rememberTerrain(snapshot());job.changed=true}
+  layer[i]=job.tile
+ }
+ if(job.kind==='Flood fill'){
+  const first=x+y*W,source=layer[first],pending=[first]
+  drag=false
+  if(source===job.tile)return
+  while(pending.length){
+   const i=pending.pop()
+   if(layer[i]!==source||!editable(i))continue
+   put(i)
+   if(i%W>0)pending.push(i-1)
+   if(i%W<W-1)pending.push(i+1)
+   if(i>=W)pending.push(i-W)
+   if(i<W*(H-1))pending.push(i+W)
+  }
+ }else{
+  const steps=Math.max(1,Math.abs(job.x-x),Math.abs(job.y-y))
+  for(let k=1;k<=steps;k++){
+   const u=Math.round(job.x+(x-job.x)*k/steps),v=Math.round(job.y+(y-job.y)*k/steps)
+   for(const [dx,dy] of job.offsets){
+    const a=u+dx,b=v+dy
+    if(a>=0&&a<W&&b>=0&&b<H)put(a+b*W)
+   }
+  }
+  job.x=x;job.y=y
+ }
+ if(!job.changed&&!editable(x+y*W))say('Protected event, spawn or arrival.')
+}
+function snapshot(){return {m,layers:map().layers.map(a=>a.slice())}}
+function rememberTerrain(old){
+ historyList.push(old);if(historyList.length>50)historyList.shift()
+ redoList=[]
+}
+function swapTerrain(from,to){
+ const old=from.pop()
+ if(!old)return
+ if(m!==old.m)cell=pos=0
+ m=old.m;to.push(snapshot());map().layers=old.layers;stampMode=null;ui()
+}
+function undo(){swapTerrain(historyList,redoList)}
+function stampTools(){
+ const list=w.stamps||[]
+ return brushOptions()+'<div class=row>'+btn('Copy area','stampMode={};ui()',!!stampMode&&stampMode.id==null)+btn('Redo','swapTerrain(redoList,historyList)')+'</div>'+
+ (stampMode?'<p>'+(stampMode.id!=null?'Choose the upper left destination. Events are protected.':stampMode.start?'Choose the opposite corner.':'Choose the first corner. All three terrain layers will be copied.')+'</p>':'')+
+ '<div class=row>'+list.map((a,i)=>btn('Stamp '+(i+1)+' · '+a[0].length+'×'+a.length,'stampMode={id:'+i+'};ui()',stampMode?.id===i)).join('')+'</div>'
+}
+function useStamp(x,y){
+ drag=false
+ const r=map(),{id,start}=stampMode
+ if(id==null){
+  if(!start||start.m!==m){stampMode.start={m,x,y};ui();return}
+  const width=Math.abs(start.x-x)+1,height=Math.abs(start.y-y)+1
+  if(width>16||height>16){stampMode={};ui();say('Select up to 16 × 16 tiles.');return}
+  const rows=Array.from({length:height},(_,j)=>Array.from({length:width},(_,i)=>{
+   const index=Math.min(start.x,x)+i+r.width*(Math.min(start.y,y)+j)
+   return r.layers.map(layer=>layer[index])
+  }))
+  stampMode={id:(w.stamps??=[]).push(rows)-1};ui();return
+ }
+ const rows=w.stamps[id],anchors=terrainAnchors()
+ if(rows.some((row,j)=>row.some((tiles,i)=>anchors.has(x+i+(y+j)*r.width)&&tiles.some(k=>w.tiles[k]?.solid))))return say('Stamp would block a spawn or arrival.')
+ const old=snapshot()
+ try{terrainStamp(r,x,y,rows,{})}catch{say('Stamp crosses an event or map edge.');return}
+ rememberTerrain(old);ui()
+}
 let board=$('view')
+const camera={region:null,width:0,height:0,zoom:1,x:0,y:0,pan:false,grab:null}
+function syncEditorCamera(){
+ const r=!playing&&!menu&&(tab===0||tab===3)?map():null
+ if(!r||r!==camera.region||camera.width!==r.width||camera.height!==r.height){
+  Object.assign(camera,{region:r,width:r?.width,height:r?.height,zoom:1,x:0,y:0,pan:false,grab:null})
+ }
+ applyCamera()
+}
+function applyCamera(){
+ const box=$('stage'),z=camera.zoom
+ box.style.overflow=z>1?'clip':''
+ if(z>1){
+  const mx=Math.max(0,(board.offsetWidth*z-box.clientWidth)/2)
+  const my=Math.max(0,(board.offsetHeight*z-box.clientHeight)/2)
+  camera.x=Math.round(Math.max(-mx,Math.min(mx,camera.x)))
+  camera.y=Math.round(Math.max(-my,Math.min(my,camera.y)))
+ }
+ board.style.transform=z>1?'translate('+camera.x+'px,'+camera.y+'px) scale('+z+')':''
+ board.style.cursor=camera.grab?'grabbing':camera.pan?'grab':''
+}
+function zoomEditor(z){
+ const ratio=z/camera.zoom
+ camera.zoom=z;camera.x*=ratio;camera.y*=ratio
+ if(z===1){camera.pan=false;camera.x=camera.y=0}
+ ui()
+}
+function cameraTools(){
+ return '<div class=row role="group" aria-label="Map view">'+[1,2,4,8].map(z=>btn(z===1?'Fit':z+'×','zoomEditor('+z+')',camera.zoom===z)).join('')+
+ (camera.zoom===1?'':btn(camera.pan?(tab===3?'Select cells':'Paint mode'):'Pan','camera.pan=!camera.pan;ui()',camera.pan))+'</div>'
+}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(camera.zoom>1)applyCamera()}).observe($('stage'))
+function grabMap(e){
+ if(camera.zoom<=1||!camera.region||(!camera.pan&&e.button!==1))return false
+ e.preventDefault()
+ drag=false;stroke=null
+ camera.grab={id:e.pointerId,x:e.clientX-camera.x,y:e.clientY-camera.y}
+ board.setPointerCapture(e.pointerId);applyCamera();return true
+}
+function panMap(e){
+ if(!camera.grab)return paint(e)
+ if(camera.grab.id!==e.pointerId)return
+ camera.x=e.clientX-camera.grab.x;camera.y=e.clientY-camera.grab.y
+ applyCamera()
+}
 function paint(e){if(menu||playing)return;let b=board.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)*map().width/b.width),y=Math.floor((e.clientY-b.top)*map().height/b.height);if(x<0||x>=map().width||y<0||y>=map().height)return
-$('coords').textContent=x+', '+y;if(!drag)return;cell=x+map().width*y;if(!tab)map().layers[l][cell]=e.buttons==2?-1:t;if(tab==3)ui();else draw()}
-board.onclick=e=>{if(deep){if(e.pointerType==='touch')deepTap(e);return}if(playing&&!battle&&!bagOpen&&!teamOpen&&!menu)openMenu()};board.oncontextmenu=e=>e.preventDefault();board.onpointerdown=e=>{if(deep&&!trial&&e.pointerType!=='touch'){pointAt(e);pointedAttack(e.button===2);return}if(menu||playing)return;drag=true;if(!tab){historyList.push({m,l,data:map().layers[l].slice()});if(historyList.length>50)historyList.shift()}paint(e)};board.onpointermove=e=>deep?pointAt(e):paint(e);window.onpointerup=()=>drag=false
+$('coords').textContent=x+', '+y;if(!drag)return;cell=x+map().width*y;if(!tab&&stampMode)return useStamp(x,y);if(!tab)applyTerrain(x,y,e);if(tab==3)ui();else draw()}
+board.onclick=e=>{if(deep){if(e.pointerType==='touch')deepTap(e);return}if(playing&&!battle&&!bagOpen&&!teamOpen&&!menu)openMenu()};board.oncontextmenu=e=>e.preventDefault();board.onpointerdown=e=>{if(deep&&!trial&&e.pointerType!=='touch'){pointAt(e);pointedAttack(e.button===2);return}if(menu||playing||grabMap(e))return;drag=true;stroke=null;if(!tab)board.setPointerCapture(e.pointerId);paint(e)};board.onpointermove=e=>deep?pointAt(e):panMap(e);window.onpointerup=window.onpointercancel=e=>{drag=false;stroke=null;if(camera.grab?.id===e.pointerId){camera.grab=null;applyCamera()}}
 
 function downloadWorld(full=false){
  const data=full?{format:'Wildforge',version:2,world:w,adventure:run}:w
@@ -3470,10 +4074,13 @@ function readProject(data){
  const save=full?data.adventure:null,a=upgrade(full?data.world:data,save)
  if(!a.maps.length||!a.forms.length||!a.tiles.length||!a.moves.length)throw Error('Missing library')
  const valid=(v,max)=>Number.isInteger(v)&&v>=0&&v<max
+ if(a.stamps!=null&&(!Array.isArray(a.stamps)||!a.stamps.every(rows=>Array.isArray(rows)&&rows.length&&rows.length<=16&&rows.every(row=>Array.isArray(row)&&row.length&&row.length===rows[0].length&&row.length<=16&&row.every(c=>Array.isArray(c)&&c.length===3&&c.every(v=>v===-1||valid(v,a.tiles.length)))))))throw Error('Invalid terrain stamp')
  for(const r of a.maps){
+  if(r.chart!=null&&(!Array.isArray(r.chart)||r.chart.length!==4||!r.chart.every(Number.isInteger)||!valid(r.chart[0],a.maps.length)||r.chart[1]<-1||!valid(r.chart[2],3)||!valid(r.chart[3],4)))throw Error('Invalid route position')
   if(r.layers.length!==3||!r.layers.every(z=>z.length===r.width*r.height&&z.every(v=>v===-1||valid(v,a.tiles.length)))||!r.events)throw Error('Invalid layers')
   for(const [key,e] of Object.entries(r.events)){
    if(!valid(+key,r.width*r.height)||!eventKinds.includes(e.kind))throw Error('Unknown event')
+   if(e.cover!=null&&!valid(e.cover,a.tiles.length+1))throw Error('Invalid event cover tile')
    if(e.kind==='Gate'){
     const dest=a.maps[e.target]
     if(!dest||!valid(e.x,dest.width)||!valid(e.y,dest.height))throw Error('Invalid gate')
@@ -3495,7 +4102,7 @@ $('file').onchange=async e=>{
   const [project,progress]=readProject(JSON.parse(await e.target.files[0].text()))
   if(!confirm('Open this '+(progress?'saved adventure':'world without adventure progress')+'? A backup of this session will download first.'))return
   downloadWorld(true);w=project;run=progress;worldJSON='';m=run?.m??w.start?.[0]??0;pos=cell=run?.pos??w.start?.[1]??0
-  historyList=[];f=v=t=tab=typeIndex=0;mode(false);save()
+  historyList=[];redoList=[];stampMode=null;brushKind='Brush';stroke=null;f=v=t=tab=typeIndex=0;mode(false);save()
  }catch(err){say('Import failed · '+err.message)}finally{e.target.value=''}
 }
 const pet=()=>party[active],max=a=>w.forms[a.id].hp+4*(a.lv-1)
@@ -3511,10 +4118,61 @@ function questBook(){
   return '<p>'+(done?'✓ ':'➤ ')+esc(e.objective)+(done?'':'<br><b>'+esc(r.name)+' · '+i%r.width+', '+Math.floor(i/r.width)+'</b>')+'</p>'
  }).join('')+(!current?'<strong>All objectives complete</strong>':'')+'</section>'
 }
+function chartEditor(){
+ const ref=map().chart
+ const groups=new Map([['0:-1','Local routes']])
+ for(const r of w.maps)if(r.chart)groups.set(r.chart.slice(0,2).join(':'),r.chart[1]===-1?'Local routes':'Basin · '+(w.maps[r.chart[0]]?.name||'Routes'))
+ const key=ref?.slice(0,2).join(':')||'0:-1'
+ const options=Array.from(groups,([id,name])=>'<option value="'+esc(id)+'" '+(id===key?'selected':'')+'>'+esc(name)+'</option>').join('')
+ return '<label>Navigator<select id=chartGroup onchange="chartSlots()">'+options+'</select></label><label>Route position<select id=chartSlot onchange="placeRoute(this.value)">'+slotOptions(key)+'</select></label>'
+}
+function slotOptions(key){
+ let out='<option value="">Off chart</option>'
+ for(let i=0;i<12;i++){
+  const cell=key+':'+i%3+':'+Math.floor(i/3)
+  const used=w.maps.find(r=>r!==map()&&r.chart?.join(':')===cell)
+  out+='<option value="'+i+'" '+(map().chart?.join(':')===cell?'selected ':'')+(used?'disabled':'')+'>'+String.fromCharCode(65+i%3)+(1+Math.floor(i/3))+(used?' · '+esc(used.name):'')+'</option>'
+ }
+ return out
+}
+function chartSlots(){$('chartSlot').innerHTML=slotOptions($('chartGroup').value)}
+function placeRoute(value){
+ if(value==='')delete map().chart
+ else map().chart=[...$('chartGroup').value.split(':').map(Number),value%3,Math.floor(value/3)]
+ ui()
+}
+function basinMap(){
+ const home=map().chart?m:Object.values(map().events).find(e=>e.kind==='Gate'&&w.maps[e.target]?.chart)?.target
+ const ref=w.maps[home]?.chart
+ if(!ref)return ''
+ const nodes=new Map(),links=[]
+ for(const [id,r] of w.maps.entries()){
+  const c=r.chart
+  if(!Array.isArray(c)||c[0]!==ref[0]||c[1]!==ref[1]||!c.slice(2).every(Number.isInteger)||c.length!==4)continue
+  nodes.set(id,{x:90+180*c[2],y:28+54*c[3],seen:id===home||!!hero.visits?.[id],name:r.name})
+ }
+ if(!nodes.has(home))return ''
+ for(const [id,a] of nodes)if(a.seen){
+  for(const e of Object.values(w.maps[id].events)){
+   const b=nodes.get(e.target)
+   if(e.kind!=='Gate'||!b)continue
+   b.known=true
+   if(b.seen&&id>e.target&&Object.values(w.maps[e.target].events).some(t=>t.kind==='Gate'&&t.target===id&&!!meets(t)===!!meets(e)))continue
+   const corner=a.x!==b.x&&a.y!==b.y?(a.y<b.y?b.x+','+a.y:a.x+','+b.y):''
+   links.push('<polyline points="'+a.x+','+a.y+' '+corner+' '+b.x+','+b.y+'" fill="none" stroke-width="4" '+(meets(e)?'stroke="#fa9979" stroke-dasharray="5 5"':'stroke="#84ccb5"')+'/>')
+  }
+ }
+ let svg='<svg role="img" aria-label="'+(ref[1]===-1?'Local routes':'Asterwake Basin routes')+'"  viewBox="0 0 540 218" style="width:100%;max-height:215px;background:#102637;border-radius:12px">'+links.join('')
+ for(const [id,n] of nodes)if(n.seen||n.known){
+  const fill=id===home?'#ffda89':n.seen?'#a4e3c2':'#b5c8d5'
+  svg+='<g transform="translate('+n.x+' '+n.y+')"><rect x="-81" y="-18" rx="10" width="162" height="36" fill="'+fill+'"/><text y="5" text-anchor="middle" fill="#142a38" font-size="15" font-weight="bold">'+esc(String(n.name).slice(0,18))+'</text></g>'
+ }
+ return '<h2>'+(ref[1]===-1?'Local routes':'Asterwake Basin')+'</h2>'+svg+'</svg><p>Gold · here &nbsp; Green · visited &nbsp; Grey · nearby &nbsp; Dashed · locked</p>'
+}
 function fieldMenuPage(){
  if(!journal)return '<div class="start fieldPause">'+[['Bestiary','journal=&quot;dex&quot;;menuView()'],['Team','showTeam()'],['Bag','showBag()'],['Navigator','journal=&quot;routes&quot;;menuView()'],[trainer().name,'profileOpen=true;menuView()'],['Save','save();menuView(storageError?&quot;Save failed&quot;:&quot;Adventure saved&quot;)'],['Settings','journal=&quot;settings&quot;;menuView()'],['Exit','resumeGame()']].map(([name,code],i)=>btn(name,code,!i)).join('')+'</div>'
  const content=journal==='settings'?btn('Controls','journal=&quot;&quot;;draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')+(hero.blocks?.[m]?btn('Reset stones','resetStones()'):'')+btn('New adventure','restartGame()'):
- journal==='routes'?questBook()+'<h2>'+esc(map().name)+'</h2><p>Connections · tile coordinates</p>'+Object.entries(map().events).filter(([,e])=>e.kind==='Gate').map(([i,e])=>'<p>'+esc(w.maps[e.target]?.name||'Invalid gate')+' · '+i%map().width+', '+Math.floor(i/map().width)+(e.needs&&!hero.flags?.[e.needs]?' · locked':'')+'</p>').join('')+'<p>Abilities · '+esc(hero.abilities?.join(', ')||'None yet')+'</p><p>Base · '+esc(hero.sites?.[hero.base]?.name||'Unclaimed')+'</p>':
+ journal==='routes'?basinMap()+questBook()+'<h2>'+esc(map().name)+'</h2><p>Connections · tile coordinates</p>'+Object.entries(map().events).filter(([,e])=>e.kind==='Gate').map(([i,e])=>'<p>'+esc(w.maps[e.target]?.name||'Invalid gate')+' · '+i%map().width+', '+Math.floor(i/map().width)+(meets(e)?' · '+esc(meets(e)):'')+'</p>').join('')+'<p>Abilities · '+esc(hero.abilities?.join(', ')||'None yet')+'</p><p>Base · '+esc(hero.sites?.[hero.base]?.name||'Unclaimed')+'</p>':
  w.forms.map((b,i)=>{
   const caught=hero.caught?.[i]||party.concat(reserves).some(a=>a.id===i),seen=caught||hero.seen?.[i]||battle?.id===i
   return '<p class=item>'+String(i+1).padStart(3,'0')+' · '+(seen?esc(b.name):'???')+(caught?' · '+esc([b.primary,b.secondary].filter(t=>t>=0).map(t=>w.types[t]?.name).join(' / '))+' · '+esc(w.moves[b.move]?.name)+' · '+esc(w.maps.filter(r=>r.wild===i&&!peaceful(r)).map(r=>r.name).join(', ')):seen?' · seen':'')+'</p>'
@@ -3760,7 +4418,7 @@ if(e){
  if(e.once&&hasFlag(eventKey(i))&&!['Hollow','Dungeon','Boulder','Gate','Home','Care','Vendor'].includes(e.kind)){say(e.after||'Already complete.');break}
  if(e.kind==='Home'){homeVisit(true);return}
  if(e.kind==='Trial'){visitTrial(e,i);break}
- if(e.kind=='Gate'){const r=w.maps[e.target],dest=e.x+e.y*(r?.width||0);if(!r||e.x<0||e.y<0||e.x>=r.width||e.y>=r.height||r.events[dest]||r.layers.some(row=>w.tiles[row[dest]]?.solid)){say('Arrival blocked. Check the exit in Creator.');break}m=e.target;pos=dest;say(map().name)}else{clearDirection();heldKeys.clear();serviceEvent(e,i,dx,dy);ui();return}break}
+ if(e.kind=='Gate'){const r=w.maps[e.target],dest=e.x+e.y*(r?.width||0);if(!r||e.x<0||e.y<0||e.x>=r.width||e.y>=r.height||r.events[dest]||r.layers.some(row=>w.tiles[row[dest]]?.solid)){say('Arrival blocked. Check the exit in Creator.');break}const visits=hero.visits??={};visits[m]=visits[e.target]=true;m=e.target;pos=dest;say(map().name)}else{clearDirection();heldKeys.clear();serviceEvent(e,i,dx,dy);ui();return}break}
 if(a.some(z=>z.solid))break;if(roam.foes.includes(i)){beginWild(i);break}trackParty(pos,i,motion);pos=i;if(motion)motion.routes[0].push(i);let fx=a.reverse().find(z=>z.effect!='None')?.effect
 if(fx=='Slide')continue
 if(fx=='Damage'){pet().hp=Math.max(1,pet().hp-3);say('Hot ground! Lost health.')}
