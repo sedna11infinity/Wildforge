@@ -1,4 +1,4 @@
-# Wildforge
+# Wildforge · Orchard Coast v2
 
 Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and face bosses that move like chess pieces. Between expeditions, tend crops at home or open Creator to build your own world.
 
@@ -18,7 +18,7 @@ Open the game link below on a desktop browser, or download `index.html` and open
 | Space | Wait a turn in a dungeon |
 | P | Save your adventure |
 
-Use **Start → Controls** to change bindings. Running keeps the same dungeon turn rules and duel timing.
+Use **Esc → Settings → Controls** to change bindings. Running keeps the same dungeon turn rules and duel timing.
 
 ## Dungeon tactics
 
@@ -35,13 +35,33 @@ Switch to **Creator** to edit terrain, encounters, forms, moves, types, and clas
 3. Put the idle pose first in the walk cycle. Preview the animation and choose **Apply & save**.
 4. For players and NPCs, add a separate run cycle if you like. Missing run directions reuse walk frames at a faster pace. NPCs can play a pose in place. Monster battle artwork stays independent.
 
-## Brindle Quay and the Orchard Coast
+## Play the Orchard Coast
 
-On a fresh map walk six steps east and five north from Fernvale. Follow the lane north into town. Follow the west road to Mothpine Trail for the brass lens. Bring it to the resident just east of the crossroads. The lens opens the ridge tunnel. Look for the listener at the north end of Glass Dunes, then search Lantern Mine.
+Choose **Start adventure** in a fresh browser profile. In Fernvale walk six steps east and five north. Press Esc → Navigator to see your next objective and the exits for your current map. Approach characters, counters, doors and stones by walking into them.
 
-Walk into people or counters to interact. The red roof offers healing and the blue market sells tonics. The house offers planting advice. The violet arena hosts a trainer. Open Esc → Navigator for connections and coordinates. Esc → Team lets each companion stay behind or follow you. Bag contains the armory and a class pocket key when unlocked. Esc → Settings opens Creator and key bindings.
+1. Follow the west road out of Brindle Quay. Find the monster just north of the Mothpine path. Weaken it and choose Bag → Catch. A full team sends captures to reserves.
+2. Collect the brass lens beside the path. Return to the resident at the crossroads for payment. The red roof offers free healing and the blue market sells tonics.
+3. Challenge the violet-roofed Bell Arena to learn Heave. Heal before continuing. Walk north through Glass Dunes and speak to the listener near its north exit to learn Echo.
+4. In Cobalt Ridge, push the stone west and walk around it to the tunnel. Reset displaced stones under Settings if needed. In Lantern Mine, approach the hollow twice to reveal and enter it.
+5. Move with WASD in dungeons. The arrows aim. Find the stairs, collect the Ash Key on the third floor and defeat the guardian. In a duel, use Bolt in line and Cleave at close range. The red squares forecast danger.
+6. Approach the cleared entrance to claim or visit the base. Moving your base reopens the previous dungeon and retains its stored garden and furnishings. Establish a farm, then return to the keeper east of the quay cottage for the closing reward.
 
-Existing projects keep their maps. To add the coast, export a backup, then select an unused entrance tile in Creator → Events with passable ground below. Choose **Connect Brindle Quay** once and save the world. All ten new maps use normal editable layers, gate destinations and events. For new events, use matching flag names to connect a Find or Tutor to a Task, Gate or Hollow.
+Esc → Team controls individual followers. Bag holds the armory and unlocked class refuge. The original cottage is two steps west of the Fernvale spawn. Existing projects keep their maps and events. **New adventure restarts the open world**, so use a fresh browser profile to try the new campaign alongside an older version. Alternatively, in a backed-up older project select a free entrance with open ground below in Events and choose **Connect Brindle Quay** to add the new region.
+
+## Make a small adventure without code
+
+Open World creator → Events. Use **Backup** before replacing anything. **Blank world** resets the maps and adventure, retains the asset library and requests a backup download. Check that download before saving the new project. Use coordinates from the canvas. The default start is column 3, row 5.
+
+| Tile | Place event → Action | Configure |
+| --- | --- | --- |
+| 3, 4 | Tutor | Teach ability = Lift. Add a line of dialogue. |
+| 4, 5 | Boulder | Ability = Lift. Set flag = moved. Leave the tile to its right empty. |
+| 4, 4 | Reward | Quest flag = moved. Set flag = done. Enter 12 coins, choose Field tonic and enable Only once. |
+| 3, 6 | Home | Walk into the cottage to plant. |
+
+Choose Adventure. Try moving east before learning Lift. Walk north into the tutor, east to push the stone, then north twice. You should receive exactly one reward. To add a quest to Navigator, supply an Objective, Sequence and Set flag. Use matching flag and ability names, including capitalization. Requirements are combined. A trainer grants its rewards after victory.
+
+Use **+ Map** for a destination. Place a Gate with its destination map, column and row. Add a return gate separately. Keep arrival tiles clear. A Hollow can require a learned ability. Under Floors and rewards, choose a fixed enemy or the shared pool, room categories, healing, treasure and guardian set. Key and boss rooms stay mandatory. The Dungeon tab adjusts party behavior, vision and enemy difficulty. Items adjusts starting quantities, supply descriptions, economy, XP and equipment multipliers.
 
 ## Grow your own supplies
 
@@ -53,13 +73,17 @@ Creator → Farming adds species and edits growth, soil, yield, thresholds, thre
 
 ## Architecture and test status
 
-The offline game is one self-contained HTML file. The editor and adventure share map, tile, species, class, move and crop definitions. A versioned farm schema stores definitions with the world. Garden beds, progress flags, follower choices and harvest inventory live in the adventure. Maps use three 16-pixel layers and separate event records. The renderer generates the original scenery offline.
+The offline engine, editor and default content share one HTML file. Maps use 16-pixel logical tiles, three layers and separate event records. The coast generator creates ordinary editable maps. Project data includes crops, supplies, balance settings, artwork and authored events. The adventure tracks party, reserves, inventory, equipment, flags, moving stones, dungeon state, claimed site, gardens and home layouts.
 
-The current release is a playable development build. Local tests cover the 12 default maps, 26 gate approaches, a continuous 192-input route to the mine, crop processing and save continuity. Full campaign balance, every terrain combination, advanced story scripting, movable puzzles across the original world and persistent base relocation still need work. The hollow currently checks a learned flag. It opens immediately on interaction. Legacy dungeons still have their original entrances. A project export contains no player save.
+This release passed 414 original regression checks, 20 harvest checks and a 26-transition audit across 12 maps. Separate Edge tests played the campaign from scratch and built the small adventure above through Creator controls. The campaign test followed discovered floor tiles, defeated the guardian, farmed at the claimed base, finished the quest and restored a full backup. These runs do not exhaust all procedural layouts or class combinations.
+
+Limitations include one active project per browser origin, fixed supply roles and room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
 
 ## Saves and sharing
 
-Saves and edits stay in this browser on this site. The offline file and the hosted game have separate storage. Clearing site data removes local progress. Use **Export** in Creator to back up a world with its sprite sheets. The world file excludes adventure progress. Share only artwork you have permission to distribute.
+Adventure progress saves locally. Creator and Adventure share the same world. Select **Save world** after edits. **Export** downloads a world without player progress. **Backup** downloads a version 2 JSON file containing both the world and the current adventure. **Import** accepts either. It validates the incoming project and asks before replacement. Keep your own backup before importing. Only open trusted project files.
+
+Local files and the Pages site have separate browser storage. Use Backup and Import to transfer a save. Clearing browser data removes progress. Check the save status after adding art. Share only files and artwork you have permission to distribute.
 
 ## Play
 
