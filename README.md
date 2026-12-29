@@ -1,4 +1,4 @@
-# Wildforge · Asterwake Basin v3
+# Wildforge · Asterwake Basin v4
 
 Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and face bosses that move like chess pieces. Between expeditions, tend crops at home or open Creator to build your own world.
 
@@ -17,14 +17,34 @@ Open the game link below on a desktop browser, or download `index.html` and open
 | M | Tap to toggle the dungeon map or hold to peek |
 | Space | Wait a turn in a dungeon |
 | P | Save your adventure |
+| Z / X / C | Use trainer slots in trials and Hybrid dungeons |
+| Arrow keys / mouse | Aim in dungeons and trials |
+| H | Return to automatic targeting |
 
 Use **Esc → Settings → Controls** to change bindings. Running keeps the same dungeon turn rules and duel timing.
+
+## Trainer paths and new stories
+
+Open the pause menu and choose your class name. Each trainer level grants a point, including level 1. Spend points across four paths and refund them outside combat. Changing classes keeps your investments.
+
+| Path | Examples |
+| --- | --- |
+| Vanguard | Increase HP, reduce damage, improve counters and cleaves |
+| Pathfinder | Scout further, extend Blink, evade for HP and avoid spike damage |
+| Attuner | Heal and cleanse with Renewal, fire an elemental Prism arc, strengthen Link strikes |
+| Artificer | Deploy Brasswing, speed up crops, save water and craft extra supplies |
+
+Choose three shortcuts each for trials and Hybrid dungeons. Selecting an occupied skill swaps the slots. Left and right clicks use the first two slots in trials and while the dungeon Trainer panel is open. A direct action button picks an eligible target automatically.
+
+In a fresh Fernvale world, read the journal inside the observatory, report to Sol for a skill point and speak to Pip about the nesting flock. Come back to hear what happened. Earlier saves retain their own maps and events.
 
 ## Dungeon tactics
 
 Each step, wait, attack, item use, or lead change advances the dungeon by a turn. Teammates act from their own squares. Strike looks for a reachable enemy, Guard protects the team, and Mend prioritizes healing. Press an order key twice quickly to give the whole team that order. In a separate battle, switching gives the opponent a response without triggering allied attacks.
 
-In **Creator → Dungeon**, adjust targeting, positioning, damage, pursuit, vision, and which actions trigger teammates. Under **Moves**, choose tile range and who can use each move automatically.
+In **Creator → Dungeon**, adjust targeting, positioning, damage, pursuit, vision, and which actions trigger teammates. Set **Dungeon party** to **Hybrid** for trainer support on the lead tile. The trainer spends Focus on attacks and abilities. Moving, covering and cleaving restore Focus. Cover redirects one damaging hit to the trainer. A lead change lets allies guard or mend and holds drone attacks and enemy poison damage until a later action.
+
+Under **Moves**, choose tile range and who can use each move automatically.
 
 ## Create a world
 
@@ -35,7 +55,9 @@ Switch to **Creator** to edit terrain, encounters, forms, moves, types, and clas
 3. Put the idle pose first in the walk cycle. Preview the animation and choose **Apply & save**.
 4. For players and NPCs, add a separate run cycle if you like. Missing run directions reuse walk frames at a faster pace. NPCs can play a pose in place. Monster battle artwork stays independent.
 
-## Asterwake Basin v3
+In **Classes**, open Trainer attributes to set level 1 stats and per-level gains. Each path lets you rename skills, tune their strengths and change prerequisites. The 32 underlying effects are fixed. Under **Events**, give a Task a one-time skill point reward or add choices to an NPC. After a decision, ordered steps can check flags and abilities, give rewards, teach skills and change dialogue on later visits.
+
+## Asterwake Basin
 
 This release expands the Orchard Coast adventure with 16 interconnected maps, a discovery chart and new side quests. The first chapter ends with the Lantern Mine expedition. The larger Meridian story, trainer skill trees and expanded monster families are still in development.
 
@@ -96,7 +118,7 @@ Creator → Farming adds species and edits growth, soil, yield, thresholds, thre
 
 The offline engine, editor and default content share one HTML file. Maps use 16-pixel logical tiles, three layers and separate event records. The coast generator creates ordinary editable maps. Project data includes crops, supplies, balance settings, artwork and authored events. The adventure tracks party, reserves, inventory, equipment, flags, moving stones, dungeon state, claimed site, gardens and home layouts.
 
-The v3 test suite uses fresh Edge profiles. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
+The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2 and v3. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
 
 Limitations include one active project per browser origin, fixed supply roles and room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
 

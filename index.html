@@ -119,6 +119,8 @@ body:not(.game) #panel>.tabs{display:grid;grid-template-columns:repeat(4,1fr);ga
 .depth,.deepBar{background:#0b2029f2;border:1px solid #60908c;padding:10px 14px;border-radius:12px;position:absolute}
 .depth{left:2%;top:3%}.depth progress{height:8px;accent-color:#80efb9}
 .deepBar{bottom:2%;left:2%;right:2%;display:flex;gap:8px;align-items:center;justify-content:space-between;pointer-events:auto}
+.trialActions button:disabled,.deepBar button:disabled{opacity:1;color:#aababf;background:#1b3239;border-color:#3a5157}
+.trialActions button:disabled small{color:#9bb1b7}
 .deepBar .row{flex-shrink:0;max-width:68%;max-height:96px;overflow:auto}
 .deepBar span{overflow-wrap:anywhere;max-height:5.6em;overflow:auto;font-size:13px;line-height:1.35}.deepBar button{padding:8px 12px}
 @media(max-width:640px){.deepBar{display:block;padding:6px}.deepBar .row{max-width:100%;margin-top:4px;gap:4px}.depth{padding:6px}.deepBar button{padding:5px}.depth small{font-size:10px}}
@@ -172,10 +174,22 @@ body:not(.game) #panel>.tabs{display:grid;grid-template-columns:repeat(4,1fr);ga
 @media(max-width:780px){.walkGrid{grid-template-columns:1fr}.sheetNumbers{grid-template-columns:repeat(3,1fr)}#sheetPane{height:36dvh}}
 #shade:has(.fieldPause){background:transparent;justify-items:end}
 #overlay:has(.fieldPause){margin-right:2%;width:min(225px,45%);background:#132c32;border:3px solid #7fd5bc;padding:10px;box-shadow:0 4px 0 #12242a}
+#shade:has(.dialogue.leftSide){justify-items:start}
+#overlay:has(.dialogue){width:min(405px,91%);overflow:auto;max-height:95%;height:auto;margin-inline:2%}
+#overlay .dialogue h2{font:600 clamp(16px,2.2cqw,21px)/1.4 system-ui}
+#overlay .dialogue,#overlay .dialogue button{overflow-wrap:anywhere;white-space:normal;max-width:100%}
+#overlay .guardPath button:disabled{opacity:1;color:#becfd2;background:#1c3438;border:1px solid #456269}
+#overlay .guardPath button.invested{background:#245249;color:#ecffea;border-color:#99e0aa}
+#overlay .guardPath small{color:#f8cf8d;letter-spacing:1px}
 #overlay .fieldPause{gap:3px}#overlay .fieldPause button{font-size:15px;font-weight:700;text-align:left;background:transparent;color:#f1f9e4;border:0;padding:8px 12px}#overlay .fieldPause button:focus,#overlay .fieldPause button:hover{background:#ade8c3;color:#133035;outline:none}
 .fieldPause+.notice:empty{display:none}.homeTools select{width:100%;margin:3px 0}
 #overlay .harvest>div{width:100%;flex:auto}#overlay .harvest .row{display:flex;gap:6px;flex-wrap:wrap}#overlay .harvest .row button{width:auto;min-width:62px;flex:none;white-space:nowrap}#overlay .harvest p{margin:4px 0 8px}
-.card{border:1px solid #446667;background:#112b31;border-radius:10px;padding:10px;margin:10px 0}.card summary{font-weight:700;color:#a2e3be;cursor:pointer}.card input,.card select{max-width:63%}.card label{margin-top:7px}#panel .tabs{flex-wrap:wrap}header{flex-wrap:wrap}</style>
+.card{border:1px solid #446667;background:#112b31;border-radius:10px;padding:10px;margin:10px 0}.card summary{font-weight:700;color:#a2e3be;cursor:pointer}.card input,.card select{max-width:63%}.card label{margin-top:7px}#panel .tabs{flex-wrap:wrap}header{flex-wrap:wrap}#overlay .hotkeys{display:grid;grid-template-columns:5em repeat(3,minmax(0,1fr));gap:10px;align-items:center;margin:8px 0}
+#overlay .hotkeys label{display:flex;align-items:center;gap:6px;min-width:0;margin:0}
+#overlay .hotkeys select{width:100%;min-width:0;max-width:none}
+@media(max-width:650px){#overlay .hotkeys{grid-template-columns:1fr}#overlay .hotkeys label{display:grid;grid-template-columns:3em 1fr}}
+kbd{font:700 .82em system-ui;border:1px solid currentColor;border-radius:4px;padding:0 .28em;color:#ffda92}
+</style>
 <header><h1><b>✦</b> Wildforge</h1><button id=edit onclick="mode(false)">Creator</button><button id=play onclick="mode(true)">▶ Adventure</button><button id=saveButton onclick="save()">Save</button><button onclick="downloadWorld()">Export</button><button onclick="downloadWorld(true)">Backup</button><button onclick="document.getElementById('file').click()">Import</button><input hidden type=file id=file accept=".json"></header>
 <main><section><nav id=bar></nav><div id=stage><canvas id=view width=384 height=384></canvas><div id=reticle hidden>➤</div><div id=leadFlash hidden></div><div id=deepUI hidden></div><div id=combat></div><div id=arena hidden></div><div id=shade hidden><dialog id=overlay aria-label="Wildforge menu"></dialog></div></div><div id=dock></div><footer><span id=msg></span><span id=status role=status></span><span id=coords></span></footer></section><aside id=panel></aside></main>
 <dialog id=walkWindow aria-label="Walking animation editor"></dialog>
@@ -215,22 +229,163 @@ function train(n){
  }
  return log
 }
+const skillPaths=[{name:'Vanguard',nodes:[
+ ['heart','Iron lungs',8,'max HP','',40],['reserve','Deep breath',1,'starting and max Focus','',2],
+ ['plate','Lamellar',2,'damage absorbed','heart',6],['Cleave','Broad cut',5,'Cleave damage','heart',15],
+ ['Counter','Reversal',7,'Counter damage','reserve',20],['Bolt','Harpoon',4,'Bolt damage','reserve',12],
+ ['mend','Regroup',4,'HP on parry','plate',12],['tempo','Quick guard',1,'beat off Counter recovery','Counter',2]
+]},{name:'Pathfinder',nodes:[
+ ['stride','Slipstream',1,'Blink tiles','',2],['scope','Hawkeye',1,'dungeon sight','',3],
+ ['evade','Catch breath',2,'HP on safe beats','stride',6],['precision','Steady hand',5,'Bolt damage at 3+ tiles','scope',12],
+ ['trapSense','Soft soles',2,'spike protection','stride',3],['farShot','Recurve',1,'hybrid Bolt reach','scope',3],
+ ['snare','Tripwire',600,'ms after first Blink per beat','evade',1200],['survey','Head start',800,'ms on the first beat','precision',1500]
+]}, {name:'Attuner',nodes:[
+ ['pulse','Renewal',8,'Pulse HP for lowest health','',24],['arc','Prism arc',9,'elemental shot power','',30],
+ ['purify','Clean water',1,'ailments cured by Pulse','pulse',3],['bond','Deep bond',5,'Link damage','arc',15],
+ ['aegis','Harmonic shield',4,'damage blocked after Pulse','pulse',12],['reach','Resonance',1,'Prism arc reach','arc',3],
+ ['cadence','Cadence',1,'beat off cast recovery','purify',2],['echoLink','Echo return',1,'Focus on first Link','bond',2]
+]}, {name:'Artificer',nodes:[
+ ['drone','Brasswing',4,'drone damage per beat','',10],['irrigate','Capillary beds',1,'watering saved','',4],
+ ['battery','Flywheel',1,'drone beats','drone',3],['mulch','Hot compost',20,'% shorter crop time','irrigate',50],
+ ['repair','Field medic',2,'HP each drone beat','drone',6],['graft','Grafting',1,'harvest yield','irrigate',3],
+ ['capacitor','Precharge',1,'initial Focus','battery',1],['batch','Twin flask',1,'extra item per recipe','graft',2]
+]}]
+const guardNodes=skillPaths.flatMap(p=>p.nodes)
+let chosenPath=0
+function pathStart(path){return skillPaths.slice(0,path).reduce((n,p)=>n+p.nodes.length,0)}
+function pathIndex(i){return skillPaths.findIndex((p,k)=>i<pathStart(k+1))}
+function skillBudget(){return (hero.level||1)+(hero.questPoints||0)}
+function guardTree(){return guardNodes.map(([id,name,value,,parent])=>({id,name,value,parent}))}
+function validateGuard(tree){
+ return Array.isArray(tree)&&tree.length===guardNodes.length&&tree.every((z,i)=>z&&z.id===guardNodes[i][0]&&typeof z.name==='string'&&z.name.trim()&&z.name.length<=32&&Number.isInteger(z.value)&&z.value>0&&z.value<=guardNodes[i][5]&&(z.parent===''||tree.slice(pathStart(pathIndex(i)),i).some(p=>p.id===z.parent)))
+}
+function guardEditor(){
+ return skillPaths.map((path,k)=>'<details class=card><summary>'+path.name+' · shared skills</summary><p>Each skill can require an earlier node.</p>'+w.guardTree.map((z,i)=>{
+  if(pathIndex(i)!==k)return ''
+  const start=pathStart(k),key='w.guardTree['+i+']',prior=w.guardTree.slice(start,i),max=guardNodes[i][5]
+  return '<div class=job><label>Skill name<input maxlength=32 value="'+esc(z.name)+'" onchange="'+key+'.name=this.value.trim()||&quot;Skill&quot;;ui()"></label><label>'+guardNodes[i][3]+'<input type=number min=1 max='+max+' value="'+z.value+'" onchange="'+key+'.value=Math.max(1,Math.min('+max+',Math.floor(+this.value)||1));ui()"></label><label>Requires'+sel(['None',...prior],1+prior.findIndex(p=>p.id===z.parent),key+'.parent=(+this.value?w.guardTree[+this.value-1+'+start+'].id:&quot;&quot;)||&quot;&quot;')+'</label></div>'
+ }).join('')+'</details>').join('')
+}
+function invested(){
+ const active=[]
+ for(const z of w.guardTree)if(active.length<skillBudget()&&hero.guardSkills?.includes(z.id)&&(!z.parent||active.includes(z.parent)))active.push(z.id)
+ return active
+}
+function guardValue(id){return invested().includes(id)?w.guardTree.find(z=>z.id===id).value:0}
+function investGuard(i){
+ if(!profileOpen||trial||battle||deep)return
+ const active=invested(),z=w.guardTree[i]
+ if(i===-1){
+  if(!confirm('Refund points across all paths? You can spend them again immediately.'))return
+  hero.guardSkills=[]
+ }else{
+  if(!z||active.length>=skillBudget()||active.includes(z.id)||z.parent&&!active.includes(z.parent))return
+  hero.guardSkills=active.concat(z.id)
+ }
+ const top=overlay.scrollTop
+ checkpoint();menuView();overlay.scrollTop=top
+}
+const barDefaults={trial:['Cleave','Bolt','Counter'],hybrid:['Cleave','Bolt','Cover']}
+function barSkills(mode,owned=true){
+ return barDefaults[mode].concat((mode==='trial'?['Pulse','Drone']:['Pulse','Drone','Arc']).filter(k=>!owned||guardValue(k.toLowerCase())))
+}
+function readBar(mode){
+ const valid=barSkills(mode),saved=hero.bars?.[mode]||barDefaults[mode]
+ const fixed=saved.map(k=>valid.includes(k)?k:null)
+ return fixed.map((k,i)=>k||valid.filter(z=>!fixed.includes(z))[fixed.slice(0,i).filter(x=>!x).length])
+}
+function barTitle(k){return ['Pulse','Arc','Drone'].includes(k)?skillName(k.toLowerCase()):k}
+function setBar(mode,i,k){
+ if(!profileOpen||!barSkills(mode).includes(k))return
+ const slots=readBar(mode),old=slots.indexOf(k)
+ if(old>=0)slots[old]=slots[i]
+ slots[i]=k
+ ;(hero.bars??={})[mode]=slots
+ const top=overlay.scrollTop;checkpoint();menuView();overlay.scrollTop=top
+}
+function slotKey(i){return keyName(bindings['slot'+i][0])}
+function slotTag(k,mode){
+ const i=readBar(mode).indexOf(k)
+ return i<0?'':' <kbd>'+esc(slotKey(i))+'</kbd>'
+}
+function shortcutPanel(){
+ return '<h3>Trainer shortcuts</h3><p>In trials and the dungeon Trainer panel, left and right clicks use slots 1 and 2. Aim with arrows or mouse. Press '+esc(keyName(bindings.autoAim[0]))+' for automatic targeting.</p>'+Object.keys(barDefaults).map(mode=>{
+  const name=mode==='trial'?'Trial':'Hybrid'
+  return '<div class=hotkeys><b>'+name+'</b>'+readBar(mode).map((selected,i)=>'<label>'+esc(slotKey(i))+' <select aria-label="'+name+' slot '+(i+1)+'" onchange="setBar(&quot;'+mode+'&quot;,'+i+',this.value)">'+barSkills(mode).map(k=>'<option value="'+k+'" '+(k===selected?'selected':'')+'>'+esc(barTitle(k))+'</option>').join('')+'</select></label>').join('')+'</div>'
+ }).join('')
+}
+function validBars(bars){
+ return bars==null||typeof bars==='object'&&!Array.isArray(bars)&&Object.entries(bars).every(([mode,list])=>Object.hasOwn(barDefaults,mode)&&Array.isArray(list)&&list.length===3&&new Set(list).size===3&&list.every(k=>barSkills(mode,false).includes(k)))
+}
+function fireSlot(i){
+ if(atlas||trial?.paused)return
+ if(trial){
+  const k=readBar('trial')[i]
+  if(['Cleave','Bolt'].includes(k)&&!pointsTo(trial.player,trial.enemy,7)){markLead('Aim toward the boss');return}
+  liveInput(k);return
+ }
+ if(!deep||w.dungeon.expedition!=='Hybrid')return
+ const k=readBar('hybrid')[i]
+ if(!legalFieldSkill(k,deep.trainer,true)){markLead('Check aim, range and Focus');return}
+ expeditionTurn(k,0,0,true)
+}
+function guardPanel(){
+ const active=invested(),points=skillBudget()-active.length
+ const tabs=skillPaths.map((p,k)=>btn(p.name,'choosePath('+k+')',k===chosenPath)).join('')
+ return '<h2>Skills · '+points+(points===1?' point':' points')+' free</h2><p>One per trainer level · '+(hero.questPoints||0)+' from quests · Shared across paths</p>'+shortcutPanel()+'<div class=row>'+tabs+'</div><div class="statGrid guardPath">'+w.guardTree.map((z,i)=>{
+  if(pathIndex(i)!==chosenPath)return ''
+  const own=active.includes(z.id),parent=w.guardTree.find(p=>p.id===z.parent)
+  return '<button class="'+(own?'invested':'')+'" '+(own||!points||parent&&!active.includes(parent.id)||deep||battle||trial?'disabled':'')+' onclick="investGuard('+i+')"><small>'+esc(parent?'From '+parent.name:'Starting node')+'</small><br>'+(own?'✓ ':'')+esc(z.name)+'<br>+'+z.value+' '+guardNodes[i][3]+'</button>'
+ }).join('')+'</div>'+(active.length&&!deep&&!battle&&!trial?btn('Refund points','investGuard(-1)'):'')
+}
+function choosePath(k){
+ const top=overlay.scrollTop
+ chosenPath=k;menuView();overlay.scrollTop=top
+}
+function classStats(){
+ return {hp:[50,2],attack:[10,0],defense:[10,0],spAttack:[10,0],spDefense:[10,0],speed:[10,0]}
+}
+function validStats(stats){
+ return stats&&Object.keys(classStats()).every(k=>Array.isArray(stats[k])&&stats[k].length===2&&stats[k].every((x,i)=>Number.isInteger(x)&&x>=(i?0:1)&&x<=(i?20:999)))
+}
+function editStat(k,i,value){
+ const attr=w.classes[classEdit].attributes[k]
+ attr[i]=Math.max(i?0:1,Math.min(i?20:999,Math.floor(+value)||0))
+ return attr[i]
+}
+function classStatEditor(job){
+ return '<details class=card><summary>Trainer attributes</summary><p>Set the level 1 value and gain per level. 10 is neutral. Attack powers melee, Special Attack powers shots. Defense protects against strikes, Special Defense against pulses and special hits. Speed shortens recovery.</p>'+
+ Object.entries({hp:'HP',...statLabels}).map(([k,label])=>'<div class=statGrid>'+job.attributes[k].map((n,i)=>'<label>'+label+(i?' growth':' base')+'<input type=number min="'+(i?0:1)+'" max="'+(i?20:999)+'" value="'+n+'" onchange="this.value=editStat(&quot;'+k+'&quot;,'+i+',this.value)"></label>').join('')+'</div>').join('')+'</details>'
+}
+function trainerAttribute(k){
+ const [base,growth]=trainer().attributes[k]
+ return base+growth*(hero.level-1)
+}
+function trainerStat(k){return stat({role:'trainer'},k)}
+function actionDelay(moving){
+ const speed=trainerStat('speed')-10
+ return moving?Math.max(75,115-2*speed):Math.max(230,480-6*speed)
+}
+function profileStats(){
+ const t=deep?.trainer||trainerCombatant()
+ return '<div class=card><b>HP '+t.life+'/'+t.max+' · Focus '+t.focus+'/'+t.focusMax+'</b>'+statGrid({role:'trainer'})+'<small>Training stats · '+actionDelay(false)+' ms attack recovery</small></div>'
+}
 function classEditor(){
  if(!w.classes[classEdit])classEdit=0
  const job=w.classes[classEdit]
- let h='<h2>Trainer classes</h2>'+sel(w.classes,classEdit,'classEdit=+this.value')+btn('+ Class',"classEdit=w.classes.push({name:&quot;New class&quot;,lessons:[]})-1;ui()")
- h+='<label>Class name<input maxlength=30 value="'+esc(job.name)+'" onchange="w.classes[classEdit].name=this.value.trim()||&quot;Class&quot;;ui()"></label><h3>Level abilities</h3>'
+ let h='<h2>Trainer classes</h2>'+sel(w.classes,classEdit,'classEdit=+this.value')+btn('+ Class',"classEdit=w.classes.push({name:&quot;New class&quot;,lessons:[],attributes:classStats()})-1;ui()")
+ h+='<label>Class name<input maxlength=30 value="'+esc(job.name)+'" onchange="w.classes[classEdit].name=this.value.trim()||&quot;Class&quot;;ui()"></label>'+classStatEditor(job)+'<h3>Level abilities</h3>'
  job.lessons.forEach((z,i)=>{
   const key='w.classes[classEdit].lessons['+i+']'
   h+='<div class=job><label>Ability<input maxlength=32 value="'+esc(z.name)+'" onchange="'+key+'.name=this.value.trim()||&quot;Ability&quot;;ui()"></label><label>Level<input type=number min=1 max=99 value="'+z.level+'" onchange="'+key+'.level=Math.max(1,Math.min(99,Math.floor(+this.value)||1));ui()"></label>'+sel(talents,z.effect,key+'.effect=+this.value')
   if(z.effect===4)h+='<label>Style'+sel(biomes,z.style,key+'.style=+this.value')+'</label><label>Garden'+sel(['4 beds','8 beds','12 beds'],z.size/4-1,key+'.size=4*(1+ +this.value)')+'</label>'
   h+=btn('Remove','w.classes[classEdit].lessons.splice('+i+',1);ui()')+'</div>'
  })
- return h+btn('+ Ability','w.classes[classEdit].lessons.push(lesson(&quot;New talent&quot;,2,0));ui()')+'<p>Power adds 2 attack damage. Ward absorbs 1 damage. Scout extends sight by 1. Cultivation speeds growth. In live duels, Pulse shot deals 16 base damage at any angle and Second wind restores 14 HP. Both cost two focus. Your highest learned pocket sets your private garden size.</p>'
+ return h+btn('+ Ability','w.classes[classEdit].lessons.push(lesson(&quot;New talent&quot;,2,0));ui()')+'<p>Power adds 2 attack damage. Ward absorbs 1 damage. Scout extends sight by 1. Cultivation speeds growth. In live duels, Pulse shot deals 16 base damage at any angle and Second wind restores 14 HP. Both cost two focus. Your highest learned pocket sets your private garden size.</p>'+guardEditor()
 }
 function profilePanel(){
  const job=trainer(),pocket=dimension()
- return '<div class=pageTitle><h2>Trainer · Lv '+hero.level+'</h2>'+btn('Back','profileOpen=false;menuView()')+'</div><p>'+hero.xp+' / '+(10+5*hero.level)+' XP · Earn XP from victories. Changing class keeps your level.</p><div class=row>'+w.classes.map((c,i)=>btn(c.name,'hero.job='+i+';ui()',c===job)).join('')+'</div><h2>'+esc(job.name)+'</h2>'+job.lessons.slice().sort((a,b)=>a.level-b.level).map(z=>'<p class=job>'+(z.level<=hero.level?'✓ ':'')+'Lv '+z.level+' · <b>'+esc(z.name)+'</b> · '+talents[z.effect]+(z.effect===4?' · '+biomes[z.style]+' · '+z.size+' beds':'')+'</p>').join('')
+ return '<div class=pageTitle><h2>Trainer · Lv '+hero.level+'</h2>'+btn('Back','profileOpen=false;menuView()')+'</div><p>'+hero.xp+' / '+(10+5*hero.level)+' XP · Earn XP from victories. Changing class keeps your level.</p><div class=row>'+w.classes.map((c,i)=>deep||trial||battle?c===job?'<small>Class locked during combat</small>':'':btn(c.name,'hero.job='+i+';ui()',c===job)).join('')+'</div><h2>'+esc(job.name)+'</h2>'+profileStats()+job.lessons.slice().sort((a,b)=>a.level-b.level).map(z=>'<p class=job>'+(z.level<=hero.level?'✓ ':'')+'Lv '+z.level+' · <b>'+esc(z.name)+'</b> · '+talents[z.effect]+(z.effect===4?' · '+biomes[z.style]+' · '+z.size+' beds':'')+'</p>').join('')+guardPanel()
 }
 function privateBed(){if(hero.visit)return (hero.plots??={})[hero.visit]??=Array(6).fill(null);return hero.pocket?hero.pockets[hero.job]:hero.garden}
 function pocketView(){
@@ -351,14 +506,20 @@ function chooseRematch(elite){
  t.choosing=t.paused=false
  ui()
 }
+function trainerCombatant(){
+ trainer()
+ const max=trainerAttribute('hp')+guardValue('heart')+pet().lv*3,focusMax=3+guardValue('reserve')
+ return {life:max,max,focusMax,focus:focusMax-1+guardValue('capacitor'),guard:0}
+}
+function trainerArmor(special=false){return Math.trunc((trainerStat(special?'spDefense':'defense')-10)/2)+talent(1)+guardValue('plate')}
+function trainerPower(skill,range=0){return trainerStat(['Bolt','Talent','Arc'].includes(skill)?'spAttack':'attack')-10+(skill==='Bolt'&&range>=3?guardValue('precision'):0)+guardValue(skill)+hero.worn.filter(i=>i>=0).length*2+2*talent(0)}
 function startTrial(e){
  aim=null;heldKeys.clear();clearDirection();
  const k=piecesList.indexOf(e.piece)
  if(k<0)return
- trainer()
- const health=50+pet().lv*3+2*(hero.level-1),{bossHP:cap,bossPower:power}=trialStats(e)
- trial={k,power,solo:e.solo==='Solo',player:38,enemy:10,life:health,max:health,hp:cap,cap,round:1,focus:2,guard:0,partner:0,
- log:'WASD to evade · Left cleaves · Right fires · Esc pauses.'}
+ const {bossHP:cap,bossPower:power}=trialStats(e)
+ trial={k,power,solo:e.solo==='Solo',player:38,enemy:10,...trainerCombatant(),remaining:3400+guardValue('survey'),hp:cap,cap,round:1,partner:0,
+ log:'Evade the red tiles · Left '+barTitle(readBar('trial')[0])+' · Right '+barTitle(readBar('trial')[1])}
  blink=false;say('')
 }
 function finishTrial(wonTrial,amount=0){
@@ -387,7 +548,7 @@ function finishTrial(wonTrial,amount=0){
  ui()
 }
 function skillText(skill,power,description){
- return (power+hero.worn.filter(i=>i>=0).length*2+2*talent(0))*skillBonus(skill)+' DMG · '+description
+ return (power+trainerPower(skill,distance(trial.player,trial.enemy)))*skillBonus(skill)+' DMG · '+description
 }
 const linkRoles=['Rally · Counter cooldown −1','Flare · +4 included','Bubble · Block 4 this beat','Bloom · Heal 5 HP','Charge · Refund 1 focus','Chill · Delay strike 0.6s']
 function linkRole(type){
@@ -396,37 +557,90 @@ function linkRole(type){
 }
 function linkInfo(a){
  const type=w.forms[a.id].primary,role=linkRole(type)
- return {role,name:w.types[type].name,damage:(8+stat(a,'spAttack'))*monsterBonus(a)+(role===1?4:0)}
+ return {role,name:w.types[type].name,damage:(8+guardValue('bond')+stat(a,'spAttack'))*monsterBonus(a)+(role===1?4:0)}
 }
 function linkButton(a,i,t,button){
  const {role,name,damage}=linkInfo(a)
  const status=!a.hp?'Fainted':a.condition==='Sleep'||a.condition==='Freeze'?a.condition:''
  return button(esc(w.forms[a.id].name),esc(name)+' · '+damage+' DMG<br>'+linkRoles[role]+(status?'<br>'+status:''),"liveInput('Link',"+i+")",!!status||t.focus<2||t.linked!=null||t.paused)
 }
+function skillName(id){return w.guardTree.find(z=>z.id===id)?.name||id}
+function pulseTargets(t){
+ const recipients=t.solo?[]:party.filter(a=>a.hp>0)
+ const targets=[{unit:t,hp:t.life,max:t.max},...recipients.map(unit=>({unit,hp:unit.hp,max:max(unit)}))]
+ return {heal:targets.filter(z=>z.hp<z.max).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0],clean:recipients.filter(a=>a.condition).slice(0,guardValue('purify'))}
+}
+function canPulse(t){
+ if(!guardValue('pulse')||!t.life||t.cast||t.focus<2)return false
+ const {heal,clean}=pulseTargets(t)
+ return !!heal||!!clean.length
+}
+function castPulse(t){
+ const {heal,clean}=pulseTargets(t),lines=[]
+ if(heal){
+  const gain=Math.min(guardValue('pulse'),heal.max-heal.hp)
+  if(heal.unit===t)t.life+=gain
+  else heal.unit.hp+=gain
+  lines.push((heal.unit===t?'Trainer':w.forms[heal.unit.id].name)+' +'+gain+' HP')
+ }
+ for(const unit of clean){cure(unit);lines.push(w.forms[unit.id].name+' cured')}
+ t.focus-=2;t.cast=3-guardValue('cadence')
+ t.barrier=guardValue('aegis')
+ if(t.barrier)lines.push('Shield '+t.barrier)
+ return lines.join(' · ')
+}
+function absorbHit(t,amount){
+ if(!t?.barrier||!amount)return amount
+ const remaining=Math.max(0,amount-t.barrier)
+ delete t.barrier
+ return remaining
+}
+function droneReady(t){return !!(guardValue('drone')&&t?.life&&t.focus>=2&&!t.drone)}
+function deployDrone(t){
+ t.focus-=2;t.drone=2+guardValue('battery')
+ return skillName('drone')+' · '+t.drone+' beats'
+}
+function droneBeat(t,foe){
+ if(!t?.drone||!t.life)return ''
+ t.drone--
+ const amount=foe?Math.min(foe.hp,guardValue('drone')):0,heal=Math.min(t.max-t.life,guardValue('repair'))
+ if(foe)foe.hp-=amount
+ t.life+=heal
+ return skillName('drone')+(amount?' −'+amount:'')+(heal?' +'+heal+' HP':'')
+}
 function trialAction(kind,cell){
  if(!trial||trial.paused)return
- const t=trial,p=t.player,b=t.enemy,base=hero.worn.filter(i=>i>=0).length*2+2*talent(0),dist=distance(p,b)
+ const t=trial,p=t.player,b=t.enemy,dist=distance(p,b),base=trainerPower(kind,dist)
  let amount=0,block=false,log=''
  if(kind==='move'){
-  if(!grid.includes(cell)||cell===b||cell===p||distance(p,cell)>(blink?3:1))return
-  if(blink){if(!t.focus)return;t.focus--}else t.focus=Math.min(3,t.focus+1)
+  if(!grid.includes(cell)||cell===b||cell===p||distance(p,cell)>(blink?3+guardValue('stride'):1))return
+  if(blink){if(!t.focus)return;t.focus--}else t.focus=Math.min(t.focusMax||3,t.focus+1)
   t.player=cell;log=blink?'Blinked':'Stepped'
+  if(blink&&guardValue('snare')&&t.snared!==t.round){
+   t.snared=t.round;t.remaining=(t.remaining??3400)+guardValue('snare');log+=' · Tripwire'
+  }
  }else if(kind==='Cleave'){
   if(dist>1)return
-  amount=(18+base)*skillBonus(kind);t.focus=Math.min(3,t.focus+1)
+  amount=(18+base)*skillBonus(kind);t.focus=Math.min(t.focusMax||3,t.focus+1)
  }else if(kind==='Bolt'){
   if(!lineOf(p,b)||t.focus<1)return
   amount=(13+base)*skillBonus(kind);t.focus--
  }else if(kind==='Counter'){
   if(t.guard)return
-  block=true;t.guard=3;t.focus=Math.min(3,t.focus+1)
+  block=true;t.guard=3-guardValue('tempo');t.focus=Math.min(t.focusMax||3,t.focus+1)
   if(danger(t,p))amount=(15+base)*skillBonus(kind)
   else log='Guarded'
+ }else if(kind==='Drone'){
+  if(!droneReady(t))return
+  log=deployDrone(t)
+ }else if(kind==='Pulse'){
+  if(!canPulse(t))return
+  log=castPulse(t)
  }else if(kind==='Talent'){
   const z=trainer().lessons[cell]
   if(!z||z.level>hero.level||![5,6].includes(z.effect)||t.focus<2||t.cast)return
   if(z.effect===6&&t.life===t.max)return
-  t.focus-=2;t.cast=3;log=z.name
+  t.focus-=2;t.cast=3-guardValue('cadence');log=z.name
   if(z.effect===5)amount=16+base
   else t.life=Math.min(t.max,t.life+14)
  }else if(kind==='Link'){
@@ -440,6 +654,9 @@ function trialAction(kind,cell){
   if(info.role===2)t.linkShield=4
   if(info.role===3)t.life=Math.min(t.max,t.life+5)
   if(info.role===4)t.focus++
+  if(!t.echoSpent&&guardValue('echoLink')){
+   t.focus=Math.min(t.focusMax||3,t.focus+guardValue('echoLink'));t.echoSpent=true
+  }
   if(info.role===5)t.remaining=(t.remaining??3400)+600
   log=w.forms[a.id].name+' · '+linkRoles[info.role].split(' · ')[0]
  }else return
@@ -450,16 +667,17 @@ function trialAction(kind,cell){
  if(kind==='Link')t.linked=cell
  t.log=log;ui()
  if(t.player!==p)animatePiece('#heroTile',p,t.player)
+ return true
 }
 let liveTrial=null,lastStrike=0,lastStep=0
 function liveInput(kind,cell){
  if(!trial||trial.paused)return
  const now=Date.now(),moving=kind==='move'
- if(moving?now-lastStep<115:now-lastStrike<480)return
- const priorHP=trial.hp,before=trial.log,where=trial.player
- trialAction(kind,cell)
+ if(now-(moving?lastStep:lastStrike)<actionDelay(moving))return
+ const priorHP=trial.hp
+ if(!trialAction(kind,cell))return
  if(trial&&trial.hp<priorHP){$('arena').querySelector('.piece')?.animate?.([{filter:'brightness(3)',scale:'1.3'},{filter:'none',scale:'1'}],{duration:250})}
- if(trial&&(trial.log!==before||trial.player!==where||!moving&&['Bolt','Cleave','Link'].includes(kind))){
+ if(trial){
   if(moving)lastStep=now;else lastStrike=now
  }
 }
@@ -474,7 +692,7 @@ function animatePiece(selector,old,cell){
 function trialBeat(){
  const t=trial;if(!t||t.paused)return
  const b=t.enemy
- let log='Evaded',armor=talent(1)+(t.solo?0:t.linkShield||0)
+ let log='Evaded',armor=trainerArmor(t.round%4===0&&pulseSquare(t.k,b,t.player))+(t.solo?0:t.linkShield||0)
  delete t.linkShield
  if(!t.solo)for(const a of party){
   if(!a.hp||t.linked===party.indexOf(a)||!deepTurnReady(a,[]))continue
@@ -483,14 +701,22 @@ function trialBeat(){
   else if(t.linked!==party.indexOf(a)&&distance(t.player,b)<=2)t.hp=Math.max(0,t.hp-1)
  }
  delete t.linked
+ const droneLog=droneBeat(t,t)
  if(!t.hp){finishTrial(true,1);return}
- if(t.parry)log='Parried'
+ if(t.parry&&danger(t,t.player)){
+  const healed=Math.min(t.max-t.life,guardValue('mend'))
+  t.life+=healed;log='Parried'+(healed?' · +'+healed+' HP':'')
+ }
  else if(danger(t,t.player)){
-  const hit=Math.max(1,(t.power??(10+t.k*2))-armor);t.life=Math.max(0,t.life-hit);log='Hit for '+hit
+  const hit=absorbHit(t,Math.max(1,(t.power??(10+t.k*2))-armor));t.life=Math.max(0,t.life-hit);log='Hit for '+hit
+ }
+ else if(t.life<t.max&&guardValue('evade')){
+  const gain=Math.min(t.max-t.life,guardValue('evade'))
+  t.life+=gain;log+=' · +'+gain+' HP'
  }
  t.parry=false
  if(!t.life){finishTrial(false);return}
- t.enemy=pursuit(t);t.round++;t.guard=Math.max(0,t.guard-1);t.cast=Math.max(0,(t.cast||0)-1);t.log=log;t.remaining=2400
+ t.enemy=pursuit(t);t.round++;t.guard=Math.max(0,t.guard-1);t.cast=Math.max(0,(t.cast||0)-1);t.log=[log,droneLog].filter(Boolean).join(' · ');t.remaining=2400
  ui();animatePiece('.piece',b,t.enemy)
 }
 function runClock(t){
@@ -530,16 +756,18 @@ function renderTrial(){
  }
  const focusIndex=Array.from(box.querySelectorAll?.('button')||[]).indexOf(document.activeElement)
  const tiles=grid.map(i=>{
-  const red=danger(t,i),can=i!==p&&i!==b&&distance(i,p)<=(blink?3:1)
+  const red=danger(t,i),can=i!==p&&i!==b&&distance(i,p)<=(blink?3+guardValue('stride'):1)
   const label='ABCDEFG'[i%7]+(7-Math.floor(i/7))
   return '<button aria-label="'+label+(i===p?' hero':i===b?' boss':'')+(red?' danger':' safe')+(can?(blink?' blink destination':' move destination'):'')+'" class="square '+(red?'red ':'')+(can?'dest ':'')+(i===p?'heroCell ':i===b?'bossCell ':'')+'" onclick="if(blink||!event.detail||event.pointerType===\'touch\')liveInput(\'move\','+i+')">'+(i===b?'<span class=piece>'+glyphs[k]+'</span>':i===p?'<canvas id=heroTile width=24 height=24></canvas>':'')+'</button>'
  }).join('')
  box.innerHTML='<div class=trialBoard><div class=trialTitle><small>'+piecesList[k].toUpperCase()+' · '+(t.paused?'PAUSED':'<span id=pulseTime></span>')+'</small><b>'+t.hp+' / '+t.cap+' HP</b></div><h2>'+(t.elite?'Elite · ':'')+trialNames[k]+'</h2><div class=squares>'+tiles+'</div><p>'+['Threatens rows and columns','Threatens diagonals','Threatens L-shaped jumps'][k]+(t.round%4===0?' + '+pulses[k]:'')+'</p></div>'+
- '<div class=trialActions><div class=trialTitle><small>'+(t.solo?'SOLO':'TEAM')+' TRIAL</small>'+btn(t.paused?'Resume':'Pause','pauseTrial()')+btn('Retreat','finishTrial(false)')+'</div><h2>'+esc(trainer().name)+'</h2><div class=trialTitle>'+t.life+' / '+t.max+' HP <b>Focus '+t.focus+' / 3</b></div><progress max="'+t.max+'" value="'+t.life+'"></progress><p role=status>'+esc(t.log)+'</p><div class=trialSkills>'+
- button('Cleave',skillText('Cleave',18,'Adjacent +1'),"liveInput('Cleave')",distance(p,b)>1)+button('Bolt',skillText('Bolt',13,'In line −1'),"liveInput('Bolt')",!t.focus||!lineOf(p,b))+
- button(blink?'Cancel':'Blink','Jump 3 tiles · 1','blink=!blink;renderTrial()',!t.focus)+button('Counter',t.guard?'Ready in '+t.guard:skillText('Counter',15,'Parry +1'),"liveInput('Counter')",!!t.guard)+'</div>'+
- trainer().lessons.map((z,i)=>z.level<=hero.level&&z.effect>=5?button(esc(z.name),t.cast?'Ready in '+t.cast:z.effect===5?'16 base DMG · 2 focus':'+14 HP · 2 focus',"liveInput('Talent',"+i+")",!!t.cast||t.focus<2||z.effect===6&&t.life===t.max):'').join('')+
- (t.solo?'<p>Solo challenge · No monster assists</p>':'<h3>Link strike · 2 focus</h3><div class=links>'+party.map((a,i)=>linkButton(a,i,t,button)).join('')+'</div>')+'<p>WASD move · Arrows aim · F cleave · V bolt · Esc pause. </p><p>'+(t.round%4===0?'Active now':t.round%4===3?'Next beat':'In '+(4-t.round%4)+' beats')+' · '+pulses[k]+'</p></div>'
+ '<div class=trialActions><div class=trialTitle><small>'+(t.solo?'SOLO':'TEAM')+' TRIAL</small>'+btn(t.paused?'Resume':'Pause','pauseTrial()')+btn('Retreat','finishTrial(false)')+'</div><h2>'+esc(trainer().name)+'</h2><div class=trialTitle>'+t.life+' / '+t.max+' HP <b>Focus '+t.focus+' / '+(t.focusMax||3)+'</b></div><progress max="'+t.max+'" value="'+t.life+'"></progress><p role=status>'+esc(t.log)+'</p><div class=trialSkills>'+
+ button('Cleave'+slotTag('Cleave','trial'),skillText('Cleave',18,'Adjacent +1'),"liveInput('Cleave')",distance(p,b)>1)+button('Bolt'+slotTag('Bolt','trial'),skillText('Bolt',13,'In line −1'),"liveInput('Bolt')",!t.focus||!lineOf(p,b))+
+ button(blink?'Cancel':'Blink','Jump '+(3+guardValue('stride'))+' tiles · 1','blink=!blink;renderTrial()',!t.focus)+button('Counter'+slotTag('Counter','trial'),t.guard?'Ready in '+t.guard:skillText('Counter',15,'Parry +1'),"liveInput('Counter')",!!t.guard)+'</div>'+
+ (guardValue('drone')?button(esc(skillName('drone'))+slotTag('Drone','trial'),t.drone?t.drone+' beats left':'Drone · 2 focus',"liveInput('Drone')",!droneReady(t)):'')+
+ (guardValue('pulse')?button(esc(skillName('pulse'))+slotTag('Pulse','trial'),t.cast?'Ready in '+t.cast:'Pulse · 2 focus', "liveInput('Pulse')",!canPulse(t)):'')+
+ trainer().lessons.map((z,i)=>z.level<=hero.level&&z.effect>=5?button(esc(z.name),t.cast?'Ready in '+t.cast:z.effect===5?(16+trainerPower('Talent'))+' DMG · 2 focus':'+14 HP · 2 focus',"liveInput('Talent',"+i+")",!!t.cast||t.focus<2||z.effect===6&&t.life===t.max):'').join('')+
+ (t.solo?'<p>Solo challenge · No monster assists</p>':'<h3>Link strike · 2 focus</h3><div class=links>'+party.map((a,i)=>linkButton(a,i,t,button)).join('')+'</div>')+'<p>Move '+esc(['up','left','down','right'].map(k=>keyName(bindings[k].find(c=>!c.startsWith('Arrow'))||bindings[k][0])).join(' '))+' · Arrows aim · '+esc(keyName(bindings.autoAim[0]))+' auto · '+esc(keyName(bindings.menu[0]))+' pause. </p><p>'+(t.round%4===0?'Active now':t.round%4===3?'Next beat':'In '+(4-t.round%4)+' beats')+' · '+pulses[k]+'</p></div>'
  const portrait=$('heroTile').getContext('2d');portrait.save();portrait.translate(4,8);fieldTrainer(portrait,false,false,'down',w.playerArt);portrait.restore()
  if(focusIndex>=0)box.querySelectorAll('button')[focusIndex]?.focus({preventScroll:true})
 }
@@ -769,6 +997,7 @@ function floorOpportunity(log){
    trial.rewardSet=d.site?.source?.rewardSet;trial.finalFloor=true;d.log='Step away and return to retry.'
   }else{
    clearFloorStats();deep=generateFloor(d.depth+1,(d.seed+0x9e3779b9)>>>0,d.turn,d.site);deep.site=d.site;
+   if(d.trainer)deep.trainer=d.trainer
    if(d.site)for(const a of party)if(a.hp)a.hp=Math.min(max(a),a.hp+Math.ceil(max(a)*(d.site.source.rest??25)/100))
    illuminate()
    if(deep.depth<3)deep.log='Floor '+deep.depth+' · Your team descends.'
@@ -780,21 +1009,21 @@ function floorOpportunity(log){
  else if(kind==='cache'){
   const item=Math.random()<(d.site?.source?.gearChance??32)/100?loot(-1):''
   if(item)log.push(item);else{const n=d.site?.source?.chestItem?d.site.source.chestItem-1:Math.random()<.7?0:6;bag[n]++;log.push('Found '+goods()[n].name)}
- }else if(kind==='camp'){[...party,...reserves].forEach(restore);log.push('Camp · HP and PP restored')}
- else if(kind==='spikes'){a.hp=Math.max(1,a.hp-3);log.push('Spikes −3 HP')}
+ }else if(kind==='camp'){[...party,...reserves].forEach(restore);if(d.trainer){d.trainer.life=d.trainer.max;d.trainer.focus=d.trainer.focusMax}log.push('Camp · HP and PP restored')}
+ else if(kind==='spikes'){const loss=Math.min(a.hp-1,3-guardValue('trapSense'));a.hp-=loss;log.push(loss?'Spikes −'+loss+' HP':'Spikes avoided')}
  return false
 }
 // Each actor checks sight from its own square, never from shared map memory.
 function gridReach(move){return move.reach|| (move.category==='Special'?4:1)}
-function gridSight(origin){return (deep.roomAt&&!deep.roomAt[origin]?w.dungeon.corridor:w.dungeon.sight)+Math.min(3,talent(2))}
-function clearShot(from,to,move,scouting=false){
+function gridSight(origin,allied=true){return (deep.roomAt&&!deep.roomAt[origin]?w.dungeon.corridor:w.dungeon.sight)+(allied?Math.min(3,talent(2))+guardValue('scope'):0)}
+function clearShot(from,to,move,scouting=false,allied=true){
  if(from==null||to==null||from===to||!deep.floor[from]||!deep.floor[to])return false
  const distance=rangeAt(from,to)
  if(distance>gridReach(move))return false
  if(distance===1)return deepAround(from).includes(to)
  const dx=to%DW-from%DW,dy=Math.floor(to/DW)-Math.floor(from/DW)
  if(!scouting&&w.dungeon.aim==='Eight directions'&&dx&&dy&&Math.abs(dx)!==Math.abs(dy))return false
- if(dx*dx+dy*dy>gridSight(from)**2)return false
+ if(dx*dx+dy*dy>gridSight(from,allied)**2)return false
  const room=deep.roomAt?.[from],ax=Math.abs(dx),ay=Math.abs(dy),sx=Math.sign(dx),sy=Math.sign(dy)
  let i=from,h=0,v=0
  while(i!==to){
@@ -824,7 +1053,7 @@ function gridChoice(actor,from,targets,side){
   if(!target.unit.hp||target.at==null)continue
   let best
   for(const move of usable){
-   if(!clearShot(from,target.at,move))continue
+   if(!clearShot(from,target.at,move,false,ally))continue
    const damage=gridDamage(actor,target.unit,move,side)
    if(!damage){
     if(move.category!=='Status')continue
@@ -843,7 +1072,18 @@ function gridAttack(actor,target,move,side,log,motion){
  const victim=target.unit,name=w.forms[actor.id].name,prefix=name+' · '+move.name
  if(move!==fallback){actor.pp??={};actor.pp[moveKey(move)]=ppLeft(actor,move)-1}
  const hit=Math.random()*100<move.accuracy
- const amount=hit?gridDamage(actor,victim,move,side):0
+ let amount=hit?gridDamage(actor,victim,move,side):0
+ if(amount&&side==='enemy'&&deep?.trainer?.barrier&&move.category!=='Status'){
+  const reduced=absorbHit(deep.trainer,amount)
+  log.push('Shield −'+(amount-reduced));amount=reduced
+  if(!amount)return
+ }
+ if(amount&&side==='enemy'&&deep?.trainer?.covering&&move.category!=='Status'){
+  const t=deep.trainer,loss=Math.min(t.life,Math.max(1,amount-trainerArmor(move.category==='Special')))
+  delete t.covering;t.life-=loss
+  log.push('Intercepted '+name+' −'+loss+' HP')
+  return
+ }
  if(motion)(motion.attacks??=[]).push({actor,to:target.at,hit:!!amount,target:victim})
  if(!hit){log.push(prefix+' missed');return}
  if(move.category==='Status'){
@@ -890,14 +1130,67 @@ function gridAssist(unit,at,action,log,motion){
    target.hp+=gain;log.push(w.forms[unit.id].name+' healed '+w.forms[target.id].name+' +'+gain);return
   }
  }
- if(r.auto==='Off')return
+ if(action==='switch'||r.auto==='Off')return
  const pick=gridChoice(unit,at,deep.foes,'ally')
  if(pick)gridAttack(unit,pick.target,pick.move,'ally',log,motion)
- else if(action!=='walk'&&r.formation==='Flank nearby')flankStep(unit,at,log)
+ else if(unit!==pet()&&action!=='walk'&&r.formation==='Flank nearby')flankStep(unit,at,log)
+}
+function expeditionTrainer(d){
+ if(w.dungeon.expedition!=='Hybrid')return null
+ return d.trainer??=trainerCombatant()
+}
+function arcReach(){return 3+guardValue('reach')}
+function arcType(){return w.forms[pet().id].primary}
+function fieldTarget(skill,directed=false){
+ const d=deep,reach=skill==='Arc'?arcReach():skill==='Bolt'?(w.dungeon.boltReach+guardValue('farShot')):1
+ return d.foes.filter(f=>f.unit.hp>0&&(!directed||pointsTo(d.at,f.at,DW))&&d.visible[f.at]&&(skill!=='Arc'||multiplier({type:arcType()},f.unit)>0)&&clearShot(d.at,f.at,{reach}))
+  .sort((a,b)=>rangeAt(a.at,d.at)-rangeAt(b.at,d.at)||a.at-b.at)[0]
+}
+function legalFieldSkill(skill,t,directed=false){
+ if(skill==='Drone')return droneReady(t)
+ if(skill==='Pulse')return !!t&&canPulse(t)
+ if(skill==='Arc')return t?.life>0&&t.focus>=2&&guardValue('arc')&&!t.cast&&!!fieldTarget(skill,directed)
+ return t?.life>0&&(skill==='Cover'||(skill!=='Bolt'||t.focus>0)&&!!fieldTarget(skill,directed))
+}
+function fieldSkillBar(t){
+ return btn('Back','fieldMenu=false;renderDeep();drawDeep()')+['Cleave','Bolt','Cover',...(guardValue('pulse')?['Pulse']:[]),...(guardValue('arc')?['Arc']:[]),...(guardValue('drone')?['Drone']:[])].map(skill=>{
+  if(skill==='Drone')return '<button '+(droneReady(t)?'':'disabled')+' onclick="expeditionTurn(&quot;Drone&quot;)">'+esc(skillName('drone'))+slotTag(skill,'hybrid')+' · '+(t.drone?t.drone+' turns':'−2')+'</button>'
+  const magic=skill==='Pulse'||skill==='Arc'
+  const hint=magic?(t.cast?'Ready in '+t.cast:(skill==='Arc'?esc(w.types[arcType()].name)+' '+arcReach()+' tiles':'Heal')+' · −2'):skill==='Cover'?'first hit · +1':skill==='Cleave'?'adjacent · +1':(w.dungeon.boltReach+guardValue('farShot'))+' tiles · −1'
+  return '<button '+(legalFieldSkill(skill,t)?'':'disabled')+' onclick="expeditionTurn(&quot;'+skill+'&quot;)">'+(magic?esc(skillName(skill.toLowerCase())):skill)+slotTag(skill,'hybrid')+' · '+hint+'</button>'
+ }).join('')
+}
+function fieldSkill(skill,t,log,motion,directed=false){
+ if(skill==='Drone'){motion.trainerSkill=skill;log.push(deployDrone(t));return}
+ if(skill==='Pulse'){
+  motion.trainerSkill=skill;log.push(castPulse(t));return
+ }
+ if(skill==='Arc'){
+  const f=fieldTarget(skill,directed),move={type:arcType()},n=multiplier(move,f.unit)
+  const damage=Math.min(f.unit.hp,Math.max(1,Math.round((guardValue('arc')+trainerStat('spAttack')-10)*n*ward(f.unit,move))))
+  f.unit.hp-=damage;berry(f.unit,'hit',move)
+  t.focus-=2;t.cast=3-guardValue('cadence')
+  motion.trainerSkill=skill
+  ;(motion.attacks??=[]).push({actor:t,to:f.at,hit:true,target:f.unit})
+  log.push(w.types[move.type].name+' '+effectiveness(n)+' −'+damage)
+  return
+ }
+ if(skill==='Cover'){
+  t.covering=true;log.push('Cover')
+ }else{
+  const f=fieldTarget(skill,directed),damage=Math.min(f.unit.hp,Math.max(1,Math.round(((skill==='Bolt'?13:18)+trainerPower(skill,rangeAt(deep.at,f.at)))*skillBonus(skill)*.5)))
+  f.unit.hp-=damage
+  ;(motion.attacks??=[]).push({actor:t,to:f.at,hit:true,target:f.unit})
+  log.push(skill+' → '+w.forms[f.unit.id].name+' −'+damage)
+ }
+ motion.trainerSkill=skill
+ t.focus=Math.min(t.focusMax,t.focus+(skill==='Bolt'?-1:1))
 }
 function expeditionTurn(action,dx=0,dy=0,directed=false){
  if(atlas||!deep||battle||trial||menu||bagOpen||teamOpen||gearOpen||resolving)return
  const d=deep,a=pet(),next=d.at+dx+dy*DW,log=[]
+ const actor=expeditionTrainer(d),command=['Cover','Bolt','Cleave','Pulse','Arc','Drone'].includes(action)
+ if(command&&!legalFieldSkill(action,actor,directed))return
  let f=directed?d.foes.find(z=>deepAround(d.at).includes(z.at)&&pointsTo(d.at,z.at,DW)):nearbyEnemy(),move
  if(action==='walk'){
   if(!deepAround(d.at).includes(next))return
@@ -921,7 +1214,9 @@ function expeditionTurn(action,dx=0,dy=0,directed=false){
 
  fieldMenu=false;d.turn++;grow()
  const switching=action==='switch'
- if(!switching&&action!=='item'&&deepTurnReady(a,log)){
+ if(actor?.cast)actor.cast--
+ if(command)fieldSkill(action,actor,log,motion,directed)
+ else if(!switching&&action!=='item'&&deepTurnReady(a,log)){
   if(move){
    gridAttack(a,f,move,'lead',log,motion)
   }
@@ -934,12 +1229,19 @@ function expeditionTurn(action,dx=0,dy=0,directed=false){
    }
    d.trail=retreat??follow
    d.at=next;illuminate()
+   if(actor?.life)actor.focus=Math.min(actor.focusMax,actor.focus+1)
    if(floorOpportunity(log)){ui();return}
   }
+ }
+ if(!switching&&actor?.drone&&actor.life){
+  const target=fieldTarget('Bolt')
+  log.push(droneBeat(actor,target?.unit))
+  if(target)(motion.attacks??=[]).push({actor,to:target.at,hit:true,target:target.unit})
  }
  collectDefeated(log)
  const allies=dungeonMembers()
  clearGuard()
+ if(command)gridAssist(a,d.at,action,log,motion)
  for(const buddy of assists()){
   gridAssist(buddy,d.trail[allies.indexOf(buddy)-1],action,log,motion)
   travelDamage(buddy)
@@ -967,8 +1269,9 @@ function expeditionTurn(action,dx=0,dy=0,directed=false){
     if(dest!==undefined)foe.at=dest
    }
   }
-  travelDamage(unit)
+  if(!switching)travelDamage(unit)
  }
+ if(actor)delete actor.covering
  if(a.hp)travelDamage(a)
  if(!a.hp){
   const nextLead=party.findIndex(z=>z.hp>0)
@@ -1082,7 +1385,13 @@ function drawDeep(){
     }
     if(impact&&p>.27)c.translate(Math.sin((p-.27)*19)*2*(1-p),0)
     r(1,13,14,3,'#0c212b');r(2,14,Math.ceil(12*unit.hp/max(unit)),1,foe?'#ff795a':'#83edb6')
-    companion(c,unit,glide?.units.get(unit),i,DW,glide?1-glide.left:1)
+    if(index===0&&d.trainer&&(fieldMenu==='trainer'||fx?.trainerSkill)){
+     const to=fx?.attacks?.find(a=>a.actor===d.trainer)?.to??fieldTarget('Bolt')?.at
+     const dx=to%DW-i%DW,dy=Math.floor(to/DW)-Math.floor(i/DW)
+     fieldTrainer(c,false,false,to==null?'down':Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'up':'down',w.playerArt)
+     if(fx?.trainerSkill==='Pulse')r(-1,-3,18,19,'#89fca788')
+     if(fx?.trainerSkill==='Cover'){r(-1,-3,18,19,'#74f8ee66');r(0,15,16,1,'#89ffef')}
+    }else companion(c,unit,glide?.units.get(unit),i,DW,glide?1-glide.left:1)
     if(impact&&p>.27&&p<.74)r(1,0,14,13,foe?'#ffe69985':'#ff775566')
     if(index===0&&leadUntil>Date.now()){r(0,0,16,1,'#fff89c');r(0,15,16,1,'#fff89c');r(0,1,1,14,'#fff89c');r(15,1,1,14,'#fff89c')}
     if(index===0){r(5,-4,6,2,'#ffda65');r(7,-2,2,2,'#ffda65')}
@@ -1101,9 +1410,17 @@ function drawDeep(){
   }
  }
  actors.forEach(render=>render())
+ if(d.trainer?.drone&&d.trainer.life){
+  rect(c,126,75,6,3,'#b35e27');rect(c,127,74,4,3,'#ffcf67');rect(c,128,75,2,1,'#08343d')
+  rect(c,124,73,4,2,'#9ceade');rect(c,130,73,4,2,'#9ceade')
+ }
  if(glide?.d===d)for(const strike of glide.attacks||[]){
   if(!strike.hit||!d.visible[strike.to])continue
   const p=1-glide.left
+  if(strike.actor===d.trainer&&p<.5){
+   const x=(strike.to%DW-d.at%DW)*32*p,y=(Math.floor(strike.to/DW)-Math.floor(d.at/DW))*32*p
+   rect(c,118+x,86+y,4,4,'#52d7d9');rect(c,119+x,87+y,2,2,'#fffbd1')
+  }
   if(p>.22&&p<.8){
    const i=strike.to,x=16*(i%DW-left)+8-camX,y=16*(Math.floor(i/DW)-top)+7-camY
    const radius=2+Math.round(12*(p-.22))
@@ -1211,19 +1528,20 @@ function grow(){
  }
 }
 function plantingPlan(plant,soil,fruit){
- const bonus=fruit?1:0
- return {duration:Math.ceil(plant.steps*(soil===plant.soil?1:1.25)),bonus,amount:plant.yieldCount+bonus}
+ const bonus=(fruit?1:0)+guardValue('graft'),water=Math.max(0,plant.water-guardValue('irrigate'))
+ const duration=Math.ceil(plant.steps*(soil===plant.soil?1:1.25)*(100-guardValue('mulch'))/100)
+ return {duration,water,bonus,amount:plant.yieldCount+bonus}
 }
 function tend(i){
  if(!atHome())return
  const plots=privateBed(),bed=plots[i],p=w.plants[bed?.id??seedChoice]
  if(!p)return
  if(!bed){
-  const item=produceId(seedChoice),{duration,bonus}=plantingPlan(p,soilChoice,replant)
-  if(bonus&&!bag[item]){homeNote='No fruit left. Choose starter seed.';menuView();return}
-  if(bonus)bag[item]--
-  plots[i]={id:seedChoice,left:duration,duration,soil:soilChoice,water:p.water,required:p.water,bonus}
-  homeNote=p.name+' · '+soils[soilChoice]+' · '+duration+' steps · '+p.water+' waterings'
+  const item=produceId(seedChoice),{duration,bonus,water}=plantingPlan(p,soilChoice,replant)
+  if(replant&&!bag[item]){homeNote='No fruit left. Choose starter seed.';menuView();return}
+  if(replant)bag[item]--
+  plots[i]={id:seedChoice,left:duration,duration,soil:soilChoice,water,required:water,bonus}
+  homeNote=p.name+' · '+soils[soilChoice]+' · '+duration+' steps · '+water+' waterings'
  }else if(bed.water){
   bed.water--;homeNote=p.name+' watered · '+bed.water+' waterings left · '+bed.left+' steps'
  }else if(!bed.left){
@@ -1237,7 +1555,7 @@ function seedPanel(){
  const plan=plantingPlan(p,soilChoice,replant)
  return '<small>PLANTING</small>'+sel(w.plants,seedChoice,'seedChoice=+this.value')+sel(soils,soilChoice,'soilChoice=+this.value')+
  btn(replant?'Replant fruit · +1 yield':'Starter seed','replant=!replant;menuView()',replant)+
- '<p>'+cropKinds[p.group]+' · '+plan.duration+' steps on '+soils[soilChoice]+' · '+p.water+' watering'+(p.water===1?'':'s')+' · yields '+plan.amount+(soilChoice===p.soil?'':'<br>Faster on '+soils[p.soil]+' · '+p.steps+' steps')+'</p><p>Click a bed to sow, water or pick. Blue means thirsty. Walk to grow.</p>'
+ '<p>'+cropKinds[p.group]+' · '+plan.duration+' steps on '+soils[soilChoice]+' · '+plan.water+' watering'+(plan.water===1?'':'s')+' · yields '+plan.amount+(soilChoice===p.soil?'':'<br>Faster on '+soils[p.soil]+' · '+plantingPlan(p,p.soil,replant).duration+' steps')+'</p><p>Click a bed to sow, water or pick. Blue means thirsty. Walk to grow.</p>'
 }
 function feed(a,p){
  if(!a||!p||p.benefit===6||(!a.hp&&p.benefit!==4))return false
@@ -1264,7 +1582,7 @@ function pantry(){
   if(!n)return
   const action=(name,k)=>btn(name,'farmUse('+i+','+k+')')
   h+='<div class="item harvest"><div><b>'+esc(p.name)+' × '+n+'</b><p>'+esc(cropInfo(p))+'</p><div class=row>'+
-   (p.benefit!==6?action('Eat',0)+(id>=3&&p.trigger?action('Hold',1):''):'')+action('Sell · '+sale(p),2)+(n>=p.cost?action('Make '+goods()[[0,6,1][p.recipe]].name+' · '+p.cost,3):'')+'</div></div></div>'
+   (p.benefit!==6?action('Eat',0)+(id>=3&&p.trigger?action('Hold',1):''):'')+action('Sell · '+sale(p),2)+(id!==[0,6,1][p.recipe]&&n>=p.cost?action('Make '+goods()[[0,6,1][p.recipe]].name+(guardValue('batch')?' ×'+(1+guardValue('batch')):'')+' · '+p.cost,3):'')+'</div></div></div>'
  })
  return h
 }
@@ -1275,8 +1593,8 @@ function farmUse(i,k){
  if(k===0&&!feed(a,p)){say('Cannot use that here.');return}
  if(k===2)hero.coins=(hero.coins||0)+sale(p)
  if(k===3){
-  if(bag[id]<p.cost)return
-  bag[id]-=p.cost-1;bag[[0,6,1][p.recipe]]++
+  if(id===[0,6,1][p.recipe]||bag[id]<p.cost)return
+  bag[id]-=p.cost-1;bag[[0,6,1][p.recipe]]+=1+guardValue('batch')
  }
  bag[id]--;ui()
 }
@@ -1526,9 +1844,10 @@ function renderDeep(){
  box.hidden=atlas||!d||!!battle||!!trial||menu||bagOpen||teamOpen||gearOpen
  if(box.hidden){box.innerHTML='';return}
  const a=pet(),b=w.forms[a.id]
- const controls=fieldMenu?btn('Back','fieldMenu=false;renderDeep()')+a.moves.map(i=>'<button '+(ppLeft(a,w.moves[i])?'':'disabled')+' onclick="expeditionTurn('+i+')">'+esc(w.moves[i].name)+' · '+gridReach(w.moves[i])+(gridReach(w.moves[i])===1?' tile':' tiles')+' · '+ppLeft(a,w.moves[i])+' PP</button>').join(''):
-  btn('Moves','fieldMenu=true;renderDeep()',true)+(w.dungeon.duels==='On'?'<button '+(nearbyEnemy()?'':'disabled')+' onclick="deepChallenge()">Duel</button>':'')+btn('Wait',"expeditionTurn('wait')")+btn('Map','showAtlas(true)')+btn('Menu','openMenu()')
- box.innerHTML='<div class=depth><small>'+esc(d.site?.name||'Lantern Deep')+' · '+d.depth+' / 3 · TURN '+d.turn+'</small><div>'+esc(d.roomAt?.[d.at]||(d.roomAt?'Passage':''))+(d.ashKey?' · Ash Key':'')+'</div><div>'+esc(b.name)+' · '+a.hp+'/'+max(a)+' HP '+conditionBadge(a)+'</div><progress max="'+max(a)+'" value="'+a.hp+'"></progress>'+orderBar()+'</div><div class=deepBar><span role=status>'+esc(d.log)+'</span><div class=row>'+controls+'</div></div>'
+ const t=expeditionTrainer(d)
+ const controls=fieldMenu==='trainer'&&t?fieldSkillBar(t):fieldMenu?btn('Back','fieldMenu=false;renderDeep()')+a.moves.map(i=>'<button '+(ppLeft(a,w.moves[i])?'':'disabled')+' onclick="expeditionTurn('+i+')">'+esc(w.moves[i].name)+' · '+gridReach(w.moves[i])+(gridReach(w.moves[i])===1?' tile':' tiles')+' · '+ppLeft(a,w.moves[i])+' PP</button>').join(''):
+  (t?btn('Trainer',"fieldMenu='trainer';renderDeep();drawDeep()"):'')+btn('Moves','fieldMenu=true;renderDeep()',true)+(w.dungeon.duels==='On'?'<button '+(nearbyEnemy()?'':'disabled')+' onclick="deepChallenge()">Duel</button>':'')+btn('Wait',"expeditionTurn('wait')")+btn('Map','showAtlas(true)')+btn('Menu','openMenu()')
+ box.innerHTML='<div class=depth><small>'+esc(d.site?.name||'Lantern Deep')+' · '+d.depth+' / 3 · TURN '+d.turn+'</small><div>'+esc(d.roomAt?.[d.at]||(d.roomAt?'Passage':''))+(d.ashKey?' · Ash Key':'')+'</div><div>'+esc(b.name)+' · '+a.hp+'/'+max(a)+' HP '+conditionBadge(a)+'</div><progress max="'+max(a)+'" value="'+a.hp+'"></progress>'+(t?'<div>Trainer · '+t.life+'/'+t.max+' HP · '+t.focus+'/'+t.focusMax+' Focus</div>':'')+orderBar()+'</div><div class=deepBar><span role=status>'+esc(d.log)+'</span><div class=row>'+controls+'</div></div>'
 }
 function bearing(x,y){
  if(!x&&!y)return null
@@ -1580,8 +1899,8 @@ function pointAt(e){
 $('arena').onpointermove=pointAt
 $('arena').oncontextmenu=e=>e.preventDefault()
 $('arena').onpointerdown=e=>{
- if(trial&&e.pointerType!=='touch'&&e.target.closest('.square')&&!blink){
-  e.preventDefault();pointAt(e);pointedAttack(e.button===2)
+ if(trial&&e.pointerType!=='touch'&&[0,2].includes(e.button)&&e.target.closest('.square')&&!blink){
+  e.preventDefault();pointAt(e);fireSlot(e.button===2?1:0)
  }
 }
 function deepTap(e){
@@ -1960,7 +2279,7 @@ function stages(a){
  return a===battle?battle.foeStages||{}:a===pet()?battle.leadStages||{}:{}
 }
 function stat(a,k){
- const base=w.forms[a.id][k]+a.lv-1+(a.nutrition?.effect===3&&a.nutrition.stat===k?a.nutrition.power:0),level=stages(a)[k]||0
+ const base=(a.role==='trainer'?trainerAttribute(k):w.forms[a.id][k]+a.lv-1)+(a.nutrition?.effect===3&&a.nutrition.stat===k?a.nutrition.power:0),level=stages(a)[k]||0
  return Math.max(1,Math.floor(base*(k==='speed'&&a.condition==='Paralysis' ? .5 : 1)*(level>=0?(2+level)/2:2/(2-level))))
 }
 function damageFor(source,target,move){
@@ -2178,9 +2497,11 @@ function terrain(c,id,i,style){
 function dungeonFields(){
  const toggle=['On','Off'],moves=['Best damage','Learned first','Basic only'],targets=['Nearest','Lowest HP','Most damage']
  return [
+  ['Trainer support'],
+  ['expedition','Dungeon party',['Monsters only','Hybrid']],['boltReach','Trainer Bolt range',3,1,6],
   ['Party turns'],
   ['auto','Auto attacks',toggle],['policy','Move choice',moves],['target','Target',targets],
-  ['formation','Positioning',['Flank nearby','Hold line']],['power','Ally damage %',65,1,500],['afterMove','After walking',toggle],['afterSwap','After lead swap',toggle],
+  ['formation','Positioning',['Flank nearby','Hold line']],['power','Ally damage %',65,1,500],['afterMove','After walking',toggle],['afterSwap','Guard or Mend after swap',toggle],
   ['afterItem','After items',toggle],['afterWait','On wait',toggle],['afterAttack','After attacks',toggle],
   ['guard','Guard reduction',2,0,100],['mend','Mend HP',3,1,999],['threshold','Mend below %',100,1,100],
   ['Enemy turns'],
@@ -2203,7 +2524,7 @@ function dungeonDefaults(saved={}){
 }
 function dungeonEditor(){
  obj=w.dungeon
- let h='<p>Each step, attack, item, wait or lead swap spends a turn. Strike chooses an attack. Guard protects the team. Mend heals before attacking.</p>'
+ let h='<p>Hybrid lets the trainer act beside the lead. Bolt and Cleave target the nearest legal foe. Cover redirects the first damaging hit that turn. Camps restore the trainer.</p><p>Each step, attack, item, wait or lead swap spends a turn. On a swap, allies can guard or heal. Drone shots and enemy poison or burn wait until the next action. Strike chooses an attack. Guard protects the team. Mend heals before attacking.</p>'
  for(const [key,label,value,min,max] of dungeonFields()){
   if(!label)h+='<h3>'+key+'</h3>'
   else h+=field(label,key,Array.isArray(value)?value:null,min,max)
@@ -2260,6 +2581,9 @@ function upgrade(world,runSeed=null){
  world.dungeon=dungeonDefaults(world.dungeon)
  world.playerArt??={}
  if(!world.classes?.length)world.classes=classDefaults()
+ for(const job of world.classes)if(job.attributes===undefined)job.attributes=classStats()
+ if(world.guardTree===undefined)world.guardTree=guardTree()
+ else if(Array.isArray(world.guardTree)&&skillPaths.some((p,i)=>i>0&&pathStart(i)===world.guardTree.length))world.guardTree.push(...guardTree().slice(world.guardTree.length))
  if(world.tiles?.length>=12)addSurfaces(world)
  for(const r of world.maps){
  r.width??=16;r.height??=r.layers[0].length/r.width
@@ -2840,6 +3164,61 @@ function pushBlock(e,i,dx,dy){
  glide=null
  walk(dx,dy)
 }
+let conversation=null
+// Conditions see the effects of earlier steps. Revisiting only plays dialogue.
+const storyOps=['Set flag','Teach skill','Award coins','Say','On return']
+function validStep(q){
+ return q&&storyOps.includes(q.op)&&typeof q.value==='string'&&
+  Object.keys(q).every(k=>['op','value','needs','ability'].includes(k)&&typeof q[k]==='string')&&
+  (q.op!=='Award coins'||/^\d{1,4}$/.test(q.value))
+}
+function storySteps(e,returning=false){
+ const lines=[]
+ for(const q of e.steps||[]){
+  if((q.op==='On return')!==returning||!q.value||meets(q))continue
+  if(q.op==='Set flag')grant({flag:q.value})
+  else if(q.op==='Award coins')lines.push(grant({reward:+q.value}))
+  else if(q.op==='Teach skill'){if(!hero.abilities?.includes(q.value))lines.push(grant({teach:q.value}))}
+  else lines.push(q.value)
+ }
+ return lines.filter(Boolean).join(' · ')
+}
+function stepEditor(e){
+ const rows=(e.steps||[]).map((q,i)=>{
+  const ref='obj.steps['+i+']'
+  const input=(label,key)=>'<label>'+label+'<input value="'+esc(q[key]||'')+'" onchange="'+ref+'.'+key+'=this.value"></label>'
+  return '<hr><small>STEP '+(i+1)+'</small><label>Effect<select aria-label="Effect" onchange="'+ref+'.op=this.value;'+ref+'.value=this.value===\'Award coins\'?\'0\':\'\';ui()">'+storyOps.map(op=>'<option '+(q.op===op?'selected':'')+'>'+op+'</option>').join('')+'</select></label>'+
+   input('If flag','needs')+input('If skill','ability')+
+   (q.op==='Award coins'?'<label>Coin amount<input type="number" min="0" max="9999" value="'+esc(q.value)+'" onchange="'+ref+'.value=String(Math.min(9999,Math.max(0,Math.floor(+this.value)||0)));ui()"></label>':input({'Set flag':'New flag','Teach skill':'New skill','Say':'Message','On return':'Return line'}[q.op],'value'))+
+   (i?btn('Move earlier','obj.steps.splice('+(i-1)+',0,obj.steps.splice('+i+',1)[0]);ui()'):'')+btn('Delete step','obj.steps.splice('+i+',1);ui()')
+ }).join('')
+ return '<section class=card><h3>After the answer</h3><p>Runs once, top to bottom. Leave conditions empty to always run a step. On return lines play on later visits.</p>'+rows+btn('Add step',"(obj.steps??=[]).push({op:'Set flag',value:''});ui()")+'</section>'
+}
+function choicePanel(){
+ const {e}=conversation
+ return '<section class="card fieldPause dialogue'+(pos%map().width>=map().width/2?' leftSide':'')+'"><small>CONVERSATION</small><h2>'+esc(e.text)+'</h2>'+e.choices.map((q,i)=>{
+  const reason=meets(q)
+  return '<p><button '+(reason?'disabled':'onclick="answerChoice('+i+')"')+'>'+esc(q.label)+'</button>'+(reason?' '+esc(reason):'')+'</p>'
+ }).join('')+btn('Leave','resumeGame()')+'</section>'
+}
+function answerChoice(index){
+ if(!conversation||journal!=='choice')return
+ const {e,id}=conversation,q=e.choices[index]
+ if(!q||meets(e)||meets(q)||hasFlag(id))return
+ const bonus=grant(q,id),common=grant(e,id)
+ hero.flags[id]=true
+ ;(hero.answers??={})[id]=index
+ const outcome=storySteps(e)
+ resumeGame()
+ say([q.reply,bonus,common,outcome].filter(Boolean).join(' · '))
+}
+function choiceEditor(e){
+ const list=e.choices||[]
+ return '<section class=card><h3>Dialogue choices</h3>'+list.map((q,i)=>{
+  const input=(label,k,type='text')=>'<label>'+label+'<input type="'+type+'" min="0" max="9999" value="'+esc(q[k]??'')+'" onchange="obj.choices['+i+'].'+k+'='+(type==='number'?'Math.max(0,Math.min(9999,Math.floor(+this.value)))':'this.value')+'"></label>'
+  return '<hr><small>OPTION '+(i+1)+'</small>'+input('Answer','label')+input('Requires flag','needs')+input('Requires skill','ability')+input('Reply','reply')+input('Branch flag','flag')+input('Branch coins','reward','number')+btn('Remove option','obj.choices.splice('+i+',1);ui()')
+ }).join('')+btn('Add option',"(obj.choices??=[]).push({label:'New answer',reply:'',reward:0});ui()")+(list.length?'<p>One decision per adventure. The selected branch and common rewards apply together.</p>':'')+'</section>'
+}
 function serviceEvent(e,i,dx,dy){
  const id=eventKey(i),flags=hero.flags??={}
  if(e.kind==='Hollow'||e.kind==='Dungeon')return siteEntrance(e,i)
@@ -2857,12 +3236,19 @@ function serviceEvent(e,i,dx,dy){
   if(e.kind==='Trainer')battle.trainer=m+'-'+i
   battle.eventReward={id,e};say(e.text);return
  }
+ if(e.kind==='NPC'&&e.choices?.length){
+  if(flags[id])return say(storySteps(e,true)||e.after||e.choices[hero.answers?.[id]]?.reply||'Already decided.')
+  conversation={e,id};journal='choice';menu=true;return
+ }
  if((e.once&&flags[id])||(e.kind==='Find'&&e.flag&&hasFlag(e.flag))||e.kind==='Task'&&flags[m+'-'+i]){
   say(e.after||'Already completed.');return
  }
  const result=grant(e,id)
- if(e.kind==='Task')flags[m+'-'+i]=true
- say([e.kind==='Task'?e.after||'Task complete':e.text,result].filter(Boolean).join(' · '))
+ if(e.kind==='Task'){
+  flags[m+'-'+i]=true
+  if(e.points)hero.questPoints=(hero.questPoints||0)+e.points
+ }
+ say([e.kind==='Task'?e.after||'Task complete':e.text,result,e.kind==='Task'&&e.points?'+'+e.points+' skill point'+(e.points>1?'s':''):''].filter(Boolean).join(' · '))
 }
 function eventEditor(e){
  const defaults={cover:0,vanish:'',text:'',locked:'',after:'',objective:'',rank:0,needs:'',ability:'',minLevel:1,requireItem:0,consume:false,flag:'',teach:'',give:0,amount:1,reward:0,once:false,stock:0,price:6,level:0,siteName:'',enemy:0,target:0,x:1,y:1}
@@ -2884,6 +3270,8 @@ function eventEditor(e){
  }
  if(['Wild','Trainer'].includes(e.kind))h+=field('Opponent','enemy',w.forms)+field('Level · 0 scales','level',null,0,99)
  h+='<details class=card open><summary>On success</summary>'+toggle('Only once','once')+toggle('Spend required item','consume')+field('Set flag','flag')+field('Teach ability','teach')+field('Reward item','give',list)+field('Quantity','amount',null,1,99)+field('Coins','reward')+field('Afterwards','after')+'</details>'
+ if(e.kind==='Task'){e.points??=0;h+=field('Skill points','points',null,0,8)}
+ if(e.kind==='NPC')h+=choiceEditor(e)+(e.choices?.length?stepEditor(e):'')
  if(['NPC','Trainer','Tutor','Task','Vendor','Care'].includes(e.kind))h+=actorTools(e.kind)
  return h
 }
@@ -2941,7 +3329,13 @@ function buildLookout(r){
   '######.######'
  ],{'#':[stone,rail],B:[stone,books],'.':[stone,-1],'*':[brass,-1],T:[brass,glass],'=':[stone,bench]})
  room.events[3+4*13]={kind:'Find',text:'Log 17 • The trees flowered as the beacon failed. The Meridian carried more than light.',flag:'skyLog',enemy:0,target:0,x:1,y:1}
- room.events[9+4*13]={kind:'Task',needs:'skyLog',text:'Sol • My journal is across the room. Read the last entry and tell me what you think.',after:'Sol • So you noticed it too. Take these tonics. Something is driving the marsh flocks uphill.',flag:'skySurvey',give:1,amount:2,outfit:'Scholar',enemy:0,target:0,x:1,y:1}
+ room.events[9+4*13]={kind:'Task',needs:'skyLog',text:'Sol • My journal is across the room. Read the last entry and tell me what you think.',after:'Sol • So you noticed it too. Take these tonics. Something is driving the marsh flocks uphill.',flag:'skySurvey',points:1,give:1,amount:2,outfit:'Scholar',enemy:0,target:0,x:1,y:1}
+ room.events[47]={kind:'NPC',outfit:'Scout',enemy:0,target:0,x:1,y:1,needs:'skySurvey',locked:'Pip • Sol needs a second pair of eyes on that journal.',
+  text:'Pip • The marsh flock is nesting under the dome. My brother needs the beacon for his boat. Should I shade the lamp or move the nests?',
+  choices:[{label:'Shade the lamp',flag:'shadeLamp',reward:0,reply:'Pip • I can cut a hood from my old sail.'},{label:'Build nest boxes',flag:'nestBoxes',reward:0,reply:'Pip • I’ll line the boxes with down.'}],
+  steps:[{needs:'shadeLamp',op:'Set flag',value:'domeShelter'},{needs:'nestBoxes',op:'Set flag',value:'domeShelter'},{needs:'domeShelter',op:'Award coins',value:'4'},
+   {needs:'shadeLamp',op:'On return',value:'Pip • The lens casts a crescent now. My brother says he can pick it out through fog.'},
+   {needs:'nestBoxes',op:'On return',value:'Pip • Three hatchlings in the new boxes! They whistle back at the foghorn.'}]}
  room.events[123]=port(w.maps.indexOf(r),13,3,'exit')
  for(let part=0;part<9;part++){
   const i=12+part%3+16*Math.floor(part/3)
@@ -4062,7 +4456,7 @@ function panMap(e){
 }
 function paint(e){if(menu||playing)return;let b=board.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)*map().width/b.width),y=Math.floor((e.clientY-b.top)*map().height/b.height);if(x<0||x>=map().width||y<0||y>=map().height)return
 $('coords').textContent=x+', '+y;if(!drag)return;cell=x+map().width*y;if(!tab&&stampMode)return useStamp(x,y);if(!tab)applyTerrain(x,y,e);if(tab==3)ui();else draw()}
-board.onclick=e=>{if(deep){if(e.pointerType==='touch')deepTap(e);return}if(playing&&!battle&&!bagOpen&&!teamOpen&&!menu)openMenu()};board.oncontextmenu=e=>e.preventDefault();board.onpointerdown=e=>{if(deep&&!trial&&e.pointerType!=='touch'){pointAt(e);pointedAttack(e.button===2);return}if(menu||playing||grabMap(e))return;drag=true;stroke=null;if(!tab)board.setPointerCapture(e.pointerId);paint(e)};board.onpointermove=e=>deep?pointAt(e):panMap(e);window.onpointerup=window.onpointercancel=e=>{drag=false;stroke=null;if(camera.grab?.id===e.pointerId){camera.grab=null;applyCamera()}}
+board.onclick=e=>{if(deep){if(e.pointerType==='touch')deepTap(e);return}if(playing&&!battle&&!bagOpen&&!teamOpen&&!menu)openMenu()};board.oncontextmenu=e=>e.preventDefault();board.onpointerdown=e=>{if(deep&&!trial&&e.pointerType!=='touch'){if(![0,2].includes(e.button))return;pointAt(e);if(fieldMenu==='trainer')fireSlot(e.button===2?1:0);else pointedAttack(e.button===2);return}if(menu||playing||grabMap(e))return;drag=true;stroke=null;if(!tab)board.setPointerCapture(e.pointerId);paint(e)};board.onpointermove=e=>deep?pointAt(e):panMap(e);window.onpointerup=window.onpointercancel=e=>{drag=false;stroke=null;if(camera.grab?.id===e.pointerId){camera.grab=null;applyCamera()}}
 
 function downloadWorld(full=false){
  const data=full?{format:'Wildforge',version:2,world:w,adventure:run}:w
@@ -4072,6 +4466,13 @@ function readProject(data){
  const full=data?.format==='Wildforge'
  if(full&&data.version!==2)throw Error('Unsupported backup version')
  const save=full?data.adventure:null,a=upgrade(full?data.world:data,save)
+ const support=save?.deep?.trainer
+ if(support!=null&&(!['life','max','focus','focusMax'].every(k=>Number.isSafeInteger(support[k])&&support[k]>=0)||!support.max||support.life>support.max||support.focusMax<3||support.focusMax>5||support.focus>support.focusMax||support.covering))throw Error('Invalid dungeon trainer')
+ if(!Array.isArray(a.classes)||!a.classes.every(job=>typeof job.name==='string'&&Array.isArray(job.lessons)&&validStats(job.attributes)))throw Error('Invalid trainer class')
+ if(!validBars(save?.hero?.bars))throw Error('Invalid trainer shortcuts')
+ if(save?.hero?.questPoints!=null&&(!Number.isSafeInteger(save.hero.questPoints)||save.hero.questPoints<0))throw Error('Invalid skill points')
+ if(support&&(!Number.isInteger(support.drone??0)||(support.drone??0)<0||(support.drone??0)>5||!Number.isInteger(support.cast??0)||(support.cast??0)<0||(support.cast??0)>3||!Number.isInteger(support.barrier??0)||(support.barrier??0)<0||(support.barrier??0)>12))throw Error('Invalid trainer effects')
+ if(!validateGuard(a.guardTree)||save?.hero?.guardSkills!=null&&(!Array.isArray(save.hero.guardSkills)||!save.hero.guardSkills.every(id=>a.guardTree.some(z=>z.id===id))))throw Error('Invalid trainer skills')
  if(!a.maps.length||!a.forms.length||!a.tiles.length||!a.moves.length)throw Error('Missing library')
  const valid=(v,max)=>Number.isInteger(v)&&v>=0&&v<max
  if(a.stamps!=null&&(!Array.isArray(a.stamps)||!a.stamps.every(rows=>Array.isArray(rows)&&rows.length&&rows.length<=16&&rows.every(row=>Array.isArray(row)&&row.length&&row.length===rows[0].length&&row.length<=16&&row.every(c=>Array.isArray(c)&&c.length===3&&c.every(v=>v===-1||valid(v,a.tiles.length)))))))throw Error('Invalid terrain stamp')
@@ -4080,6 +4481,9 @@ function readProject(data){
   if(r.layers.length!==3||!r.layers.every(z=>z.length===r.width*r.height&&z.every(v=>v===-1||valid(v,a.tiles.length)))||!r.events)throw Error('Invalid layers')
   for(const [key,e] of Object.entries(r.events)){
    if(!valid(+key,r.width*r.height)||!eventKinds.includes(e.kind))throw Error('Unknown event')
+   if(e.steps!=null&&(!Array.isArray(e.steps)||!e.steps.every(validStep)))throw Error("Invalid story step")
+   if(e.points!=null&&(!Number.isInteger(e.points)||e.points<0||e.points>8))throw Error('Invalid quest reward')
+   if(e.choices!=null&&(!Array.isArray(e.choices)||e.choices.some(q=>!q||typeof q.label!=='string'||!Number.isInteger(q.reward)||q.reward<0||q.reward>9999||Object.keys(q).some(k=>!['label','reply','flag','needs','ability','reward'].includes(k)||k!=='reward'&&typeof q[k]!=='string'))))throw Error('Invalid dialogue option')
    if(e.cover!=null&&!valid(e.cover,a.tiles.length+1))throw Error('Invalid event cover tile')
    if(e.kind==='Gate'){
     const dest=a.maps[e.target]
@@ -4170,6 +4574,7 @@ function basinMap(){
  return '<h2>'+(ref[1]===-1?'Local routes':'Asterwake Basin')+'</h2>'+svg+'</svg><p>Gold · here &nbsp; Green · visited &nbsp; Grey · nearby &nbsp; Dashed · locked</p>'
 }
 function fieldMenuPage(){
+ if(journal==='choice'&&conversation)return choicePanel()
  if(!journal)return '<div class="start fieldPause">'+[['Bestiary','journal=&quot;dex&quot;;menuView()'],['Team','showTeam()'],['Bag','showBag()'],['Navigator','journal=&quot;routes&quot;;menuView()'],[trainer().name,'profileOpen=true;menuView()'],['Save','save();menuView(storageError?&quot;Save failed&quot;:&quot;Adventure saved&quot;)'],['Settings','journal=&quot;settings&quot;;menuView()'],['Exit','resumeGame()']].map(([name,code],i)=>btn(name,code,!i)).join('')+'</div>'
  const content=journal==='settings'?btn('Controls','journal=&quot;&quot;;draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')+(hero.blocks?.[m]?btn('Reset stones','resetStones()'):'')+btn('New adventure','restartGame()'):
  journal==='routes'?basinMap()+questBook()+'<h2>'+esc(map().name)+'</h2><p>Connections · tile coordinates</p>'+Object.entries(map().events).filter(([,e])=>e.kind==='Gate').map(([i,e])=>'<p>'+esc(w.maps[e.target]?.name||'Invalid gate')+' · '+i%map().width+', '+Math.floor(i/map().width)+(meets(e)?' · '+esc(meets(e)):'')+'</p>').join('')+'<p>Abilities · '+esc(hero.abilities?.join(', ')||'None yet')+'</p><p>Base · '+esc(hero.sites?.[hero.base]?.name||'Unclaimed')+'</p>':
@@ -4199,7 +4604,7 @@ function openMenu(){
  menu=true;drag=false
  say('');ui()
 }
-function resumeGame(){journal='';if(!playing){mode(true);return}menu=false;say('');ui()}
+function resumeGame(){conversation=null;journal='';if(!playing){mode(true);return}menu=false;say('');ui()}
 function restartGame(){
  if(confirm('Replace your saved adventure with a new one? Your world edits will stay.'))mode(true,true)
 }
@@ -4442,16 +4847,16 @@ function turn(n){
  return resolveAction(()=>duelRotation(mine))
 }
 const overlay=$('overlay'),controlKey='wildforge-controls-v1'
-const actions={up:'Move up',down:'Move down',left:'Move left',right:'Move right',team:'Team',bag:'Bag',menu:'Start menu',confirm:'Start / resume',save:'Save adventure',wait:'Wait',strike:'Field attack',duel:'Duel',skills:'Field moves',atlas:'Floor map',prev:'Previous lead',next:'Next lead',order0:'Strike order',order1:'Guard order',order2:'Mend order',run:'Toggle running'}
-const defaults={up:['ArrowUp','KeyW'],down:['ArrowDown','KeyS'],left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],team:['KeyT'],bag:['KeyB'],menu:['Escape'],confirm:['Enter'],save:['KeyP'],wait:['Space'],strike:['KeyF'],duel:['KeyG'],skills:['KeyV'],atlas:['KeyM'],prev:['KeyQ'],next:['KeyE'],order0:['Digit1'],order1:['Digit2'],order2:['Digit3'],run:['KeyR']}
+const actions={up:'Move up',down:'Move down',left:'Move left',right:'Move right',team:'Team',bag:'Bag',menu:'Start menu',confirm:'Start / resume',save:'Save adventure',wait:'Wait',strike:'Field attack',duel:'Duel',skills:'Field moves',atlas:'Floor map',prev:'Previous lead',next:'Next lead',order0:'Strike order',order1:'Guard order',order2:'Mend order',run:'Toggle running',slot0:'Trainer slot 1',slot1:'Trainer slot 2',slot2:'Trainer slot 3',autoAim:'Automatic aim'}
+const defaults={up:['ArrowUp','KeyW'],down:['ArrowDown','KeyS'],left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],team:['KeyT'],bag:['KeyB'],menu:['Escape'],confirm:['Enter'],save:['KeyP'],wait:['Space'],strike:['KeyF'],duel:['KeyG'],skills:['KeyV'],atlas:['KeyM'],prev:['KeyQ'],next:['KeyE'],order0:['Digit1'],order1:['Digit2'],order2:['Digit3'],run:['KeyR'],slot0:['KeyZ'],slot1:['KeyX'],slot2:['KeyC'],autoAim:['KeyH']}
 const copyKeys=obj=>JSON.parse(JSON.stringify(obj))
 let bindings=copyKeys(defaults),draft=null,listening=null
 try{
  const data=JSON.parse(localStorage.getItem(controlKey))
  if(data){
   const used=new Set(Object.values(data).flat())
-  for(const key of ['team','wait','strike','duel','skills','atlas','prev','next','order0','order1','order2','run'])if(!data[key]){
-   const choice=[defaults[key][0],...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',letter=>'Key'+letter)].find(code=>!used.has(code))
+  for(const key of ['team','wait','strike','duel','skills','atlas','prev','next','order0','order1','order2','run','slot0','slot1','slot2','autoAim'])if(!data[key]){
+   const choice=[defaults[key][0],...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',letter=>'Key'+letter),...Array.from('4567890',n=>'Digit'+n)].find(code=>!used.has(code))
    data[key]=[choice];used.add(choice)
   }
  }
@@ -4488,10 +4893,10 @@ function menuView(note=''){
     return '<button aria-label="'+label+' '+esc(keyName(code))+'" class="'+(selected?'on':'')+'" onclick="listenFor(\''+id+'\','+i+')">'+(selected?'Press key…':esc(keyName(code)))+'</button>'
    }).join('')+'</div>'
   }
-  overlay.innerHTML='<div class=controls><small>WILDFORGE</small><h2>Controls</h2>'+rows+'<div class=notice role=status>'+esc(note)+'</div><div class=actions>'+btn('Back','draft=listening=null;menuView()')+btn('Defaults','draft=copyKeys(defaults);listening=null;menuView()')+btn('Apply','applyKeys()',true)+'</div></div>'
+  overlay.innerHTML='<div class=controls><small>WILDFORGE</small><h2>Controls</h2><details class=card><summary>Standard controller</summary><p>Move with the left stick. Navigate menus with the D-pad, select with A and go back with B. Start pauses. In the field, A toggles running, X opens Team and Y opens Bag.</p><p>Use the bumpers to cycle leads. Aim with the right stick and press it for auto aim. A, X and Y fire slots 1–3 during trials and Hybrid exploration. Triggers use primary and secondary attacks. View toggles the dungeon map.</p></details>'+rows+'<div class=notice role=status>'+esc(note)+'</div><div class=actions>'+btn('Back','draft=listening=null;menuView()')+btn('Defaults','draft=copyKeys(defaults);listening=null;menuView()')+btn('Apply','applyKeys()',true)+'</div></div>'
  }
  if(!overlay.open)overlay.show()
- overlay.querySelector('.on')?.focus({preventScroll:true})
+ overlay.querySelector(journal==='choice'?'.fieldPause button:enabled':'.on')?.focus({preventScroll:true})
  if(!draft)previews()
 }
 function listenFor(id,i){
@@ -4586,6 +4991,8 @@ window.onkeydown=e=>{
   return
  }
  if((deep||trial)&&!battle&&!menu&&!gearOpen&&!teamOpen&&!bagOpen){
+  if(action==='autoAim'){e.preventDefault();showAim(0,0);markLead('Automatic aim');return}
+  if(action?.startsWith('slot')){e.preventDefault();if(!e.repeat)fireSlot(+action.slice(-1));return}
   if(code.startsWith('Arrow')&&['up','left','down','right'].includes(action)){
    e.preventDefault();heldKeys.add(code)
    const has=k=>Number(heldKeys.has('Arrow'+k))
@@ -4621,21 +5028,22 @@ window.onkeydown=e=>{
   }
  }
  if(deep&&!trial&&!battle&&!menu&&!teamOpen&&!bagOpen&&!gearOpen){
-  if(action==='menu'&&fieldMenu){fieldMenu=false;renderDeep();e.preventDefault();return}
+  if(action==='menu'&&fieldMenu){fieldMenu=false;renderDeep();drawDeep();e.preventDefault();return}
   if(['wait','strike','duel','skills'].includes(action)){
    e.preventDefault();if(e.repeat)return
    if(action==='wait')expeditionTurn('wait')
    if(action==='strike')expeditionTurn('strike')
    if(action==='duel')deepChallenge()
-   if(action==='skills'){fieldMenu=!fieldMenu;renderDeep()}
+   if(action==='skills'){fieldMenu=!fieldMenu;renderDeep();drawDeep()}
    return
   }
  }
  if(!action)return
  if(menu){
+  if(journal==='choice'&&action==='menu'){e.preventDefault();resumeGame();return}
   if(journal&&action==='menu'){e.preventDefault();journal='';menuView();return}
-  if(playing&&!journal&&['ArrowDown','ArrowUp'].includes(code)&&overlay.querySelectorAll){
-   const buttons=Array.from(overlay.querySelectorAll('.fieldPause button'))
+  if(playing&&(!journal||journal==='choice')&&['ArrowDown','ArrowUp'].includes(code)&&overlay.querySelectorAll){
+   const buttons=Array.from(overlay.querySelectorAll('.fieldPause button:not(:disabled)'))
    if(buttons.length){e.preventDefault();buttons[(buttons.indexOf(document.activeElement)+(code==='ArrowUp'?-1:1)+buttons.length)%buttons.length].focus();return}
   }
   if(code==='Enter'&&e.target.tagName==='BUTTON'&&action==='confirm')return
@@ -4654,6 +5062,99 @@ window.onkeydown=e=>{
  if(action==='save'){if(!e.repeat){save();if(battle)renderCombat()}return}
  const d={up:-16,down:16,left:-1,right:1}[action]
  if(d&&!bagOpen&&!teamOpen)step(d)
+}
+// Standard gamepad layout. Poll only after a browser connection event.
+let padFrame=0,padState=null
+function padBack(){
+ if(atlas){showAtlas(false);return}
+ if(atHome()){if(houseTool)chooseTool('');else homeVisit(false);return}
+ if(draft){draft=listening=null;menuView();return}
+ if(profileOpen){profileOpen=false;menuView();return}
+ if(gearOpen){gearOpen=false;menu=true;ui();return}
+ if(teamOpen||bagOpen){closePage();return}
+ if(menu){
+  if(!playing)return
+  if(journal&&journal!=='choice'){journal='';menuView()}else resumeGame()
+  return
+ }
+ if(battle){if(fighting)fightMenu(false);return}
+ if(trial){pauseTrial();return}
+ if(deep&&fieldMenu){fieldMenu=false;renderDeep();drawDeep();return}
+ openMenu()
+}
+function padNavigate(root,dx,dy,accept){
+ const choices=Array.from(root.querySelectorAll('button:enabled:not(.square),select:enabled')).filter(el=>el.getClientRects().length)
+ if(!choices.length)return
+ const index=choices.indexOf(document.activeElement),el=choices[index]||choices[0]
+ if(el.tagName==='SELECT'&&dx&&index>=0){
+  el.selectedIndex=(el.selectedIndex+dx+el.options.length)%el.options.length
+  const label=el.getAttribute('aria-label')
+  el.dispatchEvent(new Event('change'))
+  const next=Array.from(root.querySelectorAll('select')).find(z=>label&&z.getAttribute('aria-label')===label)
+  if(next)next.focus()
+ }else if(accept){
+  if(index<0){el.focus();return}
+  if(el.tagName==='BUTTON')el.click()
+ }else if(dx||dy){
+  const next=choices[index<0?0:(index+(dy||dx)+choices.length)%choices.length]
+  next.focus();next.scrollIntoView({block:'nearest'})
+ }
+}
+function pollPad(now){
+ padFrame=0
+ if(typeof navigator.getGamepads!=='function')return
+ let pad
+ try{pad=Array.from(navigator.getGamepads()).find(p=>p?.connected&&p.mapping==='standard')}catch{return}
+ if(!pad){padState=null;return}
+ padFrame=requestAnimationFrame(pollPad)
+ const buttons=pad.buttons.map(b=>b.pressed),axis=i=>Math.abs(pad.axes[i])>.48?Math.sign(pad.axes[i]):0
+ if(document.hidden||!document.hasFocus()||editor||(!playing&&!menu)){padState=null;return}
+ if(!padState||padState.index!==pad.index){
+  if(!buttons.some(Boolean)&&![0,1,2,3].some(axis))padState={index:pad.index,buttons,next:0}
+  return
+ }
+ const prev=padState.buttons,pressed=i=>buttons[i]&&!prev[i]
+ padState.buttons=buttons
+ if(resolving)return
+ if(pressed(9)||pressed(1)){padBack();return}
+ const x=axis(0)||Number(buttons[15])-Number(buttons[14]),y=axis(1)||Number(buttons[13])-Number(buttons[12])
+ const moved=x!==padState.x||y!==padState.y
+ const step=(x||y)&&(moved||now>=padState.next)
+ padState.x=x;padState.y=y
+ if(step)padState.next=now+(moved?290:trial?140:170)
+ if(atlas){if(pressed(8))showAtlas(false);return}
+ if(atHome()&&(axis(0)||axis(1))){if(step)houseStep(x,y);return}
+ const root=overlay.open?overlay:battle?$('combat'):trial?.paused?$('arena'):null
+ if(root){if(step||pressed(0))padNavigate(root,step?x:0,step?y:0,pressed(0));return}
+ if(!playing)return
+ if(pressed(4)||pressed(5)){cycleLead(pressed(4)?-1:1);return}
+ if(!trial&&!deep){
+  if(pressed(2)){showTeam();return}
+  if(pressed(3)){showBag();return}
+  if(pressed(0)){hero.running=!hero.running;checkpoint();markLead(hero.running?'Running on':'Running off');return}
+ }else{
+  if(pressed(8)&&deep&&!trial){showAtlas(true);return}
+  if(axis(2)||axis(3))showAim(axis(2),axis(3))
+  else if(pressed(11))showAim(0,0)
+  if(pressed(6)||pressed(7)){pointedAttack(pressed(7));return}
+  const slot=[0,2,3].findIndex(pressed)
+  if(slot>=0){
+   if(trial||w.dungeon.expedition==='Hybrid')fireSlot(slot)
+   else if(slot===2)expeditionTurn('wait')
+   else pointedAttack(slot===1)
+   return
+  }
+ }
+ if(step)takeDirection(x,y,trial)
+}
+if(typeof window.addEventListener==='function'){
+ if(typeof navigator!=='undefined'&&typeof navigator.getGamepads==='function'&&typeof requestAnimationFrame==='function')padFrame=requestAnimationFrame(pollPad)
+ window.addEventListener('gamepadconnected',()=>{if(!padFrame)padFrame=requestAnimationFrame(pollPad)})
+ window.addEventListener('gamepaddisconnected',e=>{
+  if(e.gamepad?.index!==padState?.index)return
+  padState=null
+  if(trial&&!trial.paused)pauseTrial()
+ })
 }
 if(run){m=run.m;pos=run.pos}
 else if(w.start)[m,pos]=w.start
