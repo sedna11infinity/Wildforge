@@ -1,10 +1,16 @@
 # Wildforge · Asterwake Basin v5 · First migrations
 
+**[Play current stable v5 — First Migrations](https://sedna11infinity.github.io/Wildforge/?v=9c622cc3997)**
+
+**[Play current alpha — D1s-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=17569e33)**
+
+If you still see v4, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v4. Keep your browser data intact so you don’t lose local saves.
+
 Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and face bosses that move like chess pieces. Between expeditions, tend crops at home or open Creator to build your own world.
 
 **Ten new families are waiting in Fernvale, Mothpine, Brindle Quay and Reedwater.** Each has two forms with separate field and battle artwork. In a fresh adventure, head south of the training court to find Bramblet, or follow the orchard path behind Orla to Rootjaw.
 
-**Already playing?** Continue keeps your saved maps and roster. To try the new encounters without replacing your project, [open the alpha preview](https://sedna11infinity.github.io/Wildforge/preview.html). It uses separate saves and controls. The title screen links to a single-file offline download. Back up your adventure before importing a different project.
+**Already playing?** Continue keeps your saved maps and roster. To see the new encounters without replacing your stable adventure, open the alpha above and choose **Start adventure**. The alpha uses separate saves and controls. Back up any existing alpha adventure first. The title screen links to a single-file offline download. Back up your adventure before importing a different project.
 
 ## Start playing
 
@@ -155,4 +161,4 @@ Local files and the Pages site have separate browser storage. Use Backup and Imp
 
 ## Play
 
-[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/)
+[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=9c622cc3997)
