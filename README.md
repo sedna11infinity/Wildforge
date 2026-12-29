@@ -2,7 +2,15 @@
 
 **[Play current stable v5 — First Migrations](https://sedna11infinity.github.io/Wildforge/?v=9c622cc3997)**
 
-**[Play current alpha — D1s-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=17569e33)**
+**[Play current alpha — D2c-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=ebf90085)**
+
+**Wave 2 alpha • Three new coastal families**  
+
+- Repair the ferry bell at Brindle Quay and follow the east pier to Driftpup.
+- Open the Reedwater spillway and look northeast of the wheel for Mirestilt.
+- Bring the brass dial back to Moss, then search the boardwalk south of the station for Ripplehorn.
+
+Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
 
 If you still see v4, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v4. Keep your browser data intact so you don’t lose local saves.
 
