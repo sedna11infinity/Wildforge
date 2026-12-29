@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 1 · D1s-a1 · 2026-12-29</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 2 · D2c-a1 · 2026-12-29</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -2851,7 +2851,9 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  const shellId=world.forms.findIndex(z=>z.formKey==='coast-shellwake')
  if(shellId>=0)add(town,3,17,'Wild','A shell drums against the pier.',{enemy:shellId,level:1,appear:'netWire'})
  add(town,6,16,'Find','A spool of brass wire, snagged in the nets.'+(shellId>=0?' Something scuttles to the west end of the pier.':''),{flag:'netWire',vanish:'netWire'})
- add(town,21,16,'Task','Ivo • My ferry bell has lost its voice. Check the west nets for brass wire.',{outfit:'Tinker',needs:'netWire',flag:'ferryBell',reward:8,after:'Ivo • Hear that? First honest note this boat has made in years.'})
+ const pupId=world.forms.findIndex(z=>z.formKey==='coast-driftpup')
+ add(town,21,16,'Task','Ivo • My ferry bell has lost its voice. Check the west nets for brass wire.',{outfit:'Tinker',needs:'netWire',flag:'ferryBell',reward:8,after:'Ivo • Hear that? First honest note this boat has made in years.'+(pupId>=0?' A pup at the east pier is singing along!':'')})
+ if(pupId>=0)add(town,25,17,'Wild','A pup answers the bell with a long, climbing whistle.',{enemy:pupId,level:1,appear:'ferryBell'})
  // Reedwater Fen. Isolated southern ruins become accessible when the spillway drains.
  const pads=material('Water lilies','pads',false,'#488856')
  const cattails=material('Reed bed','reeds',false,'#508655')
@@ -2874,7 +2876,9 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
   '~~~l~~~lo.===o~.gg..~',
   '~~~~~~~~~..o.~~~...~~'
  ],{'~':[3,-1],l:[3,pads],'.':[0,-1],g:[0,cattails],'=':[1,-1],'+':[timber,-1],o:[0,marker]})
- add(bay,5,4,'Task','The wheel is chained. Ask Linn at the blue station on the east bank.',{cover:sluice+1,needs:'fenPermit',flag:'spillway',after:'The wheel turns. Water drains from the south boardwalk.'})
+ const stiltId=world.forms.findIndex(z=>z.formKey==='coast-mirestilt')
+ add(bay,5,4,'Task','The wheel is chained. Ask Linn at the blue station on the east bank.',{cover:sluice+1,needs:'fenPermit',flag:'spillway',after:'The wheel turns. Water drains from the south boardwalk.'+(stiltId>=0?' Long toes tap the planks just northeast.':'')})
+ if(stiltId>=0)add(bay,7,4,'Wild','A wader balances on one toe, listening to the mud.',{enemy:stiltId,level:1,appear:'spillway'})
  for(const y of [9,10])add(bay,11,y,'NPC','Deep water covers the planks. Open the spillway on the west bank.',{cover:4,vanish:'spillway'})
  const eelId=world.forms.findIndex(z=>z.formKey==='coast-eelume')
  if(eelId>=0)add(bay,10,13,'Wild','Blue sparks dance in the shallows.',{enemy:eelId,level:1,appear:'fenDial'})
@@ -3108,7 +3112,9 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
   '#####~#####'
  ],false,bay,4)
  add(lab,5,3,'Tutor','Linn • Here’s the wheel key. Drain the west spillway, then cross south for our missing dial.',{flag:'fenPermit',outfit:'Scholar',once:true,after:'Linn • The wheel is on the western fork. Take the brass dial to Moss by the desks.'})
- add(lab,8,4,'Task','Moss • Our tide dial fell near the pillars south of the causeway. Linn can lend you the key.',{needs:'fenDial',flag:'fenReport',outfit:'Scout',reward:18,give:6,amount:2,after:'Moss • That needle used to follow the tides. Something in the roots is pulling harder.'})
+ const rippleId=world.forms.findIndex(z=>z.formKey==='coast-ripplehorn')
+ add(lab,8,4,'Task','Moss • Our tide dial fell near the pillars south of the causeway. Linn can lend you the key.',{needs:'fenDial',flag:'fenReport',outfit:'Scout',reward:18,give:6,amount:2,after:'Moss • That needle used to follow the tides. Something in the roots is pulling harder.'+(rippleId>=0?' Look south of the station. A silver horn just broke the surface!':'')})
+ if(rippleId>=0)add(bay,18,10,'Wild','Silver rings spread from the boardwalk.',{enemy:rippleId,level:1,appear:'fenReport'})
  return true
 }
 function buildQuay(){
@@ -3767,6 +3773,174 @@ function eelPose(g,face,step,adult,battlePose){
  }else for(const d of [-1,0,1])o(x+d*3,y,1,2,aqua)
  o(x,y-6,adult?4:3,3,ink);o(x,y-6,adult?3:2,2,aqua);o(x,y-7,1,1,light)
 }
+// Surf hounds paddle with alternating forefeet. The white crest grows into a sail.
+function surfPose(g,face,step,adult,battlePose){
+ const {oval:o,dot,poly:p}=spriteBrush(g,face==='left')
+ const side=face==='right'||face==='left',back=face==='up',beat=[0,1,0,-1][step]
+ const ink='#191c39',deep='#31457c',coat='#388dc0',sea='#59d7d2',foam='#fff3cd',gold='#ff9952'
+ const x=side?21:15,y=(adult?12:15)-Math.abs(beat)-(battlePose?1:0)
+ const patch=(u,v,r,h,c)=>{o(u,v,r,h,ink);o(u,v,r-1,h-1,c)}
+ const tail=()=>{const a=side?5:25,b=(side?17:20)+beat*2
+  const f=side?-1:1
+  p(ink,15,26,a-f*3,b+1,a-f*4,b-6,a,b-3,a+f*4,b-6,a+f*2,b+4,15,28)
+  p(sea,15,26,a-f*2,b+1,a-f*3,b-4,a,b-2,a+f*3,b-4,a+f,b+3,15,27)
+  o(a,b,1,1,foam)
+ }
+ if(!back)tail()
+ for(const d of [-1,1])patch((side?14:15)+d*(side?5:6),27-d*beat,3,2,foam)
+ patch(side?14:15,22,side?9:7,5,deep)
+ o(side?14:15,21,side?8:6,3,coat)
+ if(!back)o(side?19:15,22,4,4,foam)
+ if(adult){
+  for(const d of [-1,1]){
+   const a=15+d*(14-Math.abs(beat))
+   p(ink,15,23,a-d*4,21,a,16,a-d*3,15,a,2,15,14)
+   p(foam,15,22,a-d*4,20,a-d*2,17,a-d*4,16,a-d,5,15,15)
+   p(sea,15,21,a-d*5,19,a-d*2,8,15,16)
+   p(deep,15,21,a-d*5,18,a-d*3,11,15,18)
+  }
+ }
+ for(const d of side?[-1]:[-1,1]){
+  const a=x+d*8,b=y+beat*d
+  p(ink,x+d*4,y-4,a+d*4,b-6,a+d*3,b+3,a,b+6,x+d*4,y+1)
+  p(deep,x+d*5,y-3,a+d*3,b-4,a+d*2,b+3,a,b+4,x+d*5,y)
+  o(a+d*2,b,1,2,sea)
+ }
+ patch(x,y,8,7,coat);o(x-1,y-3,5,2,sea)
+ p(foam,x-4,y-4,x-2,y-9,x,y-6,x+4,y-8,x+2,y-4)
+ if(back){o(x,y+2,3,1,deep);if(adult){p(ink,7,18,15,10,23,18,15,25);p(sea,9,18,15,12,21,18,15,23);p(foam,12,18,15,14,18,18,15,21)}tail();return}
+ for(const d of side?[1]:[-1,1]){
+  const a=x+d*4
+  o(a,y,1,2,ink);dot(a,y-1,foam);o(a,y+2,1,0,gold)
+ }
+ const nose=x+(side?6:0)
+ o(nose,y+4,4,2,foam);o(nose+(side?2:0),y+3,1,1,ink)
+ if(!side)o(nose,y+6,1,1,gold)
+}
+// Long-legged amphibians. The gill fans open into a fluted crown at maturity.
+function stiltPose(g,face,step,adult,battlePose){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',beat=[0,1,0,-1][step]
+ const ink='#212038',shade='#165453',green='#4db585',lime='#b4db67',red='#ad3856',pink='#ff7770',gold='#ffbc51',cream='#fff4cc'
+ const x=side?19:15,y=(adult?10:14)-Math.abs(beat)
+ const rim=(a,b,r,h,c)=>{o(a,b,r,h,ink);o(a,b,r-1,h-1,c)}
+ const stem=(a,b,c,d,col)=>{
+  const n=Math.max(Math.abs(a-c),Math.abs(b-d),1)
+  for(const [r,t] of [[1,ink],[0,col]])for(let j=0;j<=n;j++)o(Math.round(a+(c-a)*j/n),Math.round(b+(d-b)*j/n),r,r,t)
+ }
+ for(const d of [-1,1]){
+  const lift=Math.max(0,beat*d)*4,a=15+d*(side?4:6)+beat,b=28-lift,k=15+d*(side?4:8)-(side?3:0)
+  stem(15,y+5,k,y+9-lift,green);stem(k,y+9-lift,a,b,gold)
+  rim(a+(side?1:0),b,3,1,pink);dot(a,b,cream)
+ }
+ rim(15,y+4,6,5,shade);o(15,y+3,5,4,green)
+ if(!back)o(side?18:15,y+5,3,3,cream)
+ for(const d of side?[-1]:[-1,1]){
+  const a=x+d*(adult?13:10),b=y+d*beat
+  for(const h of (adult?[-7,-3,2]:[-4,1])){
+   const u=a+(h===-3?d:0)
+   p(ink,x,y,u,b+h-1,u,b+h+2,x+d*5,y+4)
+   p(red,x+d*4,y,u-d,b+h,u-d,b+h+1,x+d*5,y+3)
+   rim(u,b+h,1,1,pink)
+  }
+ }
+ rim(x,y,8,4,green);o(x,y+1,7,2,back?shade:lime)
+ for(const d of side?[1]:[-1,1]){
+  const a=x+d*5
+  rim(a,y-3,3,3,back?green:gold)
+  if(!back){o(a,y-3,2,1,ink);dot(a-1,y-4,cream)}
+ }
+ if(back){for(let j=0;j<3;j++)o(x,y-2+j*3,2-j,1,lime)}
+ else{for(const d of [-1,1])dot(x+(side?4:0)+d,y,ink);o(x+(side?3:0),y+2,3,0,shade)}
+ if(adult){stem(x,y-3,x-1,y-7,lime);rim(x-1,y-7,2,2,gold);dot(x-2,y-8,cream)}
+}
+// A forked sounder senses submerged roots. Sweep the fins opposite the tail.
+function ripplePose(g,face,step,adult,battlePose){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',beat=[0,1,0,-1][step]
+ const ink='#242044',dark='#44388a',violet='#8472d9',sky='#6adce5',white='#fff9de',silver='#c9dcfa',gold='#ffac44'
+ const x=side?20:15,y=(adult?16:17)-Math.abs(beat)
+ const rim=(a,b,r,h,c)=>{o(a,b,r,h,ink);o(a,b,r-1,h-1,c)}
+ const tail=()=>{
+  const a=side?5:15+beat*3,b=side?13+beat*3:26
+  rim(side?9:15,side?19:22,5,4,dark)
+  if(side){
+   p(ink,10,21,1,b+4,1,b-5,5,b,10,b-4,7,b+4)
+   p(sky,8,19,2,b+3,2,b-2,5,b+1,8,b-1,6,b+4)
+  }else for(const d of [-1,1]){
+   p(ink,15,21,a+d*9,b-2,a+d*7,b+5,a,b+1,15,25)
+   p(sky,15,23,a+d*7,b,a+d*6,b+3,a,b+1)
+  }
+ }
+ if(!back)tail()
+ for(const d of [-1,1]){
+  const a=15+d*(adult?14:12),b=y+beat*d*2
+  p(ink,15,y,a,b-(adult?9:3),a-d,b+3,15,y+7)
+  p(violet,15,y+1,a-d,b-(adult?6:1),a-2*d,b+2,15,y+5)
+  p(sky,15,y+4,a-d*2,b,15,y+2)
+  if(adult)rim(a-d*2,b-3,1,1,gold)
+ }
+ rim(15,y+2,side?9:7,6,dark)
+ rim(x,y,side?8:7,7,violet)
+ o(x,y-3,5,2,sky)
+ const horn=(a,d)=>{
+  const k=a+d*(adult?5:3),h=adult?1:5
+  p(ink,a-3,y-4,k-1,h+2,k,h,k+1,h+2,a+3,y-4)
+  p(silver,a-2,y-5,k,h+3,a+2,y-5)
+  o(a,y-5,2,0,gold);dot(a,y-7,white)
+ }
+ if(adult&&!side){horn(x-2,-1);horn(x+2,1)}else horn(x,side?1:0)
+ if(back){
+  for(let i=0;i<3;i++)o(x,y-2+i*3,2-i,1,i===1?gold:silver)
+  tail();return
+ }
+ o(x+(side?2:0),y+3,5,3,silver)
+ for(const d of side?[1]:[-1,1]){
+  const a=x+d*4
+  o(a,y,1,2,ink);dot(a,y-1,white);dot(a,y+1,gold)
+ }
+ o(x+(side?5:0),y+3,1,0,ink)
+ if(side) p(sky,11,y,17,y+2,9,y+6)
+}
+function addRippleFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Sounding ring',power:9,accuracy:100,pp:12,type:2,animation:'Wave',category:'Special',reach:3,condition:'None',chance:0})-1
+ const id=w.forms.length
+ const common={move,primary:2,secondary:-1,color:'#8472d9',passive:'Resonance',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Ripplehorn',formKey:'coast-ripplehorn',hp:29,attack:5,defense:7,spAttack:8,spDefense:8,speed:6,catchRate:150,
+   habitat:'Reedwater · report to Moss and check the eastern boardwalk',lore:'It taps a silver horn against the reeds. The returning ripples draw an invisible map of the roots.',
+   next:id+1,level:2,evolveMove:9,lessons:[{level:2,move:9}],...familyArt('Ripplehorn',ripplePose,false)},
+  {...common,name:'Tuningtine',formKey:'coast-tuningtine',hp:40,attack:7,defense:10,spAttack:13,spDefense:12,speed:8,catchRate:65,
+   habitat:'Raise Ripplehorn with Quickstep',lore:'Its horns vibrate at different pitches. Where the rings meet, buried springs bubble through the peat.',
+   next:-1,level:5,lessons:[{level:2,move:2}],...familyArt('Tuningtine',ripplePose,true)}
+ )
+}
+function addStiltFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Marsh canticle',power:7,accuracy:100,pp:14,type:3,animation:'Wave',category:'Special',reach:3,condition:'Sleep',chance:20})-1
+ const id=w.forms.length
+ const common={move,primary:3,secondary:2,color:'#4db585',passive:'Moon veil',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Mirestilt',formKey:'coast-mirestilt',hp:28,attack:4,defense:5,spAttack:8,spDefense:8,speed:7,catchRate:155,
+   habitat:'Reedwater · northeast of the wheel after drainage',lore:'It taps the boards to imitate raindrops. Mud snails come up for a drink and stay for the chorus.',
+   next:id+1,level:2,evolveFlag:'fenDial',evolveHint:'Recover the wet brass dial',lessons:[{level:2,move:2}],...familyArt('Mirestilt',stiltPose,false)},
+  {...common,name:'Chorusfen',formKey:'coast-chorusfen',hp:39,attack:6,defense:8,spAttack:12,spDefense:13,speed:9,catchRate:70,
+   habitat:'Recover the dial and raise Mirestilt',lore:'Its golden throat note carries through the boards. Each gill fan adds a harmony that lulls the marsh to sleep.',
+   next:-1,level:5,lessons:[{level:2,move:5}],...familyArt('Chorusfen',stiltPose,true)}
+ )
+}
+function addSurfFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Wake tackle',power:8,accuracy:100,pp:18,type:2,animation:'Lunge',category:'Physical',reach:2,condition:'None',chance:0})-1
+ const id=w.forms.length
+ const common={move,primary:2,secondary:-1,color:'#59d7d2',passive:'Fleetfoot',growth:95,dungeon:false}
+ w.forms.push(
+  {...common,name:'Driftpup',formKey:'coast-driftpup',hp:27,attack:8,defense:6,spAttack:5,spDefense:5,speed:10,catchRate:155,
+   habitat:'Brindle Quay · repair the ferry bell and walk east',lore:'It learns a boat by the sound of its bell. Pups race the bow all the way to the outer buoy.',
+   next:id+1,level:2,lessons:[{level:2,move:0}],...familyArt('Driftpup',surfPose,false)},
+  {...common,name:'Galeskip',formKey:'coast-galeskip',secondary:0,hp:37,attack:13,defense:8,spAttack:7,spDefense:8,speed:14,catchRate:75,
+   habitat:'Raise Driftpup to level 2',lore:'A thin sail catches the crosswind. Ferry crews follow its wake through the shifting sandbars.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Galeskip',surfPose,true)}
+ )
+}
 function addEelFamily(){
  const move=w.moves.push({...w.moves[0],name:'Reed spark',power:7,accuracy:95,pp:17,type:4,animation:'Lightning',category:'Special',reach:3,condition:'Paralysis',chance:25})-1
  const id=w.forms.length
@@ -4234,6 +4408,9 @@ const firstFinch=addFinchFamily()
 const firstBell=addBellFamily()
 addShellFamily()
 addEelFamily()
+addSurfFamily()
+addStiltFamily()
+addRippleFamily()
 // New adventures only. Existing Fernvale projects retain their own events.
 // These pieces are ordinary project tiles. Gates and story checks use the event editor.
 function buildLookout(r){
@@ -5555,11 +5732,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 1 · D1s-a1 · 2026-12-29')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 2 · D2c-a1 · 2026-12-29')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html" download="Wildforge-D1s-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html" download="Wildforge-D2c-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
