@@ -2,11 +2,20 @@
 
 **[Play current stable v8 — Starfall Signal](https://sedna11infinity.github.io/Wildforge/?v=ab89222080315)**
 
-**[Play current alpha — E7-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=07d6a5795ea25)**
+**[Play current alpha — F10-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=591840f66f4a3be3)**
 
 **Alpha • The Last Flight**
 
-E7-a1 takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier alpha worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. Stable v8 keeps its own saves and controls.
+F10-a1 takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier alpha worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. Stable v8 keeps its own saves and controls.
+
+**What to try in F10-a1**
+
+- Open **Bag → Armory** and select an owned piece. Compare strike power, skill multipliers and bonuses for each teammate before you confirm a swap. Cancel keeps your current gear.
+- Open **Esc → Settings → Trial guide** for attack patterns and your current shortcuts. Choose **Trial motion → Reduced** to keep the hit and parry labels without the movement effects. The default follows your system preference.
+- In Creator, use **Tab** and **Shift+Tab** to move between fields. The editor keeps your place when a field updates.
+- Use **Backup** before importing another project. The importer now checks saved monsters for invalid moves, held items, conditions and PP. If a browser storage warning appears, keep the tab open and download a backup before closing it.
+
+**Campaign guide**
 
 - Finish the Orchard Coast expedition below. Follow **Esc → Navigator** for the next objective.
 - In Reedwater, fit the dial in the flood marker, report to Moss and speak to Sella by the west shelves. Choose the reeds or the pumps and use the matching desk beside Linn.
@@ -14,7 +23,7 @@ E7-a1 takes the Meridian story through two endings across 24 maps. Start a fresh
 - Take the north lift behind the mine hollow. Cross Crown Gardens and read the flight register. Follow the west arch to Foundry Ward, where the Chart House and Feather Mill hold the clues to the final trial.
 - After the credits, choose **Keep exploring**. Revisit the tablet to read your ending again.
 
-In **Creator → Events**, add a second flag to a gate or task, give a trial a guardian name and cover tile, or set an ending title and credits on an NPC with dialogue choices. The chosen reply becomes the epilogue. This preview is still undergoing Creator and postgame testing.
+In **Creator → Events**, add a second flag to a gate or task, give a trial a guardian name and cover tile, or set an ending title and credits on an NPC with dialogue choices. The chosen reply becomes the epilogue. Testing continues for equipment balance and custom projects.
 
 **Starfall Signal • Ten new families and three new maps**
 
@@ -55,7 +64,7 @@ In Tiles, open **Change artwork on quest flag**. Enter a flag and select another
 
 The eastern Reedwater boardwalk now has a passing lane beside Ripplehorn. Both editions include all four waves in fresh worlds. Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
 
-If you still see v7, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v7. Keep your browser data intact so you don’t lose local saves.
+If you still see an older build, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows an older version. Keep your browser data intact so you don’t lose local saves.
 
 Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and face bosses that move like chess pieces. Between expeditions, tend crops at home or open Creator to build your own world.
 
