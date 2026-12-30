@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 3 · D3j-a1 · 2026-12-30</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 4 · D4b-a1 · 2026-12-30</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -2896,7 +2896,12 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  for(const y of [9,10])add(bay,11,y,'NPC','Deep water covers the planks. Open the spillway on the west bank.',{cover:4,vanish:'spillway'})
  const eelId=world.forms.findIndex(z=>z.formKey==='coast-eelume')
  if(eelId>=0)add(bay,10,13,'Wild','Blue sparks dance in the shallows.',{enemy:eelId,level:1,appear:'fenDial'})
- add(bay,13,12,'Find','A wet brass dial. Its needle points to the roots beneath your feet.',{flag:'fenDial',vanish:'fenDial'})
+ const relayId=world.forms.findIndex(z=>z.formKey==='relay-relayling')
+ add(bay,13,12,'Find','A wet brass dial. Its needle points to the roots beneath your feet.'+(relayId>=0?' The stone just east has a matching socket.':''),{flag:'fenDial',vanish:'fenDial'})
+ if(relayId>=0){
+  add(bay,14,12,'Task','An empty socket in a flood marker.',{cover:marker+1,needs:'fenDial',flag:'fenSignal',after:'The dial fits. Three clicks from the marker, three answering clicks from the mud just south of you.'})
+  add(bay,13,13,'Wild','A tiny beacon rises from the silt.',{enemy:relayId,level:1,appear:'fenSignal'})
+ }
  // The mine rail crosses a narrow cut. The turnout on the north side lets walkers pass a displaced stone.
  const ledge=material('Cobalt bluff','bluff',true,'#476080')
  const track=material('Ore rail','track',false,'#6e5649')
@@ -3028,6 +3033,11 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  ],{'#':[mine_slate,mine_cutting],L:[mine_slate,mine_lamp],'.':[mine_slate,-1],'=':[mine_line,-1],'*':[firstAid,-1]})
  const batId=world.forms.findIndex(z=>z.formKey==='mine-flintbat')
  const moleId=world.forms.findIndex(z=>z.formKey==='mine-sparkmole')
+ const impId=world.forms.findIndex(z=>z.formKey==='relay-aetherimp')
+ if(impId>=0&&moleId>=0){
+  add(cave,10,11,'Task','Pell • My shadow left on the last train. Help me ground this relay. There’s loose cable south of the east rail exit.',{outfit:'Tinker',needs:'groundWire',flag:'relayShadow',after:'Pell • That’s better. Two feet, one shadow. Now who owns that spare one west of the stairs?'})
+  add(cave,8,11,'Wild','A loose shadow ducks inside a fold of light.',{enemy:impId,level:1,appear:'relayShadow'})
+ }
  if(moleId>=0){
   add(cave,17,8,'Find','You coil the loose cable. Static crackles in a burrow just west of the bend.',{flag:'groundWire',cover:cable+1,vanish:'groundWire'})
   add(cave,16,9,'Wild','Two copper claws reach out for the cable.',{enemy:moleId,level:1,appear:'groundWire'})
@@ -4303,7 +4313,110 @@ function veilPose(g,face,step,adult,battlePose){
   o(15,y+3,1,1,ink)
  }
 }
-// A heat-storing serpent. Overlapping bands slide against the outer coil.
+// A floating mask peeks out of a folded pocket. The adult opens a second fold.
+function impPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const ink='#180f36',violet='#6636a5',lilac='#c493ff',mint='#52f5da',ivory='#fffbd5'
+ const x=side?19:15,y=(adult?12:14)-Math.abs(s)
+ for(const d of adult?[-1,1]:[1]){
+  const v=adult?15+d*4:20
+  o(14,v,14,6,ink);o(14,v,13,5,mint);o(14,v,11,4,ink)
+ }
+ p(ink,x-9,y-2,x+8,y-2,17,25,9+s*2,30,12,24)
+ p(violet,x-7,y,x+6,y,16,24,11+s,28,14,23)
+ for(const d of [-1,1]){
+  const a=x+d*6,b=y-4
+  const tip=a+d*(adult?5:4)
+  p(ink,a-d*4,b+3,tip-d*2,adult?2:5,tip+d,adult?3:2,a+d*3,b+4)
+  p(lilac,a-d*2,b+2,tip-d,5,a+d*2,b+2)
+  if(adult){o(tip-2*d,3,2,2,ink);o(tip-2*d,3,1,1,mint)}
+ }
+ o(x,y,9,7,ink);o(x,y,8,6,violet)
+ if(adult){
+  p(ink,x-6,y-5,x,1,x+7,y-5,x,y)
+  p(mint,x-4,y-5,x,3,x+5,y-5,x,y-1)
+  dot(x,y-5,ivory)
+ }
+ if(back){
+  for(const [r,c] of [[5,lilac],[3,ink],[1,mint]])p(c,x-r,y,x,y-r,x+r+1,y,x,y+r+1)
+ }else{
+  const a=x+(side?3:0)
+  o(a,y+1,side?5:7,4,ink)
+  for(const d of side?[1]:[-1,1]){
+   o(a+d*3,y,1,2,mint);dot(a+d*3,y-1,ivory)
+  }
+  dot(a,y+3,ivory);dot(a+1,y+2,ivory)
+ }
+ for(const d of side?[-1]:[-1,1]){
+  const a=side?7:x+d*11,b=y+6+d*s*2
+  o(a,b,3,3,ink);o(a,b,2,2,lilac)
+  if(adult)p(ivory,a-2,b,a,b-5,a+2,b,a,b+2)
+ }
+}
+function addImpFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Rift needle',type:0,power:8,category:'Special',animation:'Wave',reach:3,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const fold=w.moves.push({...w.moves[move],name:'Fold space',category:'Status',power:1,effect:'Lower foe',stat:'Speed',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:-1,color:'#9554ce',passive:'Moon veil',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Aetherimp',formKey:'relay-aetherimp',hp:24,attack:4,defense:5,spAttack:9,spDefense:8,speed:11,catchRate:145,
+   habitat:'Lantern Mine · bring the east cable to Pell at the south stairs',lore:'It borrows shadows to line its nest. At sunset it has trouble telling which one belongs to whom.',
+   next:id+1,level:2,evolveMove:fold,lessons:[{level:2,move:fold}],...familyArt('Aetherimp',impPose,false)},
+  {...common,name:'Veiljester',formKey:'relay-veiljester',secondary:4,hp:33,attack:6,defense:7,spAttack:14,spDefense:11,speed:16,catchRate:75,
+   habitat:'Raise Aetherimp with Fold space',lore:'Two folds let it reach across the Meridian. Lost gloves reappear in pairs on opposite shores.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Veiljester',impPose,true)}
+ )
+}
+// The wetland beacon walks on hinged brass stilts. Its aerial tracks the tide.
+function beaconPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const ink='#23233f',shell='#176469',jade='#52ccad',gold='#ffb445',light='#fff4bd'
+ const x=side?18:15,y=(adult?14:16)-Math.abs(s)
+ const disc=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ for(const d of [-1,1]){
+  const a=15+d*(side?6+s:6),b=28+d*s
+  p(ink,15+d*2,y,a+d*5,22,a+2,b,a-2,b,a+d,23,15,y+4)
+  disc(a+d*2,22,3,3,gold)
+  disc(a,b,4,2,shell)
+  if(adult){
+   const u=15+d*12
+   p(ink,15,y,u-2,5,u+2,5,u+2,18,15,y+6)
+   disc(u,6+s*d,3,4,jade);dot(u,5+s*d,light)
+   disc(u,15,3,4,gold)
+  }
+ }
+ disc(x,y-8,2,5,gold)
+ disc(x+s,y-10,adult?5:3,3,adult?gold:jade)
+ o(x+s,y-11,1,1,light)
+ disc(x,y,side?8:10,8,shell)
+ disc(x,y-5,side?8:10,3,gold)
+ o(x-2,y-6,4,1,light)
+ const a=x+(side?4:0)
+ if(back){
+  for(const d of [-3,0,3])o(a+d,y+1,1,3,ink)
+  o(a,y+1,1,1,jade)
+ }else{
+  disc(a,y+1,side?5:7,5,ink)
+  for(const d of side?[0]:[-3,3])o(a+d,y+1,1,2,light)
+ }
+ disc(x,y+6,5,2,adult?gold:jade)
+}
+function addBeaconFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Tide signal',type:2,power:9,category:'Special',animation:'Wave',reach:3,accuracy:100,pp:14,condition:'None',chance:0})-1
+ const ward=w.moves.push({...w.moves[move],name:'Signal screen',category:'Status',power:1,effect:'Raise own',stat:'Special Defense',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:2,secondary:4,color:'#52ccad',passive:'Resonance',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Relayling',formKey:'relay-relayling',hp:26,attack:5,defense:7,spAttack:7,spDefense:10,speed:5,catchRate:155,
+   habitat:'Reedwater Fen · fit the dial in the east flood marker',lore:'It repeats the last sound it heard before the water rose. One still calls the names of ferry passengers.',
+   next:id+1,level:2,evolveFlag:'fenSignal',evolveHint:'Tune the east flood marker',lessons:[{level:2,move:ward}],...familyArt('Relayling',beaconPose,false)},
+  {...common,name:'Tidecaster',formKey:'relay-tidecaster',hp:41,attack:7,defense:10,spAttack:11,spDefense:16,speed:7,catchRate:80,
+   habitat:'Raise Relayling after tuning the marker',lore:'Its twin aerials listen to the sea and the river. When both rise at once it rings every bell on the quay.',
+   next:-1,level:5,lessons:[{level:2,move:4}],...familyArt('Tidecaster',beaconPose,true)}
+ )
+}
 function molePose(g,face,step,adult){
  const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
  const ink='#20162d',earth='#623044',fur='#924453',copper='#eb7832',gold='#ffcf47',light='#fff7ac'
@@ -5507,6 +5620,8 @@ addFlintFamily()
 addSnowbellFamily()
 addTuskFamily()
 addMoleFamily()
+addImpFamily()
+addBeaconFamily()
 // New adventures only. Existing Fernvale projects retain their own events.
 // These pieces are ordinary project tiles. Gates and story checks use the event editor.
 function buildLookout(r){
@@ -6830,11 +6945,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 3 · D3j-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 4 · D4b-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html" download="Wildforge-D3j-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-D4b-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
