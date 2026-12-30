@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 2 · D2k-a1 · 2026-12-30</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 3 · D3b-a1 · 2026-12-30</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -2956,10 +2956,20 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  const quartzId=world.forms.findIndex(z=>z.formKey==='dunes-quartzleap')
  add(sand,19,7,'Find','The glass answers in two voices. One is coming from beneath the mine.'+(quartzId>=0?' A third note skips north along the outer wall.':''),{ability:'Echo',locked:'A sealed resonator. Learn Echo from the listener by the north pass.',flag:'glassSong',give:2,amount:1,vanish:'glassSong'})
  if(quartzId>=0){
-  add(sand,19,3,'Find','The loose chime rings in your palm. A violet spark jumps down from the ledge to the north.',{ability:'Echo',needs:'glassSong',locked:'The southern resonator must sound first.',flag:'prismChime',vanish:'prismChime'})
+  const sunId=world.forms.findIndex(z=>z.formKey==='dunes-sunmantle')
+  add(sand,19,3,'Find','The loose chime rings. A violet spark jumps down from the north.'+(sunId>=0?' A fan of gold opens in the cliff two steps south of you, to the east.':''),{ability:'Echo',needs:'glassSong',locked:'The southern resonator must sound first.',flag:'prismChime',vanish:'prismChime'})
+  if(sunId>=0){
+   paint(sand,21,5,-1,1)
+   add(sand,21,5,'Wild','The golden fan folds into wings. The air above the cliff shimmers.',{enemy:sunId,level:1,appear:'prismChime'})
+  }
   add(sand,19,2,'Wild','A glass tail flicks sand into the air.',{enemy:quartzId,level:1,appear:'prismChime'})
  }
  const veilId=world.forms.findIndex(z=>z.formKey==='dunes-duneveil')
+ const knotId=world.forms.findIndex(z=>z.formKey==='dunes-cactusknot')
+ if(knotId>=0){
+  add(sand,2,10,'Wild','Two roots untie themselves and tiptoe toward the pool.',{enemy:knotId,level:1,appear:'glassSong'})
+  add(sand,2,9,'NPC','Field note • The old glass channel hums under this sand. Ring the eastern resonator and watch the roots just south of here.',{cover:marker+1})
+ }
  add(sand,2,7,'Task','Mell • My sister heard a second voice out east. Try Echo at the end of the pillars.',{outfit:'Scout',needs:'glassSong',flag:'duneReport',after:'Mell • Two voices! I owe her an apology. Take our expedition fund.'+(veilId>=0?' Wait. Who put a second awning behind the western pillars?':''),reward:12})
  if(veilId>=0)add(sand,2,4,'Wild','The striped awning rises in a swirl of sand. There are no poles.',{enemy:veilId,level:1,appear:'duneReport'})
  if(world.forms.some(z=>z.formKey==='grove-nubbuck'))pine.encounters=[{key:'grove-nubbuck',weight:10}]
@@ -4214,6 +4224,118 @@ function veilPose(g,face,step,adult,battlePose){
  }
 }
 // A heat-storing serpent. Overlapping bands slide against the outer coil.
+function mantlePose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#291e46',plum='#69316a',coral='#da4145',amber='#ff9929',gold='#ffe268',ivory='#fff6cc'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step],h=16-Math.abs(s),x=side?20:15
+ const rim=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ const wing=d=>{
+  const span=adult?15:12,base=side?18:15
+  for(let k=2;k>=0;k--){
+   const u=base+d*(span-2*k),v=h+(adult?-10:-6)+k*6+s*3
+   p(ink,base,h-4,u,v,u-d,v+6,base,h+10)
+   p([gold,amber,coral][k],base,h-2,u-2*d,v+2,u-2*d,v+5,base,h+8)
+   dot(u-3*d,v+4,ivory)
+  }
+ }
+ if(side){
+  p(ink,22,h+4,1,29,7,19,16,16)
+  p(coral,19,h+4,4,26,9,20,16,17)
+ }else for(const d of [-1,1])wing(d)
+ for(const d of [-1,1])rim(x+d*(side?1+s*2:3),26+s*d,2,2,amber)
+ rim(x,h+3,adult?7:6,7,plum)
+ if(!back){o(x,h+3,4,5,coral);o(x,h+2,3,3,amber);o(x,h+1,2,2,gold)}
+ if(side)wing(-1)
+ if(adult){
+  rim(x,h-7,8,8,amber);o(x,h-7,6,6,gold)
+  for(let i=-2;i<=2;i++)dot(x+i*3,h-13+Math.abs(i),ivory)
+ }
+ rim(x,h-5,6,5,back?coral:plum)
+ p(ink,x-4,h-8,x-7,h-14,x+3,h-9)
+ p(coral,x-3,h-9,x-5,h-12,x+1,h-9)
+ if(back){o(x,h-6,3,2,amber);dot(x,h-6,gold);return}
+ for(const d of side?[1]:[-1,1]){
+  o(x+d*3,h-5,1,1,ivory);dot(x+d*3,h-5,ink)
+  o(x+d*3,h-7,1,0,gold)
+ }
+ const beak=x+(side?6:0)
+ p(ink,beak-3,h-4,beak+4,h-4,beak,h+1)
+ p(gold,beak-2,h-4,beak+3,h-4,beak,h)
+}
+function addMantleFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Solar quill',type:1,power:8,category:'Special',animation:'Flame',reach:3,accuracy:90,pp:15,condition:'None',chance:0})-1
+ const flare=w.moves.push({...w.moves[move],name:'Noon halo',power:1,category:'Status',effect:'Raise own',stat:'Special Attack',accuracy:100,pp:6})-1
+ const id=w.forms.length
+ const common={move,primary:1,secondary:-1,color:'#ff9929',passive:'Keen eye',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Sunmantle',formKey:'dunes-sunmantle',hp:25,attack:4,defense:5,spAttack:9,spDefense:6,speed:10,catchRate:155,
+   habitat:'Glass Dunes · ring the loose chime and search the east cliff',lore:'Its pinions store the light of noon. After sunset, glassworkers read by the glow of shed feathers.',
+   next:id+1,level:2,evolveFlag:'prismChime',evolveHint:'Ring the loose chime',lessons:[{level:2,move:flare}],...familyArt('Sunmantle',mantlePose,false)},
+  {...common,name:'Aureclipse',formKey:'dunes-aureclipse',hp:36,attack:7,defense:8,spAttack:14,spDefense:9,speed:14,catchRate:90,
+   habitat:'Raise Sunmantle after ringing the loose chime',lore:'Its crown focuses a disk of light on the old channels. Seeds asleep under the glass wake in its passing.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Aureclipse',mantlePose,true)}
+ )
+}
+function knotPose(g,face,step,adult){
+ const {oval:o,dot}=spriteBrush(g,face==='left')
+ const ink='#202537',shade='#16565b',green='#39a06c',mint='#a8e578',wood='#bb683d',gold='#ffd56c',pink='#fe5067'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const pad=(x,y,a,b)=>{
+  o(x,y,a,b,ink);o(x,y,a-1,b-1,shade);o(x,y-1,a-1,b-2,green)
+  o(x-1,y-2,1,b-3,mint)
+  for(const d of [-1,1]){dot(x+d*(a-1),y,gold);dot(x+d*a,y-1,gold)}
+ }
+ const flower=(x,y,r)=>{
+  for(const [u,v] of [[-1,0],[0,-1],[1,0],[0,1]])o(x+r*u,y+r*v,r,r,ink)
+  for(const [u,v] of [[-1,0],[0,-1],[1,0],[0,1]])o(x+r*u,y+r*v,r-1,r-1,pink)
+  o(x,y,1,1,gold);dot(x,y-1,'#fff6cc')
+ }
+ const h=(adult?14:17)-Math.abs(s),x=side?18:15
+ for(const d of [-1,1]){
+  const foot=15+4*d+(side?d*s*3:0),y=26+d*s
+  for(let j=0;j<=5;j++){
+   const a=Math.round(foot+(x+3*d-foot)*j/5)
+   o(a,y-j,1,1,ink);dot(a,y-j,wood)
+  }
+  o(foot,y,3,2,ink);o(foot,y,2,1,wood);dot(foot+1,y,gold)
+  if(adult){
+   const arm=15+11*d
+   pad(15+8*d,h+3,4,5);pad(arm,h-2+s*d,4,6)
+   flower(arm,h-8+s*d,1)
+  }
+ }
+ pad(x,h,adult?9:8,adult?10:7)
+ if(!adult){pad(x-5,h-6,3,4);flower(x+3,h-7,2)}
+ else flower(x,h-10,2)
+ if(!back){
+  const c=x+(side?5:0)
+  for(const d of side?[0]:[-1,1]){
+   o(c+d*4,h,1,2,ink);dot(c+d*4,h-1,'#fff')
+  }
+  dot(c+(side?2:0),h+2,ink)
+ }
+ // A braided taproot wraps the stem and ties at the back.
+ for(const edge of [1,0])for(let i=-7;i<=7;i++){
+  const y=h+5+Math.round(Math.cos(i*.62))
+  if(edge)o(x+i,y,1,2,ink)
+  else{o(x+i,y,0,1,wood);dot(x+i,y-1,gold)}
+ }
+ if(back){o(x,h+5,3,3,ink);o(x,h+5,2,2,wood);dot(x,h+5,gold)}
+}
+function addKnotFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Burr toss',type:0,power:7,category:'Physical',animation:'Lunge',reach:3,accuracy:100,pp:18,condition:'None',chance:0})-1
+ const brace=w.moves.push({...w.moves[move],name:'Root braid',power:1,category:'Status',effect:'Raise own',stat:'Defense',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:-1,color:'#39a06c',passive:'Bark shield',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Cactusknot',formKey:'dunes-cactusknot',hp:32,attack:7,defense:9,spAttack:4,spDefense:6,speed:3,catchRate:165,
+   habitat:'Glass Dunes · ring the eastern resonator and look south of Mell',lore:'It ties a knot in its roots for each year without rain. The vibration of the old channels loosens them.',
+   next:id+1,level:2,evolveMove:brace,lessons:[{level:2,move:brace}],...familyArt('Cactusknot',knotPose,false)},
+  {...common,name:'Briarcairn',formKey:'dunes-briarcairn',hp:46,attack:11,defense:14,spAttack:6,spDefense:9,speed:4,catchRate:95,
+   habitat:'Raise Cactusknot with Root braid',lore:'Caravans navigate by its flowers. In a sandstorm it braids itself into the ground and shelters the smallest travelers.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Briarcairn',knotPose,true)}
+ )
+}
 function coilPose(g,face,step,adult,battlePose){
  const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
  const ink='#271932',rock='#503353',coal='#81283b',red='#dc4230',hot='#ff982e',sun='#ffeb86'
@@ -4868,6 +4990,8 @@ addSifterFamily()
 addQuartzFamily()
 addVeilFamily()
 addCoilFamily()
+addKnotFamily()
+addMantleFamily()
 // New adventures only. Existing Fernvale projects retain their own events.
 // These pieces are ordinary project tiles. Gates and story checks use the event editor.
 function buildLookout(r){
@@ -6191,11 +6315,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 2 · D2k-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 3 · D3b-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html" download="Wildforge-D2k-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html" download="Wildforge-D3b-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
