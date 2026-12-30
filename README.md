@@ -1,22 +1,26 @@
-# Wildforge · Asterwake Basin v5 · First migrations
+# Wildforge · Asterwake Basin v6 · Shore and Sand
 
-**[Play current stable v5 — First Migrations](https://sedna11infinity.github.io/Wildforge/?v=9c622cc3997)**
+**[Play current stable v6 — Shore and Sand](https://sedna11infinity.github.io/Wildforge/?v=0ded923fcaa)**
 
-**[Play current alpha — D2c-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=ebf90085)**
+**[Play current alpha — D2k-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=0ded923fcaa)**
 
-**Wave 2 alpha • Three new coastal families**  
+**Shore and Sand • Ten more families, twenty new forms**  
 
 - Repair the ferry bell at Brindle Quay and follow the east pier to Driftpup.
 - Open the Reedwater spillway and look northeast of the wheel for Mirestilt.
 - Bring the brass dial back to Moss, then search the boardwalk south of the station for Ripplehorn.
+- Harvest Clearleaf, then follow the lily dock east of the spillway wheel to Fenloom.
+- Help Bram at Saltglass Works to find Cragclaw. Return the marked cloth to Vela at Low Tide Inn to track Inkveil.
+- Search the rustgrass east of the southern road in Glass Dunes for Sifter. Follow the ringing pillars north for Quartzleap.
+- Report to Mell and revisit the western pillars for Duneveil. Learn Echo from Iria and explore the north wall to the east for Embercoil.
 
-Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
+The eastern Reedwater boardwalk now has a passing lane beside Ripplehorn. Both editions include the same encounters in a new adventure. Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
 
-If you still see v4, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v4. Keep your browser data intact so you don’t lose local saves.
+If you still see v5, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v5. Keep your browser data intact so you don’t lose local saves.
 
 Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and face bosses that move like chess pieces. Between expeditions, tend crops at home or open Creator to build your own world.
 
-**Ten new families are waiting in Fernvale, Mothpine, Brindle Quay and Reedwater.** Each has two forms with separate field and battle artwork. In a fresh adventure, head south of the training court to find Bramblet, or follow the orchard path behind Orla to Rootjaw.
+**The first ten families are waiting in Fernvale, Mothpine, Brindle Quay and Reedwater.** Each has two forms with separate field and battle artwork. In a fresh adventure, head south of the training court to find Bramblet, or follow the orchard path behind Orla to Rootjaw.
 
 **Already playing?** Continue keeps your saved maps and roster. To see the new encounters without replacing your stable adventure, open the alpha above and choose **Start adventure**. The alpha uses separate saves and controls. Back up any existing alpha adventure first. The title screen links to a single-file offline download. Back up your adventure before importing a different project.
 
@@ -57,6 +61,16 @@ Seeing a wild monster reveals its name and a habitat hint. Catch it to read the 
 | Mossbell → Carilloom | Pick a Sunberry at home and follow the sound south. Put Mossbell in the lead before planting for an extra crop. |
 | Shellwake → Harborcoil | Clear the wire at the west nets, then check the pier tip. Give Shellwake a Shell charm. |
 | Eelume → Voltafin | Open the spillway, then search southwest of the brass dial in Reedwater. |
+| Driftpup → Galeskip | East pier after the ferry bell rings |
+| Mirestilt → Chorusfen | Northeast of the wheel. Recover the wet brass dial to evolve. |
+| Ripplehorn → Tuningtine | Eastern boardwalk after reporting to Moss. Learn Quickstep. |
+| Fenloom → Crownraft | Lily dock after your first Clearleaf harvest |
+| Cragclaw → Archclamp | East of Saltglass Works after helping Bram |
+| Inkveil → Noctilume | Bring the marked cloth to Vela at Low Tide Inn. |
+| Sifter → Scarabank | Rustgrass on the east side of the southern road |
+| Quartzleap → Facetbound | North of the resonator, among the ringing pillars |
+| Duneveil → Mirajesty | Behind the western pillars after reporting to Mell |
+| Embercoil → Calderasp | North wall east of Iria after learning Echo |
 
 ## Trainer paths and new stories
 
@@ -157,7 +171,7 @@ Creator → Farming adds species and edits growth, soil, yield, thresholds, thre
 
 The offline engine, editor and default content share one HTML file. Maps use 16-pixel logical tiles, three layers and separate event records. The coast generator creates ordinary editable maps. Project data includes crops, supplies, balance settings, artwork and authored events. The adventure tracks party, reserves, inventory, equipment, flags, moving stones, dungeon state, claimed site, gardens and home layouts.
 
-The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2, v3 and v4. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
+The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2, v3, v4 and v5. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
 
 Limitations include one active project per edition in each browser profile, fixed supply roles and room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
 
@@ -169,4 +183,4 @@ Local files and the Pages site have separate browser storage. Use Backup and Imp
 
 ## Play
 
-[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=9c622cc3997)
+[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=0ded923fcaa)
