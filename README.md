@@ -2,11 +2,19 @@
 
 **[Play current stable v8 — Starfall Signal](https://sedna11infinity.github.io/Wildforge/?v=ab89222080315)**
 
-**[Play current alpha — E1-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=d074a80a449c4)**
+**[Play current alpha — E7-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=07d6a5795ea25)**
 
-**Alpha • Reedwater relay**
+**Alpha • The Last Flight**
 
-Start a fresh alpha adventure in a separate browser profile to keep older worlds intact. Fit the dial in the flood marker, report to Moss and speak to Vale by the west shelves at Reedwater Station. Choose the reeds or the pumps and use the matching desk beside Linn. This chapter currently ends at the keeper’s message. The follow-up in Lantern Mine is still in development.
+E7-a1 takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier alpha worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. Stable v8 keeps its own saves and controls.
+
+- Finish the Orchard Coast expedition below. Follow **Esc → Navigator** for the next objective.
+- In Reedwater, fit the dial in the flood marker, report to Moss and speak to Sella by the west shelves. Choose the reeds or the pumps and use the matching desk beside Linn.
+- Listen to the two lamps north of the south stairs in Lantern Mine. Help Una in Resonance Grotto on the Starfall route. You can do these in either order.
+- Take the north lift behind the mine hollow. Cross Crown Gardens and read the flight register. Follow the west arch to Foundry Ward, where the Chart House and Feather Mill hold the clues to the final trial.
+- After the credits, choose **Keep exploring**. Revisit the tablet to read your ending again.
+
+In **Creator → Events**, add a second flag to a gate or task, give a trial a guardian name and cover tile, or set an ending title and credits on an NPC with dialogue choices. The chosen reply becomes the epilogue. This preview is still undergoing Creator and postgame testing.
 
 **Starfall Signal • Ten new families and three new maps**
 
@@ -158,7 +166,7 @@ In **Classes**, open Trainer attributes to set level 1 stats and per-level gains
 
 ## Asterwake Basin
 
-This release expands the Orchard Coast adventure with 19 interconnected maps, a discovery chart and new side quests. The first chapter ends with the Lantern Mine expedition. The larger Meridian story, trainer skill trees and expanded monster families are still in development.
+This release expands the Orchard Coast adventure with 19 interconnected maps, a discovery chart and new side quests. The first chapter ends with the Lantern Mine expedition. The alpha above continues the story beyond the expedition.
 
 Existing saves retain their original maps and quests. **To try the new world without replacing your own, open the game in a separate browser profile.** Make a full Backup before changing projects. Private windows typically discard saves when closed.
 
