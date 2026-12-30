@@ -2,7 +2,12 @@
 
 **[Play current stable v7 — Echoes in the Ice](https://sedna11infinity.github.io/Wildforge/?v=397a7fbf2a01)**
 
-**[Play current alpha — D3j-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=397a7fbf2a01)**
+**[Play current alpha — D4b-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=c6679242a55d5)**
+
+**Wave 4 alpha • Two relay encounters in fresh adventures**
+
+- In Lantern Mine, coil the cable south of the east entrance. Talk to Pell by the southern stairs and look west for Aetherimp. Teach it Fold space to evolve into Veiljester.
+- In Reedwater, drain the spillway and fit the brass dial into the flood marker east of the find. Search the mud to the south for Relayling. Level it up to evolve it into Tidecaster.
 
 **Echoes in the Ice • Ten new families across Glass Dunes, Cobalt Ridge and Lantern Mine**
 
