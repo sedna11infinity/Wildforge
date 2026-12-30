@@ -2,7 +2,12 @@
 
 **[Play current stable v6 — Shore and Sand](https://sedna11infinity.github.io/Wildforge/?v=0ded923fcaa)**
 
-**[Play current alpha — D2k-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=0ded923fcaa)**
+**[Play current alpha — D3b-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=cd30812ad43)**
+
+**Wave 3 alpha • Two new Glass Dunes families**
+
+- Ring the eastern resonator, then follow the trail south of Mell to Cactusknot. Learn Root braid to evolve into Briarcairn.
+- Follow the ringing pillars north to the loose chime. Search the cliff two steps south and one east for Sunmantle. Raise it to discover Aureclipse and try Noon halo before Solar quill.
 
 **Shore and Sand • Ten more families, twenty new forms**  
 
@@ -14,7 +19,7 @@
 - Search the rustgrass east of the southern road in Glass Dunes for Sifter. Follow the ringing pillars north for Quartzleap.
 - Report to Mell and revisit the western pillars for Duneveil. Learn Echo from Iria and explore the north wall to the east for Embercoil.
 
-The eastern Reedwater boardwalk now has a passing lane beside Ripplehorn. Both editions include the same encounters in a new adventure. Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
+The eastern Reedwater boardwalk now has a passing lane beside Ripplehorn. The two Wave 3 families are exclusive to fresh alpha worlds. Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
 
 If you still see v5, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v5. Keep your browser data intact so you don’t lose local saves.
 
