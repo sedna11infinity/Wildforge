@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 3 · D3b-a1 · 2026-12-30</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 3 · D3j-a1 · 2026-12-30</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -543,7 +543,8 @@ function finishTrial(wonTrial,amount=0){
    deep=null;hero.clears=(hero.clears||0)+1}
   const prize=loot(t.rewardSet>0?t.rewardSet-1:t.k)
   if(!t.solo)for(const a of party)if(a.hp)gain(a,8)
-  say((t.finalFloor?'Site cleared! Approach again to claim your base. ':'')+trialNames[t.k]+' defeated · '+amount+' damage! '+(t.elite?'Elite · +40 trainer XP ':'')+progress+(prize||'Collection complete.')+(t.solo?'':' · Team +8 XP'))
+  const rewards=[t.elite?'Elite · +40 trainer XP':'',progress.replace(/^ · /,''),prize||'Collection complete.',t.solo?'':'Team +8 XP']
+  say((t.finalFloor?'Site cleared! Approach again to claim your base. ':'')+trialNames[t.k]+' defeated · '+amount+' damage! '+rewards.filter(Boolean).join(' · '))
  }else say('Trial ended. Your team is safe.')
  ui()
 }
@@ -2920,8 +2921,20 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
   '########..=.####gg.##'
  ],{'#':[52,ledge],'.':[52,-1],'=':[49,-1],i:[5,-1],r:[track,-1],o:[52,cable],g:[52,scree],T:[49,-1],
     a:[52,canvas[0]],b:[52,canvas[1]],c:[52,canvas[2]]})
- add(crag,18,9,'Task','Venn • A surveyor left her notes on the western ice shelf. Take the north path, then slide south beside the cliff.',{outfit:'Tinker',needs:'summit',flag:'ridgeSurvey',after:'Venn • The rock is hollow. Push west along the rail, then pass the stone on its north side.',give:1,amount:2})
- add(crag,19,10,'Care','Nia • Warm your hands. I’ll check your team before you cross the ice.',{outfit:'Medic'})
+ const oreId=world.forms.findIndex(z=>z.formKey==='ridge-oreling')
+ const snowId=world.forms.findIndex(z=>z.formKey==='ridge-snowbell')
+ if(snowId>=0){
+  add(crag,9,9,'Task','A wind chime hangs from the cliff.',{cover:cable+1,ability:'Echo',locked:'The chime needs a second voice. Iria teaches Echo at the north pass in Glass Dunes.',flag:'winterPeal',after:'Your Echo sets the frozen strings ringing. A softer note answers three steps south.'})
+  add(crag,9,12,'Wild','A ribbon of mist curls around a tiny silver bell.',{enemy:snowId,level:1,appear:'winterPeal'})
+ }
+ add(crag,18,9,'Task','Venn • A surveyor left her notes on the western ice shelf. Take the north path, then slide south beside the cliff.',{outfit:'Tinker',needs:'summit',flag:'ridgeSurvey',after:'Venn • The rock is hollow. Push west along the rail, then pass the stone on its north side.'+(oreId>=0?' The plumb bob points to a pocket just below the tracks, east of the main road.':''),give:1,amount:2})
+ if(oreId>=0)add(crag,13,8,'Wild','Loose nails rise from the sleepers and spin around a glowing stone.',{enemy:oreId,level:1,appear:'ridgeSurvey'})
+ const glacierId=world.forms.findIndex(z=>z.formKey==='ridge-glacis')
+ add(crag,19,10,'Care','Nia • Warm your hands. I’ll check your team before you cross the ice.'+(glacierId>=0?' Something rattles under the ice just behind me. Try the lower path.':''),{outfit:'Medic'})
+ if(glacierId>=0){
+  add(crag,20,11,'Find','You brush snow off a warm spring. The ice to the north cracks open. Something inside is clutching a tiny shell.',{flag:'springThaw',vanish:'springThaw'})
+  add(crag,20,10,'Wild','A fan of blue crystals rises slowly through the steam.',{enemy:glacierId,level:1,appear:'springThaw'})
+ }
  add(crag,12,3,'NPC','Tern • From the trail just west of me, take one step west, then slide south to the survey cache.',{outfit:'Scout'})
  // Glass Dunes. Pale caravan tracks, two sheltered basins and a ruined east channel.
  const mesa=material('Sandstone shelf','mesa',true,'#a4573b')
@@ -2991,8 +3004,45 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  for(const [r,col,row] of [[from,1,3],[town,1,2],[pine,0,2],[sand,1,1],[crag,1,0],[cave,0,0],[bay,2,2]]){
   if(!r.chart)r.chart=[origin,anchor,col,row]
  }
- for(let x=2;x<17;x+=3)for(const y of [2,3,9,10])paint(cave,x,y,54,1)
- for(const x of [4,14])paint(cave,x,6,11,1)
+ // Leave the two main entrances and the hollow connected by clear haul roads.
+ const mine_slate=material('Mine shale','shale',false,'#48405b')
+ const mine_cutting=material('Cut basalt','cutting',true,'#565276')
+ const mine_lamp=material('Pit lantern','cutting',true,'#565276',1)
+ const mine_line=material('Mine railway','track',false,'#8a5341',1)
+ const firstAid=material('Rail first aid','track',false,'#8a5341',2)
+ tiles[firstAid].effect='Heal'
+ terrainStamp(cave,0,0,[
+  '###################',
+  '###...##L#L###...##',
+  '##..#.#.....#.....#',
+  '#..##...#.#.##..#.#',
+  '#...###.....##L...#',
+  '##.L...L...L...L..#',
+  '#===*=========*===#',
+  '#..L..###..##..L..#',
+  '##..#..L...L..###.#',
+  '###.##.......##...#',
+  '###....#...#....###',
+  '#######L..L########',
+  '###################'
+ ],{'#':[mine_slate,mine_cutting],L:[mine_slate,mine_lamp],'.':[mine_slate,-1],'=':[mine_line,-1],'*':[firstAid,-1]})
+ const batId=world.forms.findIndex(z=>z.formKey==='mine-flintbat')
+ const moleId=world.forms.findIndex(z=>z.formKey==='mine-sparkmole')
+ if(moleId>=0){
+  add(cave,17,8,'Find','You coil the loose cable. Static crackles in a burrow just west of the bend.',{flag:'groundWire',cover:cable+1,vanish:'groundWire'})
+  add(cave,16,9,'Wild','Two copper claws reach out for the cable.',{enemy:moleId,level:1,appear:'groundWire'})
+ }
+ const tuskId=world.forms.findIndex(z=>z.formKey==='mine-cobaltusk')
+ if(tuskId>=0){
+  add(cave,2,4,'Boulder','',{ability:'Heave',flag:'oreSlide',locked:'A rockfall blocks the west den. Learn Heave at Bell Arena.'})
+  add(cave,1,3,'Wild','The falling gravel wakes a sleeper. Two cobalt tusks prise apart the rubble.',{enemy:tuskId,level:1,appear:'oreSlide'})
+ }
+ if(batId>=0){
+  const cold=material('Cold pit lantern','cutting',true,'#565276',2)
+  add(cave,14,4,'Task','The wick is cold.',{flag:'wick',vanish:'wick',cover:cold+1,after:'You light the wick. A spark leaps to the ceiling. Follow the fluttering north, then east.'})
+  paint(cave,14,4,mine_lamp,1)
+  add(cave,16,2,'Wild','Two flints strike together in the dark. A pair of wings glows like a coal.',{enemy:batId,level:1,appear:'wick'})
+ }
  gate(from,ax,ay,town,14,17);gate(town,14,18,from,ax,ay+1)
  if(world.forms.some(z=>z.formKey==='grove-petalisk')){
   const pollen=material('Blush clover','pollen',false,'#ff8ea4')
@@ -3035,12 +3085,16 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  if(coilId>=0)add(sand,16,1,'Wild','A ring of hot glass uncoils at the sound of your Echo.',{enemy:coilId,level:1,appear:'echo'})
  add(cave,9,3,'Hollow','The stone hums. Seek the listener north of the dunes.',{needs:'echo',ability:'Heave',locked:'Learn Echo north of the dunes and Heave in Bell Arena.',siteName:'Lantern Mine',flag:'cleared',piece:'Rook',solo:'Team',bossHP:64,bossPower:10})
  add(bay,18,6,'Find','A purse washed ashore.',{flag:'pearl',reward:15})
- add(crag,14,6,'Trainer','Bo • We haul ore in pairs. Show me how your team works together.',{enemy:2,outfit:'Tinker'})
+ const shaleId=world.forms.findIndex(z=>z.formKey==='ridge-shalehorn')
+ add(crag,14,6,'Trainer','Bo • We haul ore in pairs. Show me how your team works together.'+(shaleId>=0?' Win and I’ll whistle for the ram on the north lip.':''),{enemy:2,outfit:'Tinker',...(shaleId>=0?{flag:'boWhistle',after:'Bo • Hear those hooves? Follow the main road north past Tern, then look left at the cliff.'}:{})})
+ if(shaleId>=0)add(crag,10,1,'Wild','Stones tumble down the face of the cliff. A ram lands on a ledge no wider than a coin.',{enemy:shaleId,level:1,appear:'boWhistle'})
  add(town,13,12,'Home')
  add(town,17,12,'Reward','Orchard Coast complete! The lanterns burn again.',{needs:'cleared',locked:'Win the Bell Arena trial and lift the curse in Lantern Mine.',after:'Your beacon guides the ships home.',once:true,flag:'champion',give:3,amount:2,reward:60})
  add(pine,19,6,'Wild','A wild monster approaches!',{enemy:4,level:1,once:true})
  add(crag,10,7,'Boulder','',{ability:'Heave',locked:'Learn Heave at the Bell Arena.'})
- add(crag,9,5,'Find','Survey notes and a brass plumb bob. Bring the notes to Venn at the east ice landing.',{flag:'summit',reward:15})
+ const hareId=world.forms.findIndex(z=>z.formKey==='ridge-rimehare')
+ add(crag,9,5,'Find','Survey notes and a brass plumb bob. Bring the notes to Venn at the east ice landing.'+(hareId>=0?' Tiny tracks run north from the cache. Walk around the top of the ice to follow them.':''),{flag:'summit',reward:15})
+ if(hareId>=0)add(crag,9,4,'Wild','A pair of long ears snaps shut like a pair of ice tongs.',{enemy:hareId,level:1,appear:'summit'})
  add(town,12,11,'NPC','A brass lens lies west in Mothpine. Win at the violet roof to move stones.')
 
  ;[['Lantern Clinic',4,'#be4950','Care'],['Spindle Market',10,'#337ba0','Vendor'],['Tallow House',18,'#b96537','NPC'],['Bell Arena',24,'#684f9a','Trainer']].forEach(([name,x,color,kind],j)=>{
@@ -3171,7 +3225,7 @@ function buildQuay(){
  if(!coastTemplate(w,m,cell))return say('Select a free entrance with open ground below.')
  cache.clear();ui();say('Brindle Quay connected. Save world to keep it.')
 }
-function cityTile(c,a){
+function cityTile(c,a,i=0){
  const r=(x,y,w,h,color)=>rect(c,x,y,w,h,color),paint=color=>r(0,0,16,16,color)
  const ink='#392f43',cream='#ffe5a5',brown='#91533c',color=a.color
  if(a.pattern==='nest'){
@@ -3242,10 +3296,36 @@ function cityTile(c,a){
   }
   r(3,6,1,5,'#97d8e4');r(12,11,2,2,'#7e9abb');return
  }
+ if(a.pattern==='shale'){
+  paint(color)
+  const u=(i*13)%9,v=(i*7)%11
+  r(u,v+1,5,1,'#39344e');r(u+2,v,4,1,'#58516b')
+  if(i%3){r(10-u,v+4,3,1,'#342f49');r(11-u,v+3,4,1,'#5b5269')}
+  return
+ }
+ if(a.pattern==='cutting'){
+  paint('#201c35')
+  for(const [x,y,w] of [[0,1,6],[6,0,4],[10,2,6]]){
+   r(x,y,w,11,'#343050');r(x,y,w,6,color)
+   r(x+1,y,w-2,2,'#797596');r(x,y+5,w-1,5,'#423c60')
+   r(x+1,y+7,1,5,'#2b2847')
+  }
+  if(a.part){
+   r(4,3,8,11,'#392132');r(5,5,6,7,'#e87530')
+   r(6,6,4,5,'#ffc857');r(7,6,2,4,'#fff6c4')
+   r(3,3,10,2,brown);r(4,12,8,1,cream)
+   if(a.part===2){r(5,5,6,7,'#64718d');r(6,6,2,4,'#bdccea');r(7,10,2,2,ink)}
+  }
+  return
+ }
  if(a.pattern==='track'){
-  paint('#889297')
+  paint(a.part?'#48405b':'#889297')
   for(const x of [2,10]){r(x,1,4,14,ink);r(x,1,3,13,color);r(x,2,1,11,'#b99370')}
   for(const y of [3,11]){r(0,y,16,3,ink);r(0,y,16,1,'#d8e7e5');r(0,y+1,16,1,'#627580')}
+  if(a.part===2){
+   r(2,2,12,12,ink);r(3,3,10,10,'#1d856f')
+   r(4,4,8,1,'#67dfbd');r(7,5,2,6,'#fff');r(5,7,6,2,'#fff')
+  }
   return
  }
  if(a.pattern==='cable'){
@@ -4224,6 +4304,433 @@ function veilPose(g,face,step,adult,battlePose){
  }
 }
 // A heat-storing serpent. Overlapping bands slide against the outer coil.
+function molePose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#20162d',earth='#623044',fur='#924453',copper='#eb7832',gold='#ffcf47',light='#fff7ac'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=side?19:15,y=17-Math.abs(s)
+ const rim=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ for(const d of [-1,1])rim(15+d*(side?7+s:5),25+s*d,4,3,earth)
+ rim(side?12:15,y+1,adult?12:10,9,earth)
+ for(const d of [-1,1]){
+  const a=x+d*5,b=y-6
+  p(ink,a-3,b+2,a+d*3,b-(adult?8:5),a+3,b+2)
+  o(a+d*2,b-(adult?6:4),2,2,ink);dot(a+d*2,b-(adult?6:4),gold)
+ }
+ rim(x,y-1,9,8,fur)
+ if(back){
+  p(ink,x-4,y-7,x+4,y-7,x+1,y-1,x+5,y-1,x-3,y+7,x-1,y+1,x-5,y+1)
+  p(gold,x-3,y-6,x+2,y-6,x,y,x+3,y,x-2,y+5,x,y,x-4,y)
+ }else{
+  for(const d of side?[1]:[-1,1]){
+   const a=x+4*d
+   rim(a,y-2,4,3,copper);o(a,y-2,2,1,ink);dot(a,y-2,light)
+  }
+  const nose=x+(side?7:0)
+  rim(nose,y+2,4,3,earth);o(nose,y+1,2,1,copper)
+  for(const d of [-1,1])dot(nose+d,y+4,light)
+ }
+ for(const d of side?[-1]:[-1,1]){
+  const a=side?10:x+d*10,b=y+4+s*d
+  rim(a,b,5,5,copper)
+  for(const j of [-1,0,1]){
+   const u=a+j*3,v=b+(adult?7:5)-Math.abs(j)
+   p(ink,u-2,b-1,u+2,b-1,u,v+1)
+   p(adult?gold:light,u-1,b,u+1,b,u,v)
+  }
+  if(adult)o(a,b-3,2,1,light)
+ }
+}
+function addMoleFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Copper arc',type:4,power:8,category:'Special',animation:'Lightning',reach:3,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const coil=w.moves.push({...w.moves[move],name:'Wind coil',category:'Status',power:1,effect:'Raise own',stat:'Special Attack',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:4,secondary:-1,color:'#eb7832',passive:'Grounded',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Sparkmole',formKey:'mine-sparkmole',hp:28,attack:5,defense:8,spAttack:8,spDefense:5,speed:8,catchRate:165,
+   habitat:'Lantern Mine · coil the cable south of the east entrance',lore:'Static lifts the dust from its tunnels. A trail of clean stones is the surest way to find one.',
+   next:id+1,level:2,evolveMove:coil,lessons:[{level:2,move:coil}],...familyArt('Sparkmole',molePose,false)},
+  {...common,name:'Voltdrill',formKey:'mine-voltdrill',hp:40,attack:8,defense:12,spAttack:13,spDefense:8,speed:12,catchRate:95,
+   habitat:'Raise Sparkmole with Wind coil',lore:'It winds discarded wire around its claws. When the power fails, the mine lamps flicker in time with its digging.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Voltdrill',molePose,true)}
+ )
+}
+function tuskPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#201f37',fur='#704456',chest='#a76151',blue='#4169d7',sky='#75d8ff',light='#ecfaff'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=side?19:15,y=16-Math.abs(s)
+ const rim=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ for(const d of [-1,1]){
+  const a=15+d*(side?8+s:6)
+  rim(a,24+d*s,4,5,fur);o(a,27+d*s,3,1,ink)
+ }
+ const tusks=()=>{
+  for(const d of side?[1]:[-1,1]){
+   const root=side?21:x+d*5,tip=side?30:x+d*(adult?14:12)
+   for(const edge of [1,0])for(let i=0;i<=40;i++){
+    const t=i/40,a=Math.round(root+(tip-root)*Math.sin(t*1.57))
+    const b=Math.round(y+5+2*Math.sin(t*3.14)-(adult?13:8)*t*t)
+    const r=Math.round(2*(1-t))+edge
+    o(a,b,r,r,edge?ink:t<.4?blue:t<.85?sky:light)
+   }
+  }
+ }
+ if(back)tusks()
+ rim(side?12:15,y+1,adult?12:10,9,fur)
+ for(let i=-1;i<=1;i++){
+  const a=(side?9:15)+i*5
+  p(ink,a-5,y-2,a-3,y-(adult?13:10),a+6,y-3,a+2,y+1)
+  p(blue,a-4,y-3,a-2,y-(adult?10:8),a+4,y-3,a+2,y)
+  dot(a-2,y-6,sky)
+ }
+ if(back){
+  o(x,y+2,8,5,chest);rim(x,y+4,3,4,fur)
+  return
+ }
+ rim(x,y,adult?10:9,8,chest)
+ for(const d of side?[1]:[-1,1]){
+  const a=x+d*4
+  o(a,y-1,2,2,ink);dot(a,y-1,light)
+  p(ink,a-d*4,y-1,a+4*d,y-6,a+3*d,y-3)
+ }
+ const nose=x+(side?5:0)
+ rim(nose,y+4,6,4,fur)
+ for(const d of [-1,1])o(nose+d*2,y+4,1,1,ink)
+ tusks()
+}
+function addTuskFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Quarry charge',type:0,power:9,category:'Physical',animation:'Lunge',reach:2,accuracy:100,pp:14,condition:'None',chance:0})-1
+ const brace=w.moves.push({...w.moves[move],name:'Stonewall',category:'Status',power:1,effect:'Raise own',stat:'Defense',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:-1,color:'#4169d7',passive:'Ballast',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Cobaltusk',formKey:'mine-cobaltusk',hp:36,attack:9,defense:9,spAttack:3,spDefense:5,speed:3,catchRate:145,
+   habitat:'Lantern Mine · move the stone north of the west end of the rail',lore:'Blue ore grows along the edges of its tusks. It digs sleeping hollows wide enough for a dozen smaller neighbors.',
+   next:id+1,level:2,evolveGear:4,lessons:[{level:2,move:brace}],...familyArt('Cobaltusk',tuskPose,false)},
+  {...common,name:'Faultbreaker',formKey:'mine-faultbreaker',hp:51,attack:14,defense:14,spAttack:5,spDefense:8,speed:4,catchRate:85,
+   habitat:'Raise Cobaltusk holding a Shell charm',lore:'A tap of its tusk finds the weakest seam in a rockslide. Rescue crews leave polished shells at its den.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Faultbreaker',tuskPose,true)}
+ )
+}
+function snowbellPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#26234c',violet='#6656ae',blue='#79bedf',snow='#eaffff',mint='#61edd3',gold='#ffb84c'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=side?19:15,y=15+s,w=adult?9:7
+ const rim=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ for(const d of side?[-1]:[-1,1]){
+  const a=x+d*(side?16:adult?14:12),v=y+5+d*s*3
+  p(ink,x,y-5,a,v-7,a-d*3,v,a,v+4,x,y+1)
+  p(violet,x,y-4,a-d,v-5,a-d*4,v,a-d*2,v+2,x,y)
+  if(adult){rim(a-d*2,v+3,3,3,mint);dot(a-d*3,v+2,snow)}
+ }
+ rim(x,y+10,3,3,gold);dot(x-1,y+9,snow)
+ rim(x,y,w,w,blue)
+ p(ink,x-w+1,y-2,x+w-1,y-2,x+w+2,y+8,x-w-2,y+8)
+ p(snow,x-w+2,y-3,x+w-2,y-3,x+w,y+6,x-w,y+6)
+ o(x,y+6,w+1,2,ink);o(x,y+5,w,1,violet)
+ for(let i=-1;i<=1;i++)dot(x+i*4,y+5,gold)
+ if(!back){
+  for(const d of side?[1]:[-1,1])o(x+d*3,y,1,2,ink)
+  o(x+(side?5:0),y+2,1,0,violet)
+ }else p(blue,x,y-3,x+4,y,x,y+4,x-4,y)
+ rim(x,y-w,3,3,gold);dot(x,y-w,ink)
+ if(adult)for(const d of [-1,1]){
+  p(ink,x,y-5,x+d*8,y-13,x+d*6,y-4)
+  p(mint,x+d*2,y-6,x+d*7,y-11,x+d*5,y-5)
+ }
+ o(x,y-5,3,1,ink);o(x,y-5,2,0,mint)
+}
+function addSnowbellFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Chime wave',type:5,power:8,category:'Special',animation:'Wave',reach:3,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const hush=w.moves.push({...w.moves[move],name:'Quiet snow',category:'Status',animation:'Frost',power:1,effect:'Lower foe',stat:'Attack',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:5,secondary:-1,color:'#79bedf',passive:'Moon veil',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Snowbell',formKey:'ridge-snowbell',hp:28,attack:4,defense:6,spAttack:8,spDefense:9,speed:7,catchRate:165,
+   habitat:'Cobalt Ridge · use Echo at the chime west of the long ice run',lore:'It catches stray sounds in the folds of its skirt. A lost climber once followed her own laughter home.',
+   next:id+1,level:2,evolveFlag:'winterPeal',evolveHint:'Sound the ridge chime',lessons:[{level:2,move:hush}],...familyArt('Snowbell',snowbellPose,false)},
+  {...common,name:'Frostcarol',formKey:'ridge-frostcarol',hp:41,attack:6,defense:9,spAttack:12,spDefense:14,speed:10,catchRate:95,
+   habitat:'Raise Snowbell after sounding the ridge chime',lore:'Its two crystal pendants ring a warning hours before an avalanche. The whole ridge goes quiet to listen.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Frostcarol',snowbellPose,true)}
+ )
+}
+function flintPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#201830',fur='#51416b',ash='#9682ab',red='#af3641',fire='#f66c32',gold='#ffd45a'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=side?21:15,y=16-s
+ const wing=d=>{
+  const reach=side?19:adult?15:13,u=x+d*reach,v=y-(adult?10:7)+s*4
+  const a=x+d*(reach-3),b=x+d*(reach-7)
+  p(ink,x,y-2,b,v,u,v-2,a,v+7,u,y+6,a,y+4,b,y+10,x,y+4)
+  p(red,x,y,b,v+1,u-d*2,v,a-d,v+7,u-d*2,y+4,a,y+2,b,y+8,x,y+3)
+  p(fire,x,y,b,v+2,a,v+1,b,y+5)
+  p(ink,b,v+1,a,y+3,b,y+1)
+  if(adult){
+   p(gold,x,y,b,v+3,b,y+1)
+   o(b,v,2,2,ink);o(b,v,1,1,gold)
+  }
+ }
+ if(!side)for(const d of [-1,1])wing(d)
+ const rim=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ rim(x,y+4,adult?6:5,7,fur)
+ if(side)wing(-1)
+ for(const d of [-1,1]){
+  const a=x+d*5
+  p(ink,x,y-3,a,y-11,a+d*2,y-11,a,y+1)
+  p(back?ash:fire,x,y-1,a+d,y-9,a,y-2)
+ }
+ rim(x,y-1,adult?7:6,5,fur)
+ if(back){
+  for(const d of [-1,1])p(ash,x,y+1,x+d*4,y-3,x+d*3,y+1)
+ }else{
+  const nose=x+(side?5:0)
+  for(const d of side?[1]:[-1,1]){
+   o(x+d*3,y-2,1,1,gold);dot(x+d*3,y-1,ink)
+  }
+  o(nose,y+1,2,1,red);dot(nose,y,fire)
+  for(const d of [-1,1])dot(nose+d,y+2,'#fff')
+ }
+ if(adult){
+  p(ink,x-4,y+4,x,y+11,x+4,y+4)
+  p(fire,x-3,y+4,x,y+9,x+3,y+4);dot(x,y+5,gold)
+ }
+}
+function addFlintFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Flint clap',type:1,power:8,category:'Special',animation:'Flame',reach:2,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const echo=w.moves.push({...w.moves[move],name:'Shrill echo',type:0,category:'Status',animation:'Wave',power:1,effect:'Lower foe',stat:'Special Defense',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:1,secondary:-1,color:'#af3641',passive:'Light sleeper',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Flintbat',formKey:'mine-flintbat',hp:25,attack:5,defense:5,spAttack:9,spDefense:6,speed:11,catchRate:160,
+   habitat:'Lantern Mine · relight the cold lantern in the northeast gallery',lore:'It strikes its wing claws together to light the way for its pups. Miners once mistook the sparks for distant trains.',
+   next:id+1,level:2,evolveMove:echo,lessons:[{level:2,move:echo}],...familyArt('Flintbat',flintPose,false)},
+  {...common,name:'Pyrosonar',formKey:'mine-pyrosonar',secondary:4,hp:36,attack:7,defense:8,spAttack:14,spDefense:9,speed:16,catchRate:95,
+   habitat:'Raise Flintbat with Shrill echo',lore:'The gold studs on its wings vibrate near hidden fissures. A silent flock means the rock is sound.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Pyrosonar',flintPose,true)}
+ )
+}
+function glacierPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#182049',deep='#373579',blue='#386cd7',ice='#66e2ed',light='#e8ffff',amber='#ffb439'
+ const side=face==='right'||face==='left',back=face==='up',s=[0,1,0,-1][step],y=18-Math.abs(s)
+ const rim=(a,b,w,h,c)=>{o(a,b,w,h,ink);o(a,b,w-1,h-1,c)}
+ for(const d of [-1,1])for(let i=0;i<3;i++){
+  const a=side?6+i*8+d*s:15+d*(11-i*3),b=22+i+(side?d:s*d*(i%2?-1:1))
+  rim(a,b,3,3,deep);dot(a,b+1,ice)
+ }
+ rim(15,y,adult?14:12,7,deep)
+ const crystal=(a,h,w,lean)=>{
+  const t=y-h
+  p(ink,a-w,y,a-w,t+5,a+lean,t,a+w,t+5,a+w,y,a,y+3)
+  p(blue,a-w+1,y,a-w+1,t+5,a+lean,t+2,a+w-1,t+5,a+w-1,y,a,y+2)
+  p(ice,a-w+1,t+5,a+lean,t+2,a,t+7,a,y+2,a-w+1,y)
+  p(light,a-w+1,t+5,a+lean,t+2,a+w-1,t+5,a,t+7)
+  dot(a+1,t+8,ice)
+ }
+ if(adult)for(const d of [-1,1])crystal(15+d*10,9,4,d*5)
+ for(const d of [-1,1])crystal(15+d*6,adult?13:10,5,d*3)
+ crystal(15,adult?16:13,6,0)
+ if(adult){
+  p(deep,15,y-10,18,y-6,15,y-2,12,y-6)
+  o(15,y-6,1,2,amber);dot(15,y-7,light)
+  for(const d of [-1,1])o(15+d*8,y-4,1,1,light)
+ }
+ if(back){
+  for(const d of [-1,0,1])rim(15+d*7,y+2,4,3,blue)
+ }else{
+  const x=side?24:15
+  rim(x,y+3,7,5,deep)
+  for(const d of side?[1]:[-1,1]){
+   o(x+d*3,y+3,1,2,amber);dot(x+d*3,y+2,light)
+  }
+  o(x,y,4,1,blue);dot(x,y,light)
+ }
+}
+function addGlacierFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Hail prism',type:5,power:8,category:'Special',animation:'Frost',reach:3,accuracy:100,pp:14,condition:'None',chance:0})-1
+ const veil=w.moves.push({...w.moves[move],name:'Mirror frost',category:'Status',power:1,effect:'Raise own',stat:'Special Defense',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:5,secondary:-1,color:'#66e2ed',passive:'Resonance',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Glacis',formKey:'ridge-glacis',hp:32,attack:4,defense:8,spAttack:7,spDefense:10,speed:3,catchRate:160,
+   habitat:'Cobalt Ridge · clear snow from the spring behind Nia',lore:'It grows a new crystal in every cold season. A shell held against the facets sings in perfect harmony.',
+   next:id+1,level:2,evolveGear:4,lessons:[{level:2,move:veil}],...familyArt('Glacis',glacierPose,false)},
+  {...common,name:'Prismora',formKey:'ridge-prismora',secondary:2,hp:46,attack:6,defense:12,spAttack:11,spDefense:15,speed:4,catchRate:95,
+   habitat:'Raise Glacis holding a Shell charm',lore:'Hot spring water flows through its hollow spires. Steam rising from the tips casts small rainbows over the snow.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Prismora',glacierPose,true)}
+ )
+}
+function shalePose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#251d35',rock='#534564',wool='#926158',sand='#d79764',horn='#ffc766',tip='#fff3bc'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=side?21:15,y=(adult?14:15)-Math.abs(s)
+ const rim=(a,b,w,h,color)=>{o(a,b,w,h,ink);o(a,b,w-1,h-1,color)}
+ for(const d of [-1,1]){
+  const u=15+d*(side?7:5)+s*(side?d:0),v=26+(side?0:s*d)
+  rim(u,v-2,3,4,rock);o(u,v,2,1,ink);dot(u+1,v,sand)
+ }
+ if(side)rim(4,17,3,3,sand)
+ rim(side?13:15,19,adult?11:9,7,wool)
+ o(side?12:15,17,8,4,sand)
+ for(let i=-1;i<=1;i++){
+  const a=(side?11:15)+i*4
+  p(ink,a-4,17,a-1,adult?8:11,a+4,15,a,19)
+  p(rock,a-2,16,a-1,adult?10:13,a+2,15,a,18)
+  dot(a-1,14,horn)
+ }
+ if(back)rim(15,21,3,3,sand)
+ if(!back){
+  p(ink,x-6,y,x+6,y,x+3,25,x,27,x-4,24)
+  p(tip,x-4,y,x+4,y,x+2,23,x,25,x-2,22)
+ }
+ rim(x,y,7,6,back?wool:rock)
+ if(!back){
+  const nose=x+(side?5:0)
+  rim(nose,y+3,4,3,sand);o(nose,y+2,1,0,ink)
+ }
+ for(const d of side?[-1]:[-1,1]){
+  const a=x+d*(side?4:8),b=y-4,r=adult?6:4
+  rim(a,b,r,r,horn)
+  o(a,b-1,r-2,r-2,ink);o(a,b-1,r-3,r-3,rock)
+  o(a+d,b,1,1,sand)
+  o(a,b-r+1,1,0,tip)
+  for(let i=-1;i<=1;i++)dot(a+i*2,b+r-2,sand)
+  if(adult){
+   p(ink,a,b-r+2,a+6*d,b-r-3,a+4*d,b-r+4)
+   p(tip,a+d,b-r+2,a+5*d,b-r-1,a+3*d,b-r+3)
+  }
+ }
+ if(!back)for(const d of side?[1]:[-1,1]){
+  const a=x+3*d
+  o(a,y,1,2,ink);o(a,y-1,1,1,tip);dot(a,y,ink)
+ }
+}
+function addShaleFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Scree rush',type:0,power:9,category:'Physical',animation:'Lunge',reach:2,accuracy:100,pp:14,condition:'None',chance:0})-1
+ const stance=w.moves.push({...w.moves[move],name:'High footing',category:'Status',power:1,effect:'Raise own',stat:'Attack',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:-1,color:'#d79764',passive:'Last furrow',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Shalehorn',formKey:'ridge-shalehorn',hp:30,attack:9,defense:8,spAttack:4,spDefense:5,speed:7,catchRate:150,
+   habitat:'Cobalt Ridge · defeat Bo by the rail and follow the road north past Tern',lore:'A thin layer of shale flakes from its back with every leap. The trail of chips marks safe footing for the herd.',
+   next:id+1,level:2,evolveFlag:'boWhistle',evolveHint:'Win the ridge duel against Bo',lessons:[{level:2,move:stance}],...familyArt('Shalehorn',shalePose,false)},
+  {...common,name:'Torcrest',formKey:'ridge-torcrest',hp:43,attack:14,defense:12,spAttack:6,spDefense:8,speed:10,catchRate:90,
+   habitat:'Raise Shalehorn after defeating Bo',lore:'The grooves in its horns whistle in the wind. Bo learned the three notes that call the herd down before a gale.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Torcrest',shalePose,true)}
+ )
+}
+function harePose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#27254d',blue='#5374bc',frost='#92dafa',snow='#f3ffff',rose='#eb8ac0'
+ const back=face==='up',side=face==='left'||face==='right',s=[0,1,0,-1][step],lift=Math.abs(s)*2
+ const x=side?21:15,y=(adult?14:16)-lift
+ function rim(u,v,a,b,c){
+  o(u,v,a,b,ink);o(u,v,a-1,b-1,c)
+ }
+ const tail=()=>{rim(side?5:15,20-lift,4,4,frost);o(side?4:14,19-lift,2,2,snow)}
+ if(side)tail()
+ for(const d of [-1,1]){
+  const u=15+d*(side?7+s*2:5)
+  rim(u,26-lift+(side?0:d*s),4,2,blue)
+ }
+ rim(side?13:15,21-lift,adult?10:8,6,blue)
+ o(side?13:15,20-lift,adult?9:7,4,frost)
+ if(side)rim(10,22-lift,5,4,snow)
+ for(const d of [-1,1]){
+  const a=x+d*3,b=side?x-10+d*5:x+d*(adult?10:7)+s
+  const top=y-10+(side&&d<0?3:0)
+  for(const edge of [2,1,0])for(let i=0;i<=12;i++){
+   const u=Math.round(a+(b-a)*i/12),v=Math.round(y-4+(top-y+4)*i/12)
+   if(edge)o(u,v,edge,edge,edge===2?ink:snow)
+   else if(i>2&&i<11)dot(u,v,back?blue:rose)
+  }
+ }
+ if(adult)for(const d of [-1,1]){
+  const a=side?12:15+d*10
+  p(ink,x,21-lift,a,14-lift,a+d*3,22-lift,x,24-lift)
+  p(frost,x,21-lift,a,16-lift,a+d*2,21-lift,x,23-lift)
+ }
+ rim(x,y,adult?9:7,6,snow)
+ if(back){o(x,y-1,4,2,frost);tail();return}
+ for(const d of side?[1]:[-1,1]){
+  const a=x+d*4
+  o(a,y,1,2,ink);dot(a,y-1,snow);o(a,y+2,1,0,rose)
+ }
+ const nose=x+(side?6:0)
+ o(nose,y+2,1,0,ink);dot(nose,y+3,blue)
+ if(adult){p(blue,x-3,y-5,x,y-8,x+3,y-5,x,y-1);dot(x,y-5,snow)}
+}
+function addHareFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Skate kick',type:5,power:8,category:'Physical',animation:'Lunge',reach:2,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const drift=w.moves.push({...w.moves[move],name:'Snow drift',power:1,animation:'Frost',category:'Status',effect:'Lower foe',stat:'Speed',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:5,secondary:-1,color:'#92dafa',passive:'Fleetfoot',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Rimehare',formKey:'ridge-rimehare',hp:24,attack:8,defense:5,spAttack:5,spDefense:7,speed:12,catchRate:165,
+   habitat:'Cobalt Ridge · north of the survey cache after finding the notes',lore:'It tests the thickness of the ice by tapping one heel. Its ears fold flat at the first sound of a crack.',
+   next:id+1,level:2,evolveFlag:'summit',evolveHint:'Find the survey notes',lessons:[{level:2,move:drift}],...familyArt('Rimehare',harePose,false)},
+  {...common,name:'Sleetstride',formKey:'ridge-sleetstride',hp:35,attack:13,defense:8,spAttack:7,spDefense:10,speed:17,catchRate:95,
+   habitat:'Raise Rimehare after finding the survey notes',lore:'Its shoulder fins catch the wind. A racing pair can cross the frozen shelf without leaving a single footprint.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Sleetstride',harePose,true)}
+ )
+}
+function orePose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#191831',base='#373453',iron='#636a94',edge='#a0bbd8',glow=adult?'#43eff5':'#ff9831',hot=adult?'#d1ffff':'#fff89e'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=side?17:15,y=15+s,r=adult?9:7
+ const shard=(a,b,w,h)=>{
+  p(ink,a-w,b,a-1,b-h,a+w,b-1,a+w-1,b+3,a,b+h+1,a-w,b+2)
+  p(iron,a-w+1,b,a-1,b-h+2,a+w-1,b,a,b+h-1)
+  p(edge,a-w+1,b,a-1,b-h+2,a,b)
+  p(base,a,b,a+w-1,b,a,b+h)
+  dot(a-1,b-1,hot)
+ }
+ if(adult){
+  for(const d of [-1,1])shard(x+5*d,y-8,4,6)
+  shard(x,y-9,4,5)
+ }
+ shard(x,y+7,4,5)
+ o(x,y,r,r,ink);o(x,y,r-1,r-1,iron)
+ p(edge,x-r+1,y,x-3,y-r+1,x+2,y-r+1,x+5,y-4,x,y-2)
+ p(base,x-r+1,y,x+r-1,y,x+3,y+r-1,x-3,y+r-1)
+ if(back){
+  shard(x,y,5,6)
+  for(const d of [-1,1])o(x+d*(r-2),y,0,2,glow)
+ }else{
+  const c=x+(side?3:0)
+  o(c,y,side?4:r-1,4,ink)
+  for(const d of side?[1]:[-1,1]){
+   const u=c+(side?2:3*d)
+   o(u,y,1,2,glow);dot(u,y-1,hot)
+  }
+  o(c,y+5,2,0,glow)
+ }
+ for(const d of side?[-1]:[-1,1]){
+  const a=x+d*(adult?11:9),b=y+2+d*s*3
+  shard(a,b,adult?4:3,adult?6:4)
+  o(a,b,1,1,glow);dot(a,b,hot)
+  if(adult)o(a,b+7,1,1,ink)
+ }
+}
+function addOreFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Rivet volley',type:0,power:8,category:'Physical',animation:'Slash',reach:3,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const pull=w.moves.push({...w.moves[move],name:'Pole shift',type:4,category:'Status',animation:'Lightning',power:1,effect:'Lower foe',stat:'Defense',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:-1,color:'#ff9831',passive:'Grounded',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Oreling',formKey:'ridge-oreling',hp:31,attack:8,defense:9,spAttack:5,spDefense:6,speed:4,catchRate:155,
+   habitat:'Cobalt Ridge · return the notes to Venn and search just southeast of the rail crossing',lore:'It collects bent nails in a slow orbit. Miners follow the ticking of its tiny satellites to find lost tools.',
+   next:id+1,level:2,evolveMove:pull,lessons:[{level:2,move:pull}],...familyArt('Oreling',orePose,false)},
+  {...common,name:'Lodestarvein',formKey:'ridge-lodestarvein',primary:4,color:'#43eff5',hp:44,attack:13,defense:14,spAttack:8,spDefense:9,speed:6,catchRate:90,
+   habitat:'Raise Oreling with Pole shift',lore:'Lightning splits its iron shell into a floating crown. The pieces swing north together when a storm clears.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Lodestarvein',orePose,true)}
+ )
+}
 function mantlePose(g,face,step,adult){
  const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
  const ink='#291e46',plum='#69316a',coral='#da4145',amber='#ff9929',gold='#ffe268',ivory='#fff6cc'
@@ -4992,6 +5499,14 @@ addVeilFamily()
 addCoilFamily()
 addKnotFamily()
 addMantleFamily()
+addOreFamily()
+addHareFamily()
+addShaleFamily()
+addGlacierFamily()
+addFlintFamily()
+addSnowbellFamily()
+addTuskFamily()
+addMoleFamily()
 // New adventures only. Existing Fernvale projects retain their own events.
 // These pieces are ordinary project tiles. Gates and story checks use the event editor.
 function buildLookout(r){
@@ -5141,7 +5656,7 @@ function tile(c,id,i=0){
 }
 function renderTile(c,id,i){
 let a=w.tiles[id];if(!a||art(c,a.img,16))return
-if(a.pattern)return cityTile(c,a)
+if(a.pattern)return cityTile(c,a,i)
 if(a.land!=null)return extraTerrain(c,a.land,i)
 const style=a.styleId??(id<12?map()?.styleId||0:0)
 terrain(c,a.baseId??id,i,style);detailTile(c,a.baseId??id,i,style)
@@ -6315,11 +6830,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 3 · D3b-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 3 · D3j-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html" download="Wildforge-D3b-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html" download="Wildforge-D3j-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
