@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 2 · D2c-a1 · 2026-12-29</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 2 · D2k-a1 · 2026-12-30</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -1532,7 +1532,10 @@ function grow(){
  }
 }
 function plantingPlan(plant,soil,fruit){
- const bonus=(fruit?1:0)+guardValue('graft')+(w.forms[pet()?.id]?.passive==='Orchard song'&&pet().hp>0?1:0),water=Math.max(0,plant.water-guardValue('irrigate'))
+ const lead=pet(),passive=lead?.hp>0?w.forms[lead.id]?.passive:null
+ const bonus=(fruit?1:0)+guardValue('graft')+(passive==='Orchard song'?1:0)
+ const dew=passive==='Dew cup'&&plant.group===1?1:0
+ const water=Math.max(0,plant.water-guardValue('irrigate')-dew)
  const duration=Math.ceil(plant.steps*(soil===plant.soil?1:1.25)*(100-guardValue('mulch'))/100)
  return {duration,water,bonus,amount:plant.yieldCount+bonus}
 }
@@ -2270,6 +2273,7 @@ function restore(a){delete a.floorStages;a.hp=max(a);cure(a);a.pp={};syncPP(a)}
 function triggerCondition(target,move){
  if(move.condition==='Paralysis'&&w.forms[target.id]?.passive==='Grounded')return false
  if(move.condition==='Sleep'&&w.forms[target.id]?.passive==='Light sleeper')return false
+ if(move.condition==='Burn'&&w.forms[target.id]?.passive==='Heat sink')return false
  if(!target.hp||target.condition||!conditions.includes(move.condition)||move.condition==='None'||Math.random()*100>=move.chance)return false
  target.condition=move.condition
  if(target.condition==='Sleep')target.sleepLeft=1+Math.floor(Math.random()*3)
@@ -2364,7 +2368,10 @@ const passiveInfo={
  'Bark shield':'+4 Defense at half HP or below.',
  'Fleetfoot':'+5 Speed at full HP.',
  'Light sleeper':'Prevents Sleep.',
+ 'Heat sink':'Prevents Burn.',
  'Packed lunch':'Harvested food restores 50% more HP.',
+ 'Dew cup':'While leading, water newly planted herbs once.',
+ 'Ballast':'Holding a Shell charm adds 3 Attack and costs 2 Speed.',
  'Last furrow':'+4 Attack at half HP or below.',
  'Orchard song':'+1 yield when leading at planting time.',
  'Keen eye':'+10 accuracy points on moves above 0%, up to 100%.',
@@ -2382,6 +2389,7 @@ function passiveStat(a,k){
   case 'Bark shield':return k==='defense'&&a.hp*2<=max(a)?4:0
   case 'Last furrow':return k==='attack'&&a.hp*2<=max(a)?4:0
   case 'Resonance':return k==='spAttack'&&a.held===4?3:0
+  case 'Ballast':return a.held!==4?0:k==='attack'?3:k==='speed'?-2:0
   case 'Moon veil':return k==='spDefense'&&a.hp*2>max(a)?4:0
  }
  return 0
@@ -2870,13 +2878,18 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
   '..g=~~+~~~+~~l~..=.gg',
   '====++++++=++++======',
   '..g..~~..~+~..l~.=..~',
-  '~gg.~~~gg~+~g.~l~+~~~',
-  '~~..~~l~~~+~~l~~~+l~~',
+  '~gg.~~~gg~+~g.~l~++~~',
+  '~~..~~l~~~+~~l~~~++~~',
   '~l~~~l~~~.=..~~..=..l',
   '~~~l~~~lo.===o~.gg..~',
   '~~~~~~~~~..o.~~~...~~'
  ],{'~':[3,-1],l:[3,pads],'.':[0,-1],g:[0,cattails],'=':[1,-1],'+':[timber,-1],o:[0,marker]})
  const stiltId=world.forms.findIndex(z=>z.formKey==='coast-mirestilt')
+ const bloomId=world.forms.findIndex(z=>z.formKey==='coast-fenloom')
+ if(bloomId>=0){
+  paint(bay,6,5,timber);paint(bay,6,5,-1,1)
+  add(bay,6,5,'Wild','A floating flower opens to catch the scent of Clearleaf.',{enemy:bloomId,level:1,appear:'clearleafPicked'})
+ }
  add(bay,5,4,'Task','The wheel is chained. Ask Linn at the blue station on the east bank.',{cover:sluice+1,needs:'fenPermit',flag:'spillway',after:'The wheel turns. Water drains from the south boardwalk.'+(stiltId>=0?' Long toes tap the planks just northeast.':'')})
  if(stiltId>=0)add(bay,7,4,'Wild','A wader balances on one toe, listening to the mud.',{enemy:stiltId,level:1,appear:'spillway'})
  for(const y of [9,10])add(bay,11,y,'NPC','Deep water covers the planks. Open the spillway on the west bank.',{cover:4,vanish:'spillway'})
@@ -2934,9 +2947,21 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
   '####..gg..=.=====.gg#'
  ],{'#':[48,mesa],'.':[48,-1],g:[48,rush],o:[48,relic],p:[48,palm],'~':[3,-1],'+':[8,-1],'=':[49,-1],T:[49,-1],
     a:[48,awning[0]],b:[48,awning[1]],c:[48,awning[2]]})
+ if(world.forms.some(z=>z.formKey==='dunes-sifter')){
+  const rust=material('Rustgrass','rush',false,'#cd5725')
+  Object.assign(tiles[rust],{effect:'Wild',encounters:[{key:'dunes-sifter',weight:10}]})
+  for(const [x,y] of [[19,12],[19,13],[20,13]])paint(sand,x,y,rust,1)
+ }
  add(sand,4,6,'Care','Suri • Cool water for your team. The northern listener knows why the east pillars sing.',{outfit:'Medic'})
- add(sand,19,7,'Find','The glass answers in two voices. One is coming from beneath the mine.',{ability:'Echo',locked:'A sealed resonator. Learn Echo from the listener by the north pass.',flag:'glassSong',give:2,amount:1,vanish:'glassSong'})
- add(sand,2,7,'Task','Mell • My sister heard a second voice out east. Try Echo at the end of the pillars.',{outfit:'Scout',needs:'glassSong',flag:'duneReport',after:'Mell • Two voices! I owe her an apology. Take our expedition fund.',reward:12})
+ const quartzId=world.forms.findIndex(z=>z.formKey==='dunes-quartzleap')
+ add(sand,19,7,'Find','The glass answers in two voices. One is coming from beneath the mine.'+(quartzId>=0?' A third note skips north along the outer wall.':''),{ability:'Echo',locked:'A sealed resonator. Learn Echo from the listener by the north pass.',flag:'glassSong',give:2,amount:1,vanish:'glassSong'})
+ if(quartzId>=0){
+  add(sand,19,3,'Find','The loose chime rings in your palm. A violet spark jumps down from the ledge to the north.',{ability:'Echo',needs:'glassSong',locked:'The southern resonator must sound first.',flag:'prismChime',vanish:'prismChime'})
+  add(sand,19,2,'Wild','A glass tail flicks sand into the air.',{enemy:quartzId,level:1,appear:'prismChime'})
+ }
+ const veilId=world.forms.findIndex(z=>z.formKey==='dunes-duneveil')
+ add(sand,2,7,'Task','Mell • My sister heard a second voice out east. Try Echo at the end of the pillars.',{outfit:'Scout',needs:'glassSong',flag:'duneReport',after:'Mell • Two voices! I owe her an apology. Take our expedition fund.'+(veilId>=0?' Wait. Who put a second awning behind the western pillars?':''),reward:12})
+ if(veilId>=0)add(sand,2,4,'Wild','The striped awning rises in a swirl of sand. There are no poles.',{enemy:veilId,level:1,appear:'duneReport'})
  if(world.forms.some(z=>z.formKey==='grove-nubbuck'))pine.encounters=[{key:'grove-nubbuck',weight:10}]
  terrainStamp(pine,1,1,[
   '#####...f.=...#######',
@@ -2995,7 +3020,9 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  paint(pine,10,4,1);paint(pine,10,4,-1,1);paint(pine,6,5,0)
  add(pine,6,5,'Find','A sealed field kit beside the spring. The label reads “For the next traveller.”',{needs:'footbridge',locked:'Repair the upstream bridge to free the kit from its tangled ropes.',flag:'springKit',give:1,amount:2,vanish:'springKit'})
  add(pine,7,6,'Find','Brass lens found. Blue bells stir east of the bridge. Show Vale the lens at Brindle Quay.',{flag:'lens',reward:6})
- add(sand,12,2,'Tutor','Iria • Match your breath to the stone. Echo opens the eastern resonator and the hollow in Lantern Mine.',{flag:'echo',teach:'Echo',outfit:'Scholar'})
+ const coilId=world.forms.findIndex(z=>z.formKey==='dunes-embercoil')
+ add(sand,12,2,'Tutor','Iria • Match your breath to the stone. Echo opens the eastern resonator and the hollow in Lantern Mine.'+(coilId>=0?' Hear that hiss east of here? Check the pocket by the north wall.':''),{flag:'echo',teach:'Echo',outfit:'Scholar'})
+ if(coilId>=0)add(sand,16,1,'Wild','A ring of hot glass uncoils at the sound of your Echo.',{enemy:coilId,level:1,appear:'echo'})
  add(cave,9,3,'Hollow','The stone hums. Seek the listener north of the dunes.',{needs:'echo',ability:'Heave',locked:'Learn Echo north of the dunes and Heave in Bell Arena.',siteName:'Lantern Mine',flag:'cleared',piece:'Rook',solo:'Team',bossHP:64,bossPower:10})
  add(bay,18,6,'Find','A purse washed ashore.',{flag:'pearl',reward:15})
  add(crag,14,6,'Trainer','Bo • We haul ore in pairs. Show me how your team works together.',{enemy:2,outfit:'Tinker'})
@@ -3085,7 +3112,14 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  ],true)
  add(inn,6,3,'Care','Edda • You slept through the gulls. Even your companions look rested.',{outfit:'Medic'})
  add(inn,4,4,'Task','Tess • My sister tends the ferry. Please help Ivo repair the bell before the fog rolls in.',{outfit:'Skipper',needs:'ferryBell',flag:'tideLetter',after:'Tess • I heard the bell! Take my tuning notes to Bram in the eastern workshop.'})
- add(inn,9,4,'NPC','Edda’s guest • At low tide the windows hum. I counted five notes last night.',{outfit:'Scholar'})
+ const inkId=world.forms.findIndex(z=>z.formKey==='coast-inkveil')
+ if(inkId>=0){
+  // Keep both landing tiles accessible before and after the survey.
+  for(const y of [14,15])paint(town,2,y,8)
+  add(town,2,14,'Find','A strip of sailcloth dotted with five stars. The ink is still wet. Ask at the inn.',{flag:'inkChart',vanish:'inkChart'})
+  add(inn,9,4,'Task','Vela • Five blue sparks lit the bay at dusk. I left a scrap of sailcloth on the landing just west of this inn. Could you check it?',{outfit:'Scholar',needs:'inkChart',flag:'nightSurvey',reward:7,after:'Vela • Those dots match the windows here! Something is copying our lights. Check the south edge of the same landing.'})
+  add(town,2,15,'Wild','Five blue lanterns flicker under the planks.',{enemy:inkId,level:1,appear:'nightSurvey'})
+ }else add(inn,9,4,'NPC','Edda’s guest • At low tide the windows hum. I counted five notes last night.',{outfit:'Scholar'})
  const shop=waterfront('Saltglass Works',24,'#ad573c',[
   '###############',
   '#cc--k---k--cc#',
@@ -3097,7 +3131,12 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
   '#cc---------cc#',
   '#######-#######'
  ],false)
- add(shop,7,3,'Task','Bram • A bell without its tuning notes is just a loud pot. Ask Tess at the inn.',{outfit:'Tinker',needs:'tideLetter',flag:'bellCharm',give:5,amount:1,after:'Bram • Her low note fits a shell perfectly. Give this charm to a companion for protection.'})
+ const cragId=world.forms.findIndex(z=>z.formKey==='coast-cragclaw')
+ add(shop,7,3,'Task','Bram • A bell without its tuning notes is just a loud pot. Ask Tess at the inn.',{outfit:'Tinker',needs:'tideLetter',flag:'bellCharm',give:5,amount:1,after:'Bram • Her low note fits a shell perfectly. Give this charm to a companion for protection.'+(cragId>=0?' Hear the tapping just east of my door? A Cragclaw wants it.':'')})
+ if(cragId>=0){
+  paint(town,26,14,8)
+  add(town,26,14,'Wild','A piece of the seawall unfolds six legs.',{enemy:cragId,level:1,appear:'bellCharm'})
+ }
  add(shop,11,3,'Vendor','Remedy',{stock:6,price:4,outfit:'Grower'})
  add(shop,3,3,'NPC','Siv • Four coins for a Remedy at the far counter. A sick companion can use one in battle.',{outfit:'Scout'})
  const lab=waterfront('Reedwater Station',17,'#346896',[
@@ -3902,6 +3941,417 @@ function ripplePose(g,face,step,adult,battlePose){
  o(x+(side?5:0),y+3,1,0,ink)
  if(side) p(sky,11,y,17,y+2,9,y+6)
 }
+// A flower rides a lily raft. Stems trail opposite the paddling leaves.
+function bloomPose(g,face,step,adult,battlePose){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#242339',reed='#1d625f',leaf='#4da56e',light='#b7da66',rose='#ae3b72',pink='#f77592',ivory='#ffefbb',sun='#ffb044'
+ const side=face==='left'||face==='right',back=face==='up',beat=[0,1,0,-1][step]
+ const x=side?19:15,y=(adult?14:16)-Math.abs(beat)
+ const rim=(a,b,r,h,c)=>{o(a,b,r,h,ink);o(a,b,r-1,h-1,c)}
+ for(const d of [-1,0,1]){
+  const t=15+d*5
+  for(let j=0;j<6;j++)o(t+Math.round(Math.sin(j*.7+step*1.57)*2),23+j-Math.abs(d),1,1,reed)
+  o(t+Math.round(Math.sin(3.5+step*1.57)*2),28-Math.abs(d),1,1,sun)
+ }
+ rim(15,22,adult?13:10,4,reed)
+ for(const d of [-1,1]){
+  const a=15+10*d,b=19+d*beat*2
+  rim(a,b,5,3,leaf);o(a,b-1,3,1,light)
+  p(leaf,15,22,a,b-1,a,b+2);o(15+5*d,22,3,0,light)
+ }
+ if(adult)for(const d of [-1,1]){
+  p(ink,15,18,15+14*d,4,15+12*d,16)
+  p(light,15,17,15+13*d,6,15+11*d,15)
+  rim(15+13*d,5,2,2,sun)
+ }
+ rim(x,y,7,6,reed)
+ const petal=(a,b,r,h)=>{
+  rim(a,b,r,h,rose);o(a,b-1,r-1,h-2,pink);o(a,b-h+1,1,0,ivory)
+ }
+ for(const d of [-1,1])petal(x+d*6,y-2+beat*d,4,5)
+ petal(x,y-5,4,adult?6:5)
+ if(back){petal(x,y,4,5);o(x,y+4,4,1,leaf);return}
+ rim(x,y+1,6,5,ivory)
+ for(const d of side?[1]:[-1,1]){
+  const a=x+3*d
+  o(a,y+1,1,2,ink);dot(a,y,ivory);o(a,y+3,1,0,pink)
+ }
+ o(x+(side?4:0),y+2,1,0,rose)
+ if(adult)for(const d of [-1,0,1])rim(x+d*3,y-4-Math.abs(d),2,2,sun)
+}
+// The large claw stays on the same anatomical side in both battle portraits.
+function stoneCrabPose(g,face,step,adult,battlePose){
+ const side=face==='right'||face==='left',back=face==='up'
+ const {oval:o,poly:p,dot}=spriteBrush(g,back||face==='left')
+ const ink='#231c32',slate='#444058',rock='#78768b',salt='#c9c7bc',rust='#ad4939',copper='#fc8449',gold='#ffd569'
+ const beat=[0,1,0,-1][step],x=side?13:16,y=(adult?15:17)-Math.abs(beat)
+ const rim=(a,b,r,h,c)=>{o(a,b,r,h,ink);o(a,b,r-1,h-1,c)}
+ for(const d of [-1,1])for(let i=0;i<3;i++){
+  const a=x+d*(11-i*3)+beat,b=25+i*2-Math.max(0,beat*d*(i===1?-3:3))
+  p(ink,x,y+1,a+d,y+3+i,a+d*2,b+1,a-d,b,a-d*2,y+7,x,y+7)
+  p(copper,x,y+3,a,y+4+i,a+d,b,a-d*2,y+6)
+  o(a,y+5+i,1,1,rust);dot(a,y+5+i,gold)
+ }
+ function slab(a,b,r,h,c){
+  p(ink,a-r,b+h,a-r,b,a-r+2,b-h,a+r-2,b-h,a+r,b,a+r,b+h)
+  p(c,a-r+1,b+h-1,a-r+1,b,a-r+3,b-h+1,a+r-3,b-h+1,a+r-1,b,a+r-1,b+h-1)
+  p(salt,a-r+1,b,a-r+3,b-h+1,a+r-3,b-h+1,a+r-2,b-h+2,a-r+3,b-h+2)
+ }
+ function claw(big){
+  const a=big?(side?25:6):27,b=y+(big?0:3)+(big?beat:-beat),r=big?5:3
+  rim((a+x)>>1,y+4,5,3,rust)
+  rim(a,b,r,r,copper)
+  p(ink,a-r,b,a-r,b-r-4,a,b-r,a+r,b-r-3,a+r,b)
+  p(copper,a-r+1,b+1,a-r+1,b-r-2,a,b-r+2,a+r-1,b-r-1,a+r-1,b+1)
+  if(big){
+   p(rust,a-4,b-4,a-1,b,a+4,b-3,a+2,b+1,a-3,b+2)
+   o(a,b,1,1,ink);dot(a-3,b-3,salt);dot(a+3,b-2,salt)
+  }
+  o(a-1,b+2,r-2,1,rust);dot(a-2,b,gold)
+ }
+ if(back){claw(false);claw(true)}
+ if(adult){
+  for(const d of [-1,1])slab(x+d*6,y-7,3,5,rock)
+  slab(x,y-11,7,2,slate)
+ }
+ slab(x,y,adult?10:8,6,rock)
+ slab(x-2,y-3,5,adult?3:5,slate)
+ rim(x,y+4,8,4,rust)
+ if(back){
+  slab(x,y+2,7,4,slate)
+  for(let j=0;j<42;j++){
+   const r=j/11
+   dot(x+Math.round(r*Math.cos(j/4)),y+2+Math.round(.7*r*Math.sin(j/4)),gold)
+  }
+  return
+ }
+ for(const d of side?[1]:[-1,1]){
+  const a=x+(side?5:d*3)
+  rim(a,y+1,2,3,gold);o(a,y+1,0,1,ink)
+ }
+ o(x+(side?4:0),y+5,2,0,ink)
+ if(!side)claw(false)
+ claw(true)
+}
+// The ink mantle pulses like a lantern. Each trailing arm curls on a different beat.
+function inkPose(g,face,step,adult,battlePose){
+ const {dot,oval:o,poly:p}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',wave=[0,1,0,-1][step]
+ const x=side?17:15,y=15-wave
+ const ink='#131630',night='#302555',plum='#633c85',lilac='#c377db',blue='#3496ca',glow='#72ffec',white='#fff6cf'
+ for(const layer of [1,0])for(const d of [-1,1])for(let j=0;j<3;j++){
+  const n=10-j,phase=(step+j+d)*Math.PI/2
+  for(let t=0;t<=n;t++){
+   const a=Math.round(x+d*(2+3*j+2*Math.sin(phase+t*.6))-(side?t*.7:0))
+   const b=y+2+t-Math.round(j*Math.sin(t*.8)+Math.cos(phase))
+   o(a,b,layer+1,layer+1,layer?ink:t===n?glow:j===1?lilac:plum)
+  }
+ }
+ for(const d of [-1,1]){
+  const a=x+d*(adult?13:10),b=y+(adult?2:4)+wave*d
+  p(ink,x,y-10,a,b-6,a,b+3,x,y+5)
+  p(plum,x,y-8,a-d,b-5,a-d,b+1,x,y+4)
+  p(blue,x,y-5,a-d,b-3,a-d,b,x,y+2)
+  if(adult){
+   p(ink,x,y-6,a-d*2,b-11,a,b-12,a-d*2,b-3)
+   p(lilac,x,y-6,a-d,b-10,a-d*3,b-4)
+  }
+ }
+ const h=adult?11:9
+ o(x,y-3,8,h-1,ink);o(x,y-3,7,h-2,night)
+ o(x-1,y-6,5,4,plum);o(x-2,y-8,2,1,lilac)
+ o(x,y+2,8,4,ink)
+ for(let i=-2;i<=2;i++){
+  const a=x+i*3,b=y-4+Math.abs(i)
+  o(a,b,1,1,blue);dot(a,b,glow)
+ }
+ if(back){
+  for(const d of [-1,1])p(plum,x,y,x+7*d,y+4,x+2*d,y+5)
+  o(x,y+3,1,2,blue)
+ }else for(const d of side?[1]:[-1,1]){
+  const a=x+d*4
+  o(a,y+2,2,2,glow);o(a,y+2,1,2,night);dot(a,y+1,white)
+ }
+ if(adult){
+  p(ink,x-3,y-8,x,y-13,x+3,y-8)
+  p(glow,x-2,y-8,x,y-12,x+2,y-8)
+ }
+}
+// The scoop is on the head. The two halves of the shell hinge out in flight.
+function sifterPose(g,face,step,adult,battlePose){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const ink='#281b30',dark='#512c37',red='#b74024',amber='#f79024',cream='#ffe5a0',jade='#39cebb'
+ const x=side?12:15,y=(back?18:side?16:13)-Math.abs(s),r=adult?9:7
+ for(const d of [-1,1])for(let i=0;i<3;i++){
+  const a=x+d*((side?8:r+3)-i)+s*(i===1?-1:1),b=(side?22:15)+i*(side?2:5)-Math.max(0,d*s*(i===1?-2:2))
+  p(ink,x,y,a+d,b-4,a+d,b+2,a-d,b+2,a-d,b-1,x,y+4)
+  o(a,b,1,1,dark);dot(a,b,amber)
+ }
+ const head=()=>{
+  const u=side?22:15,v=side?18:back?11:20
+  o(u,v,6,5,ink);o(u,v,5,4,dark)
+  if(!back)for(const d of side?[1]:[-1,1]){
+   o(u+d*3,v-1,1,2,jade);dot(u+d*3,v-2,cream)
+  }
+  if(side){
+   p(ink,20,20,27,20,30,16,30,25,18,25)
+   p(amber,21,21,27,21,29,19,29,24,20,24)
+   dot(28,22,cream)
+  }else{
+   const f=back?-1:1,b=v+f*3
+   p(ink,10,b,20,b,23,b+f*6,8,b+f*6)
+   p(amber,11,b+f,19,b+f,21,b+f*5,10,b+f*5)
+   for(const a of [11,15,19])o(a,b+f*4,0,1,cream)
+  }
+ }
+ if(back)head()
+ if(adult)for(const d of [-1,1]){
+  const a=15+d*14,b=y-9+d*s
+  p(ink,15,y,a-3*d,b,a,b+1,a,y-1,a-3*d,y+5,15,y+5)
+  p(cream,15,y,a-3*d,b+1,a-d,b+2,a-d,y-1,a-4*d,y+4,15,y+4)
+  p(jade,15,y+2,a-2*d,b+4,a-2*d,y-1,a-4*d,y+3)
+  o(a-3*d,b+3,1,1,amber)
+ }
+ o(x,y,r,r+1,ink);o(x,y,r-1,r,red);o(x,y-2,r-2,r-3,amber)
+ for(const d of [-1,1]){
+  o(x+d*4,y-3,1,1,cream)
+  p(dark,x,y+3,x+d*(r-1),y-2,x+d*(r-1),y+2,x,y+5)
+ }
+ o(x,y,0,r,ink)
+ if(adult){o(x,y,3,4,ink);o(x,y,2,3,jade);dot(x-1,y-1,cream)}
+ if(!back)head()
+}
+// A springtail with folding crystal vanes. The tail unfurls on the rising step.
+function quartzPose(g,face,step,adult,battlePose){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',lift=[0,2,1,0][step],s=[0,1,0,-1][step]
+ const ink='#201632',violet='#5f368d',lilac='#b274ea',ice='#9efaff',blue='#4686d0',amber='#ffb143',ivory='#fff4de'
+ const x=side?19:15,y=17-lift
+ const oval=(u,v,r,h,c)=>{o(u,v,r,h,ink);o(u,v,r-1,h-1,c)}
+ function shard(a,b,u,v,r){
+  const m=Math.round((a+u)/2),n=Math.round((b+v)/2)
+  p(ink,a,b,m-r,n,u,v,m+r,n)
+  p(blue,a,b-1,m-r+1,n,u,v+2,m+r-1,n)
+  p(ice,a,b-2,m-r+1,n,u,v+2,m,n)
+  dot(m-1,n,ivory)
+ }
+ function spring(){
+  const a=side?4:15+s*3,b=y+10
+  p(ink,15,y+2,a+6,b-4,a,b+3,a-3,b,side?6:18,b-3,12,y+5)
+  p(amber,14,y+3,a+4,b-4,a,b+2,a-1,b,a+3,b-3)
+  if(side)shard(a,b,3,11-lift,3)
+  else oval(a,b,3,2,ice)
+ }
+ if(!back)spring()
+ for(const d of [-1,1]){
+  const a=15+d*(adult?10:9),b=y+3+s*d
+  p(ink,15,y,a,b-5,a+d*2,b,a-d*2,b+6,15,y+5)
+  p(violet,15,y+1,a,b-3,a+d,b,a-d*2,b+5,15,y+4)
+  oval(a-d*2,b+5,3,2,amber)
+  shard(a,b+2,a+d*2,b-(adult?12:7),3)
+ }
+ oval(15,y+1,8,7,violet)
+ if(adult)for(const d of [-1,1])shard(15+d*4,y,15+d*8,2+s*d,5)
+ shard(15,y+1,15,adult?1:5,4)
+ if(back){
+  for(const d of [-1,1])shard(15+d*3,y+6,15+d*5,y-3,3)
+  spring();return
+ }
+ oval(x,y,7,5,lilac)
+ o(x,y+1,6,2,ink)
+ for(const d of side?[1]:[-1,1]){
+  const u=x+4*d
+  o(u,y+1,1,1,amber);dot(u,y,ivory)
+ }
+ shard(x,y,x+(side?4:0),y-8,3)
+ o(x,y+4,2,0,ivory)
+}
+// Wind lifts the mimic's hem. Its striped canopy echoes the oasis awning.
+function veilPose(g,face,step,adult,battlePose){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const ink='#2e1936',red='#9e324a',silk='#ed7157',sand='#f4b455',cream='#fff1bb',aqua='#63e6cf'
+ const x=side?18:15,y=(adult?13:15)-s,r=adult?11:9
+ for(let i=0;i<3;i++){
+  const a=15+(side?-3:1)*i+Math.round(2*Math.sin(i+step*Math.PI/2))
+  o(a,25+i*2,6-i*2,1,i===1?red:sand)
+  dot(a+7-i,25+i*2,cream);dot(a-7+i,26+i*2,red)
+ }
+ for(const d of [-1,1]){
+  const a=15+d*(adult?14:12),b=y+(adult?1:5)+d*s*2
+  p(ink,15,y,a,b-4,a-d*2,b+3,a,b+7,15,23)
+  p(red,15,y+1,a-d,b-1,a-d*3,b+3,a-d*2,b+6,15,22)
+  p(sand,15,y+3,a-d*2,b+1,a-d*4,b+4,15,20)
+ }
+ o(x,y+3,7,6,ink)
+ if(!back)for(const d of side?[1]:[-1,1]){
+  const a=x+3*d
+  o(a,y+3,1,2,aqua);dot(a,y+2,cream)
+ }
+ for(const edge of [1,0])for(let i=-7;i<=7;i++){
+  const a=x+i,b=y+8+Math.round(Math.sin(i*.55+step*Math.PI/2))
+  o(a,b,edge,1+edge,edge?ink:Math.abs(i)%4<2?sand:silk)
+ }
+ const peak=x-(side?5:0)
+ for(let i=-r;i<=r;i++){
+  const a=x+i,h=y-8+Math.floor(7*Math.abs(i+(side?3:0))/r),b=y+1-Math.floor(Math.abs(i)/5)
+  const stripe=Math.abs(i)%6<3
+  for(let j=Math.min(h,b-1);j<=b;j++)dot(a,j,j===h||j===b||Math.abs(i)===r?ink:stripe?red:cream)
+  if(h+1<b&&Math.abs(i)<r)dot(a,h+1,stripe?silk:sand)
+ }
+ if(adult){
+  for(const d of [-1,1]){
+   p(ink,peak,y-6,peak+d*7,y-11,peak+d*8,y-10,peak+d*5,y-4)
+   p(sand,peak,y-6,peak+d*6,y-9,peak+d*4,y-5)
+  }
+  o(peak,y-6,2,3,ink);o(peak,y-6,1,2,aqua)
+ }
+ if(back){
+  p(red,8,y,22,y,15,22)
+  p(sand,11,y+1,19,y+1,15,20)
+  o(15,y+3,1,1,ink)
+ }
+}
+// A heat-storing serpent. Overlapping bands slide against the outer coil.
+function coilPose(g,face,step,adult,battlePose){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#271932',rock='#503353',coal='#81283b',red='#dc4230',hot='#ff982e',sun='#ffeb86'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=(side?21:15)+s,y=(adult?9:12)-Math.abs(s)
+ const rim=(a,b,r,h,c)=>{o(a,b,r,h,ink);o(a,b,r-1,h-1,c)}
+ const tail=side?5:25
+ const tip=14+s*2
+ p(ink,15,25,tail-3,tip,tail+2,tip,20,25)
+ rim(tail,tip,3,4,red);o(tail,tip,1,2,sun)
+ for(let i=0;i<2;i++){
+  const a=15+(i?s:-s),b=24-i*4,r=(adult?13:11)-3*i
+  rim(a,b,r,5,coal)
+  o(a,b-1,r-2,3,red);o(a,b-2,r-3,2,ink)
+  for(let d=-1;d<=1;d++){
+   const u=a+d*(r-4)+s
+   o(u,b+2,1,1,hot);dot(u,b+1,sun)
+  }
+ }
+ for(const edge of [1,0])for(let j=22;j>=y;j--){
+  const u=Math.round(x+(15-x)*(j-y)/(22-y)+Math.sin((j-y)*.35)*2)
+  o(u,j,2+edge,1+edge,edge?ink:back?rock:hot)
+  if(!edge&&(j-y)%3===1)o(u,j,2,0,back?red:coal)
+ }
+ if(adult)for(const d of side?[-1]:[-1,1]){
+  const a=x+12*d
+  p(ink,x,6,a,2,a-d,13,x,19)
+  p(red,x,7,a-d,4,a-d*2,12,x,18)
+  p(hot,x,9,a-d*2,6,a-d*4,12,x,15)
+  o(a-d*3,9,1,2,sun)
+ }
+ rim(x,y,7,5,rock)
+ p(red,x-5,y-2,x,y-5,x+5,y-2,x,y+1)
+ o(x,y-2,1,2,sun)
+ if(back){o(x,y+2,3,1,coal);return}
+ for(const d of side?[1]:[-1,1]){
+  const a=x+4*d
+  o(a,y+1,2,1,sun);o(a,y+1,0,1,ink)
+ }
+ const nose=x+(side?4:0)
+ rim(nose,y+4,4,2,red)
+ for(const d of [-1,1])dot(nose+d,y+3,ink)
+ if(s===1||battlePose){o(nose,y+6,0,1,red);dot(nose-1,y+8,red);dot(nose+1,y+8,red)}
+}
+function addCoilFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Kiln breath',type:1,power:8,category:'Special',animation:'Flame',reach:2,accuracy:100,pp:15,condition:'Burn',chance:20})-1
+ const brand=w.moves.push({...w.moves[move],name:'Cinder seal',power:1,category:'Status',effect:'Condition only',stat:'Attack',chance:100,pp:6})-1
+ const id=w.forms.length
+ const common={move,primary:1,secondary:-1,color:'#dc4230',passive:'Heat sink',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Embercoil',formKey:'dunes-embercoil',hp:29,attack:6,defense:7,spAttack:9,spDefense:6,speed:7,catchRate:150,
+   habitat:'Glass Dunes · north wall east of Iria after learning Echo',lore:'Sunlight warms the glass beads in its tail. It curls around cold eggs on long desert nights.',
+   next:id+1,level:2,evolveFlag:'echo',evolveHint:'Learn Echo from Iria',lessons:[{level:2,move:brand}],...familyArt('Embercoil',coilPose,false)},
+  {...common,name:'Calderasp',formKey:'dunes-calderasp',secondary:0,hp:42,attack:9,defense:10,spAttack:14,spDefense:9,speed:9,catchRate:65,
+   habitat:'Raise Embercoil after learning Echo',lore:'The vents in its hood glow before dawn. Potters once fired their finest bowls beside a sleeping Calderasp.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Calderasp',coilPose,true)}
+ )
+}
+function addVeilFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Sirocco',type:0,power:8,category:'Special',animation:'Wave',reach:3,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const mirage=w.moves.push({...w.moves[move],name:'False horizon',power:1,category:'Status',effect:'Lower foe',stat:'Special Attack',pp:10})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:-1,color:'#ed7157',passive:'Moon veil',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Duneveil',formKey:'dunes-duneveil',hp:27,attack:4,defense:6,spAttack:8,spDefense:9,speed:8,catchRate:155,
+   habitat:'Glass Dunes · behind the western pillars after reporting to Mell',lore:'It learned the pattern of a striped awning from thirsty travelers. Cool air pools under its folds.',
+   next:id+1,level:2,evolveFlag:'duneReport',evolveHint:'Report the voices to Mell',lessons:[{level:2,move:mirage}],...familyArt('Duneveil',veilPose,false)},
+  {...common,name:'Mirajesty',formKey:'dunes-mirajesty',secondary:1,hp:39,attack:6,defense:8,spAttack:12,spDefense:14,speed:11,catchRate:65,
+   habitat:'Raise Duneveil after Mell’s survey',lore:'Its crown bends sunlight into a phantom caravan. Predators chase the shimmering decoys while the real herd rests.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Mirajesty',veilPose,true)}
+ )
+}
+function addQuartzFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Prism vault',power:8,type:4,category:'Physical',animation:'Lunge',reach:2,accuracy:100,pp:15,condition:'None',chance:0})-1
+ const id=w.forms.length
+ const common={move,primary:4,secondary:-1,color:'#b274ea',passive:'Fleetfoot',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Quartzleap',formKey:'dunes-quartzleap',hp:24,attack:9,defense:5,spAttack:6,spDefense:6,speed:12,catchRate:155,
+   habitat:'Glass Dunes · follow the ringing pillars north from the resonator',lore:'It snaps its tail against sunlit sand. Each landing leaves a tiny glass cup that catches the morning dew.',
+   next:id+1,level:2,evolveGear:3,lessons:[{level:2,move:9}],...familyArt('Quartzleap',quartzPose,false)},
+  {...common,name:'Facetbound',formKey:'dunes-facetbound',secondary:1,hp:33,attack:14,defense:7,spAttack:10,spDefense:8,speed:16,catchRate:65,
+   habitat:'Level up Quartzleap with an Ember fang',lore:'Heat splits its crown into a fan of prisms. Each leap sends a warning flash across the basin.',
+   next:-1,level:5,lessons:[{level:2,move:0}],...familyArt('Facetbound',quartzPose,true)}
+ )
+}
+function addSifterFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Gravel rake',power:8,type:0,category:'Physical',animation:'Slash',reach:1,accuracy:95,pp:19,condition:'None',chance:0})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:-1,color:'#f79024',passive:'Keen eye',growth:95,dungeon:false}
+ w.forms.push(
+  {...common,name:'Sifter',formKey:'dunes-sifter',hp:28,attack:8,defense:9,spAttack:4,spDefense:5,speed:6,catchRate:165,
+   habitat:'Glass Dunes · rustgrass east of the southern road',lore:'Its comb filters grit from buried seeds. Discarded grains mark the trails between its underground granaries.',
+   next:id+1,level:2,evolveMove:10,lessons:[{level:2,move:10}],...familyArt('Sifter',sifterPose,false)},
+  {...common,name:'Scarabank',formKey:'dunes-scarabank',secondary:3,hp:40,attack:12,defense:13,spAttack:6,spDefense:8,speed:9,catchRate:75,
+   habitat:'Raise Sifter with Wither',lore:'When its storehouse fills, the colony takes flight. A ribbon of seedlings traces the next migration.',
+   next:-1,level:5,lessons:[{level:2,move:4}],...familyArt('Scarabank',sifterPose,true)}
+ )
+}
+function addInkFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Lantern jet',type:2,power:8,category:'Special',accuracy:100,pp:16,reach:3,animation:'Wave',condition:'None',chance:0})-1
+ const veil=w.moves.push({...w.moves[move],name:'Ink curtain',power:1,category:'Status',effect:'Lower foe',stat:'Special Defense',pp:10})-1
+ const id=w.forms.length
+ const common={move,primary:2,secondary:-1,color:'#633c85',passive:'Light sleeper',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Inkveil',formKey:'coast-inkveil',hp:25,attack:4,defense:5,spAttack:9,spDefense:6,speed:11,catchRate:150,
+   habitat:'Brindle Quay · bring the marked cloth to Vela at Low Tide Inn',lore:'At dusk it copies lit windows in luminous ink. Young Inkveil use the prints to find their way home.',
+   next:id+1,level:2,evolveMove:veil,lessons:[{level:2,move:veil}],...familyArt('Inkveil',inkPose,false)},
+  {...common,name:'Noctilume',formKey:'coast-noctilume',secondary:4,hp:35,attack:6,defense:7,spAttack:14,spDefense:10,speed:15,catchRate:65,
+   habitat:'Raise Inkveil with Ink curtain',lore:'Its companions read the lights on its mantle as a chart of the night sea. The brightest spot marks a safe anchorage.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Noctilume',inkPose,true)}
+ )
+}
+function addStoneCrabFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Breakwater chop',power:9,accuracy:100,pp:14,type:0,animation:'Slash',category:'Physical',reach:1,condition:'None',chance:0})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:2,color:'#fc8449',passive:'Ballast',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Cragclaw',formKey:'coast-cragclaw',hp:31,attack:8,defense:10,spAttack:4,spDefense:5,speed:6,catchRate:155,
+   habitat:'Brindle Quay · east of Saltglass Works after helping Bram',lore:'It collects broken cobbles and taps them together until it finds a pair that sings in tune.',
+   next:id+1,level:2,evolveGear:4,lessons:[{level:2,move:0}],...familyArt('Cragclaw',stoneCrabPose,false)},
+  {...common,name:'Archclamp',formKey:'coast-archclamp',hp:43,attack:12,defense:15,spAttack:5,spDefense:8,speed:5,catchRate:65,
+   habitat:'Raise Cragclaw holding a Shell charm',lore:'Its arch shelters tiny shorebirds. At high tide it carries their nests up the beach.',
+   next:-1,level:5,lessons:[{level:2,move:10}],...familyArt('Archclamp',stoneCrabPose,true)}
+ )
+}
+function addBloomFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Lotus spray',power:7,accuracy:100,pp:16,type:3,animation:'Vine',category:'Special',reach:3,condition:'Paralysis',chance:20})-1
+ const id=w.forms.length
+ const common={move,primary:3,secondary:2,color:'#f77592',passive:'Dew cup',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Fenloom',formKey:'coast-fenloom',hp:30,attack:4,defense:6,spAttack:8,spDefense:9,speed:5,catchRate:160,
+   habitat:'Reedwater · harvest Clearleaf and visit the western lily dock',lore:'Its trailing roots comb pollen from the water. Each morning it pours a thimble of dew over nearby herbs.',
+   next:id+1,level:2,evolveFlag:'clearleafPicked',evolveHint:'Harvest Clearleaf',lessons:[{level:2,move:2}],...familyArt('Fenloom',bloomPose,false)},
+  {...common,name:'Crownraft',formKey:'coast-crownraft',hp:42,attack:6,defense:9,spAttack:12,spDefense:14,speed:6,catchRate:70,
+   habitat:'Raise Fenloom after harvesting Clearleaf',lore:'Floating nurseries gather beneath its golden stamens. Gardeners follow the seedlings to find fresh springs.',
+   next:-1,level:5,lessons:[{level:2,move:4}],...familyArt('Crownraft',bloomPose,true)}
+ )
+}
 function addRippleFamily(){
  const move=w.moves.push({...w.moves[0],name:'Sounding ring',power:9,accuracy:100,pp:12,type:2,animation:'Wave',category:'Special',reach:3,condition:'None',chance:0})-1
  const id=w.forms.length
@@ -4411,6 +4861,13 @@ addEelFamily()
 addSurfFamily()
 addStiltFamily()
 addRippleFamily()
+addBloomFamily()
+addStoneCrabFamily()
+addInkFamily()
+addSifterFamily()
+addQuartzFamily()
+addVeilFamily()
+addCoilFamily()
 // New adventures only. Existing Fernvale projects retain their own events.
 // These pieces are ordinary project tiles. Gates and story checks use the event editor.
 function buildLookout(r){
@@ -4482,6 +4939,8 @@ function orchardWelcome(r){
 coastTemplate(w,0,9,()=>orchardWelcome(w.maps[0]))
 w.plants[0].harvestFlag='sunberryPicked'
 w.plants[0].harvestNote='A bell rings south of the cottage.'
+w.plants[3].harvestFlag='clearleafPicked'
+w.plants[3].harvestNote='A pink flower stirs at the lily dock east of Reedwater’s wheel.'
 w.maps[0].events[129]={kind:'Wild',enemy:firstBell,appear:'sunberryPicked',level:1,target:0,x:1,y:1,text:'A dewdrop rings against a tiny brass flower.'}
 w.maps[0].layers[1][63]=-1
 w.maps[0].layers[0][63]=w.tiles.push({name:'Beacon roost',pattern:'nest',solid:false,color:'#ffcc61',effect:'None'})-1
@@ -5732,11 +6191,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 2 · D2c-a1 · 2026-12-29')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 2 · D2k-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html" download="Wildforge-D2c-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html" download="Wildforge-D2k-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
