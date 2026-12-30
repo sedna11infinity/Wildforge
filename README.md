@@ -1,10 +1,24 @@
-# Wildforge · Asterwake Basin v7 · Echoes in the Ice
+# Wildforge · Asterwake Basin v8 · Starfall Signal
 
-**[Play current stable v7 — Echoes in the Ice](https://sedna11infinity.github.io/Wildforge/?v=397a7fbf2a01)**
+**[Play current stable v8 — Starfall Signal](https://sedna11infinity.github.io/Wildforge/?v=ab89222080315)**
 
-**[Play current alpha — D4b-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=c6679242a55d5)**
+**[Play current alpha — D4j-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=ab89222080315)**
 
-**Wave 4 alpha • Two relay encounters in fresh adventures**
+**Starfall Signal • Ten new families and three new maps**
+
+Start a fresh adventure in a separate browser profile to explore the new routes. Continue keeps the world you saved. To reach Starfall, collect the wire in the west nets at Brindle Quay, help Ivo on the east pier and walk into the red sail just south of him.
+
+- On Starfall Landing, follow Neri’s directions to the two mirrors. Check the striped tower, then search the northwest cape for Tempestray → Thunderveil.
+- Follow the light through the eastern arch into Undertow Vault. Turn the western wheel, read the ledger and look east for Tidewatch → Reefregent.
+- Find the newly opened arch northwest of the wheel. The west bank in Resonance Grotto holds a clue to the bell puzzle. Follow the reply east for Hollowchime → Tollspire.
+- Take the west aisle behind the bells. Your decision with Una changes which shore lights up. Look south of the golden coral for Luxwisp → Solbrine.
+- Tell Neri what happened. Look southwest of her for Gloamkit → Duskweft. Back in Brindle Quay, take the cog to Saltglass Works and check the southeast corner for Clockscale → Hourcrest.
+- In Fernvale Observatory, help Pip and inspect the telescope before leaving. The west roost leads to Astralurk → Sidereel.
+- In Glass Dunes, sound the resonator and the loose chime. Cross the glass bridge south of the resonator for Prismantle → Opalbastion. Level it up holding a Shell charm.
+
+**New Creator tools**
+
+In Tiles, open **Change artwork on quest flag**. Enter a flag and select another tile for the new artwork. The painted tile keeps its collision and movement rules. In Events, add dialogue options to an NPC and select **Hint only** for answers that let the player try again. A hint shows its reply without committing the choice, spending items or giving rewards.
 
 - In Lantern Mine, coil the cable south of the east entrance. Talk to Pell by the southern stairs and look west for Aetherimp. Teach it Fold space to evolve into Veiljester.
 - In Reedwater, drain the spillway and fit the brass dial into the flood marker east of the find. Search the mud to the south for Relayling. Level it up to evolve it into Tidecaster.
@@ -27,9 +41,9 @@
 - Search the rustgrass east of the southern road in Glass Dunes for Sifter. Follow the ringing pillars north for Quartzleap.
 - Report to Mell and revisit the western pillars for Duneveil. Learn Echo from Iria and explore the north wall to the east for Embercoil.
 
-The eastern Reedwater boardwalk now has a passing lane beside Ripplehorn. Both editions include all three waves in fresh worlds. Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
+The eastern Reedwater boardwalk now has a passing lane beside Ripplehorn. Both editions include all four waves in fresh worlds. Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
 
-If you still see v6, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v6. Keep your browser data intact so you don’t lose local saves.
+If you still see v7, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v7. Keep your browser data intact so you don’t lose local saves.
 
 Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and face bosses that move like chess pieces. Between expeditions, tend crops at home or open Creator to build your own world.
 
@@ -140,7 +154,7 @@ In **Classes**, open Trainer attributes to set level 1 stats and per-level gains
 
 ## Asterwake Basin
 
-This release expands the Orchard Coast adventure with 16 interconnected maps, a discovery chart and new side quests. The first chapter ends with the Lantern Mine expedition. The larger Meridian story, trainer skill trees and expanded monster families are still in development.
+This release expands the Orchard Coast adventure with 19 interconnected maps, a discovery chart and new side quests. The first chapter ends with the Lantern Mine expedition. The larger Meridian story, trainer skill trees and expanded monster families are still in development.
 
 Existing saves retain their original maps and quests. **To try the new world without replacing your own, open the game in a separate browser profile.** Make a full Backup before changing projects. Private windows typically discard saves when closed.
 
@@ -199,7 +213,7 @@ Creator → Farming adds species and edits growth, soil, yield, thresholds, thre
 
 The offline engine, editor and default content share one HTML file. Maps use 16-pixel logical tiles, three layers and separate event records. The coast generator creates ordinary editable maps. Project data includes crops, supplies, balance settings, artwork and authored events. The adventure tracks party, reserves, inventory, equipment, flags, moving stones, dungeon state, claimed site, gardens and home layouts.
 
-The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2, v3, v4, v5 and v6. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
+The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2, v3, v4, v5, v6 and v7. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
 
 Limitations include one active project per edition in each browser profile, fixed supply roles and room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
 
@@ -211,4 +225,4 @@ Local files and the Pages site have separate browser storage. Use Backup and Imp
 
 ## Play
 
-[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=397a7fbf2a01)
+[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=ab89222080315)
