@@ -2,7 +2,11 @@
 
 **[Play current stable v8 — Starfall Signal](https://sedna11infinity.github.io/Wildforge/?v=ab89222080315)**
 
-**[Play current alpha — D4j-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=ab89222080315)**
+**[Play current alpha — E1-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=d074a80a449c4)**
+
+**Alpha • Reedwater relay**
+
+Start a fresh alpha adventure in a separate browser profile to keep older worlds intact. Fit the dial in the flood marker, report to Moss and speak to Vale by the west shelves at Reedwater Station. Choose the reeds or the pumps and use the matching desk beside Linn. This chapter currently ends at the keeper’s message. The follow-up in Lantern Mine is still in development.
 
 **Starfall Signal • Ten new families and three new maps**
 
