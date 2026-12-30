@@ -1,13 +1,16 @@
-# Wildforge · Asterwake Basin v6 · Shore and Sand
+# Wildforge · Asterwake Basin v7 · Echoes in the Ice
 
-**[Play current stable v6 — Shore and Sand](https://sedna11infinity.github.io/Wildforge/?v=0ded923fcaa)**
+**[Play current stable v7 — Echoes in the Ice](https://sedna11infinity.github.io/Wildforge/?v=397a7fbf2a01)**
 
-**[Play current alpha — D3b-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=cd30812ad43)**
+**[Play current alpha — D3j-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=397a7fbf2a01)**
 
-**Wave 3 alpha • Two new Glass Dunes families**
+**Echoes in the Ice • Ten new families across Glass Dunes, Cobalt Ridge and Lantern Mine**
 
 - Ring the eastern resonator, then follow the trail south of Mell to Cactusknot. Learn Root braid to evolve into Briarcairn.
 - Follow the ringing pillars north to the loose chime. Search the cliff two steps south and one east for Sunmantle. Raise it to discover Aureclipse and try Noon halo before Solar quill.
+
+- Follow Tern’s instructions to the survey notes. Check the bank north of the cache, then return to Venn and search below the rail crossing.
+- In Lantern Mine, the green crosses restore HP and PP. Relight the cold lantern in the northeast gallery, move the stone at the west end and coil the loose cable south of the east entrance.
 
 **Shore and Sand • Ten more families, twenty new forms**  
 
@@ -19,9 +22,9 @@
 - Search the rustgrass east of the southern road in Glass Dunes for Sifter. Follow the ringing pillars north for Quartzleap.
 - Report to Mell and revisit the western pillars for Duneveil. Learn Echo from Iria and explore the north wall to the east for Embercoil.
 
-The eastern Reedwater boardwalk now has a passing lane beside Ripplehorn. The two Wave 3 families are exclusive to fresh alpha worlds. Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
+The eastern Reedwater boardwalk now has a passing lane beside Ripplehorn. Both editions include all three waves in fresh worlds. Older alpha saves keep their original roster. To try these encounters without replacing an earlier alpha save, open the alpha link in a fresh browser profile.
 
-If you still see v5, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v5. Keep your browser data intact so you don’t lose local saves.
+If you still see v6, your browser may have cached the previous page. Open the versioned link above and check the title screen. On Windows, press **Ctrl+F5** if it still shows v6. Keep your browser data intact so you don’t lose local saves.
 
 Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and face bosses that move like chess pieces. Between expeditions, tend crops at home or open Creator to build your own world.
 
@@ -76,6 +79,21 @@ Seeing a wild monster reveals its name and a habitat hint. Catch it to read the 
 | Quartzleap → Facetbound | North of the resonator, among the ringing pillars |
 | Duneveil → Mirajesty | Behind the western pillars after reporting to Mell |
 | Embercoil → Calderasp | North wall east of Iria after learning Echo |
+
+### Echoes in the Ice
+
+| Family | Where to look |
+| --- | --- |
+| Cactusknot → Briarcairn | South of Mell after sounding the eastern resonator. Learn Root braid. |
+| Sunmantle → Aureclipse | East cliff after ringing the loose chime |
+| Oreling → Lodestarvein | Southeast of the rail crossing after reporting to Venn |
+| Rimehare → Sleetstride | Approach the survey cache from the north after recovering the notes. |
+| Shalehorn → Torcrest | Defeat Bo by the rail and follow the north road past Tern. |
+| Glacis → Prismora | Clear the spring behind Nia. Level up holding a Shell charm. |
+| Flintbat → Pyrosonar | Northeast mine gallery after lighting the lantern |
+| Snowbell → Frostcarol | Use Echo on the chime west of the long ice run, then head south. |
+| Cobaltusk → Faultbreaker | Push the west den boulder north twice. Level up holding a Shell charm. |
+| Sparkmole → Voltdrill | West of the cable in the southeast mine gallery |
 
 ## Trainer paths and new stories
 
@@ -176,7 +194,7 @@ Creator → Farming adds species and edits growth, soil, yield, thresholds, thre
 
 The offline engine, editor and default content share one HTML file. Maps use 16-pixel logical tiles, three layers and separate event records. The coast generator creates ordinary editable maps. Project data includes crops, supplies, balance settings, artwork and authored events. The adventure tracks party, reserves, inventory, equipment, flags, moving stones, dungeon state, claimed site, gardens and home layouts.
 
-The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2, v3, v4 and v5. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
+The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2, v3, v4, v5 and v6. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
 
 Limitations include one active project per edition in each browser profile, fixed supply roles and room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
 
@@ -188,4 +206,4 @@ Local files and the Pages site have separate browser storage. Use Backup and Imp
 
 ## Play
 
-[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=0ded923fcaa)
+[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=397a7fbf2a01)
