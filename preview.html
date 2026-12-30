@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · E7-a1 · 2026-12-30</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F10-a1 · 2026-12-30</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -56,6 +56,11 @@ body:not(.game) h1{font-size:23px}
 body:not(.game) #edit{display:none}
 body:not(.game) main{grid-template-columns:minmax(0,1fr) minmax(280px,32%);gap:8px;min-height:0}
 body:not(.game) main>*{align-self:stretch;position:static;min-height:0;padding:10px;overflow:auto;scrollbar-width:thin;scrollbar-color:#557677 #193036}
+body:not(.game) main:has(.start) aside{grid-row:auto}
+@media(min-width:761px) and (max-height:520px){
+ body:not(.game){width:min(100vw,1100px);height:100dvh}
+ body:not(.game) h1{font-size:18px}
+}
 body:not(.game) section{display:flex;flex-direction:column}
 body:not(.game) #stage{margin:auto 0;overflow:auto;min-height:0}
 body:not(.game) #view{margin:auto;width:auto;max-width:100%;max-height:100%;aspect-ratio:auto}
@@ -113,6 +118,13 @@ body:not(.game) #panel>.tabs{display:grid;grid-template-columns:repeat(4,1fr);ga
 @media(pointer:coarse){#pad{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:720px){#arena{grid-template-columns:1fr;display:block}.trialBoard,.trialActions{padding:12px}.squares{width:min(95%,43dvh);margin:auto}.square.bossCell{font-size:7cqw}.trialActions{overflow:visible}.game #stage:has(#arena:not([hidden])){height:100dvh}#arena h2{margin:4px 0}.trialSkills button,.links button{padding:5px}#arena p{margin:4px 0}}
 #overlay.full:has(.gearSet){padding:clamp(12px,2cqw,22px);scrollbar-width:thin}
+#overlay .gearCompare{width:100%;max-width:680px;margin:0 auto;font-size:clamp(13px,2cqw,17px)}
+.gearCompare table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.gearCompare th,.gearCompare td{text-align:right;padding:clamp(4px,1cqw,9px);border-bottom:1px solid #36545c}
+.gearCompare th:first-child{text-align:left;overflow-wrap:anywhere;max-width:39cqw}
+.gearCompare td:last-child{font-weight:bold}
+.gearCompare .gain{color:#96e6b1}.gearCompare .loss{color:#ffac8e}
+.gearCompare .row{margin-top:12px;gap:8px;flex-wrap:wrap}
 .gearSet{margin:8px 0;padding:10px 14px;font-size:14px}.gearSlots{margin:6px 0}.gearSlots button{padding:6px}
 .game:has(#overlay[open]) footer:not(:has(.warning)){display:none}
 #deepUI[hidden]{display:none}#deepUI{position:absolute;inset:0;pointer-events:none;font-size:clamp(12px,1.6vw,17px)}
@@ -131,6 +143,10 @@ body:not(.game) #panel>.tabs{display:grid;grid-template-columns:repeat(4,1fr);ga
 #leadFlash{position:absolute;z-index:15;top:24%;left:50%;translate:-50% 0;background:#142730ee;color:#ffe894;border:1px solid #ffe894;padding:6px 12px;border-radius:10px;pointer-events:none}
 .orders{display:flex;gap:4px;margin-top:5px;pointer-events:auto}.orders button{font-size:clamp(10px,1.4cqw,15px);padding:4px 7px}
 .piece{display:inline-block;position:relative;z-index:5;pointer-events:none}.square.bossCell{z-index:4}.square.heroCell{z-index:3}
+.trialMark{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font:bold clamp(10px,1.5cqw,16px)/1.15 system-ui;white-space:nowrap;border-radius:4px;background:#2b161b;color:#ffbf98;border:1px solid currentColor;padding:0 3px;pointer-events:none;z-index:8}
+.trialMark.block{background:#0a292f;color:#92ffec}
+.square:has(.trialMark){z-index:6}
+.trialShield{position:absolute;inset:3%;border:3px solid #90ffec;border-radius:36% 36% 55% 55%;box-shadow:inset 0 0 12px #47ead484;pointer-events:none;z-index:7}
 #reticle{position:absolute;pointer-events:none;z-index:10;color:#ffe380;font-size:clamp(16px,2.6cqw,32px);line-height:1;text-shadow:0 1px 3px black}
 .homestead{display:grid;grid-template-columns:minmax(0,1fr) 24%;gap:2%;align-items:start;margin-top:10px}.homestead #hearth{cursor:crosshair;touch-action:manipulation}.homeTools{display:grid;gap:7px}.homeTools small{margin-top:5px}.toolGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}.homeTools button{padding:6px 5px;font-size:clamp(11px,1.45cqw,16px)}.homeTools .row{gap:4px}.homeTools p{font-size:clamp(12px,1.6cqw,16px)}.homeTools .row button{flex:1}
 @media(max-width:660px){.homestead{grid-template-columns:1fr;gap:8px}.homeTools{grid-template-columns:1fr 1fr}.homeTools p,.homeTools small,.toolGrid,.homeTools .row{grid-column:1/-1}.toolGrid{grid-template-columns:repeat(4,1fr)}}
@@ -411,32 +427,62 @@ function loot(prefer){
  if(auto)hero.worn[id%3]=id
  return (auto?'Equipped ':'Found ')+setBook[Math.floor(id/3)].name+' '+slots[id%3]
 }
-function pieces(k){return hero.worn.filter(i=>Math.floor(i/3)===k).length}
+function pieces(k,worn=hero.worn){return k<0?0:worn.filter(i=>Math.floor(i/3)===k).length}
+function gearPower(worn){return worn.filter(i=>i>=0).length*2}
 function bonded(a,k){
  const b=w.forms[a.id]
  const type=w.setTypes[k]
  return type>=0&&(b.primary===type||b.secondary===type)
 }
-function monsterBonus(a){
+function monsterBonus(a,worn=hero?.worn){
  if(!hero||!party.includes(a))return 1
- return setBook.reduce((mult,set,k)=>pieces(k)>=2&&bonded(a,k)?(pieces(k)===3?w.balance.trio:w.balance.pair):mult,1)
+ return setBook.reduce((mult,set,k)=>pieces(k,worn)>=2&&bonded(a,k)?(pieces(k,worn)===3?w.balance.trio:w.balance.pair):mult,1)
 }
-function skillBonus(skill){
- const k=setBook.findIndex(s=>s.skill===skill),count=pieces(k)
+function skillBonus(skill,worn=hero.worn){
+ const k=setBook.findIndex(s=>s.skill===skill),count=pieces(k,worn)
  return count===3?w.balance.trioSkill:count===2?w.balance.pairSkill:1
 }
-function equipGear(id){
+let gearChoice=null
+function gearProposal(id){
+ const next=hero.worn.slice()
+ next[id%3]=next[id%3]===id?-1:id
+ return next
+}
+function gearName(id){return id<0?'Empty':setBook[Math.floor(id/3)].name+' '+slots[id%3]}
+function compareGear(id){
  if(!gearOpen||!hero.owned.includes(id))return
- const i=id%3
- hero.worn[i]=hero.worn[i]===id?-1:id;ui()
+ gearChoice=id;ui();overlay.scrollTop=0
+ overlay.querySelector('.gearCompare button')?.focus()
+}
+function gearBack(){
+ const id=gearChoice
+ if(id===null){gearOpen=false;menu=true;ui();return}
+ gearChoice=null;ui()
+ document.getElementById('gear-'+id)?.focus()
+}
+function equipGear(id){
+ if(!gearOpen||gearChoice!==id||!hero.owned.includes(id))return
+ hero.worn=gearProposal(id);gearBack()
+}
+function gearComparison(id){
+ const current=hero.worn,next=gearProposal(id),slot=id%3,remove=next[slot]<0
+ const row=(name,a,b,prefix='×')=>'<tr><th scope=row>'+esc(name)+'</th><td>'+prefix+a+'</td><td class="'+(a===b?'':b>a?'gain':'loss')+'">'+(a===b?'':b>a?'↑ ':'↓ ')+prefix+b+'</td></tr>'
+ return '<section class=gearCompare><div class=pageTitle><h2>Compare · '+slots[slot]+'</h2>'+btn('Cancel','gearBack()')+'</div>'+
+ '<p>'+gearName(current[slot])+' → <b>'+gearName(next[slot])+'</b></p>'+
+ '<table><thead><tr><th>Bonus</th><th>Now</th><th>After</th></tr></thead><tbody>'+
+ row('Strike power',gearPower(current),gearPower(next),'+')+
+ setBook.map((s,k)=>row(s.skill+' · '+pieces(k,current)+'/3'+(pieces(k,current)===pieces(k,next)?'':' → '+pieces(k,next)+'/3'),skillBonus(s.skill,current),skillBonus(s.skill,next))).join('')+
+ party.map(a=>row(w.forms[a.id].name,monsterBonus(a,current),monsterBonus(a,next))).join('')+
+ '</tbody></table><div class=row>'+btn((remove?'Remove ':'Equip ')+gearName(id),'equipGear('+id+')',true)+'</div></section>'
 }
 function setTypeLabel(k){return esc(w.types[w.setTypes[k]]?.name??'Unassigned')}
 function gearPanel(){
+ if(gearChoice!==null&&hero.owned.includes(gearChoice))return gearComparison(gearChoice)
  let h='<div class=pageTitle><h2>Armory</h2>'+btn('Back','gearOpen=false;menu=true;ui()')+'</div><div class=row><small>TRIALS WON · '+hero.wins+'</small><b>'+hero.owned.length+' / 9 pieces</b></div>'
  h+='<p>Each equipped piece adds 2 power to hero strikes. Find pieces in battle or challenge a gold chess marker for a guaranteed missing piece.</p>'
  return h+setBook.map((s,k)=>'<div class=gearSet style="--accent:'+s.color+'"><div class=row><small>'+s.name.toUpperCase()+' · '+pieces(k)+'/3</small>'+setTypeLabel(k)+'</div><div class=gearSlots>'+slots.map((slot,i)=>{
  const id=k*3+i,own=hero.owned.includes(id),on=hero.worn[i]===id
- return '<button '+(own?'':'disabled')+' class="'+(on?'on':'')+'" onclick="equipGear('+id+')">'+slot+'<br><span>'+(on?'Equipped':own?'Equip':'Missing')+'</span></button>'
+ return '<button id="gear-'+id+'" aria-label="'+gearName(id)+' · '+(on?'Equipped':own?'Compare':'Missing')+'" '+(own?'':'disabled')+' class="'+(on?'on':'')+'" onclick="compareGear('+id+')">'+slot+'<br><span>'+(on?'Equipped':own?'Compare':'Missing')+'</span></button>'
  }).join('')+'</div>2 pieces · '+s.skill + ' ×'+w.balance.pairSkill+' and '+setTypeLabel(k)+' allies ×'+w.balance.pair+'<br>3 pieces · '+s.skill+' ×'+w.balance.trioSkill+' and '+setTypeLabel(k)+' allies ×'+w.balance.trio+'</div>').join('')
 }
 function enlist(a){
@@ -521,7 +567,7 @@ function trainerCombatant(){
  return {life:max,max,focusMax,focus:focusMax-1+guardValue('capacitor'),guard:0}
 }
 function trainerArmor(special=false){return Math.trunc((trainerStat(special?'spDefense':'defense')-10)/2)+talent(1)+guardValue('plate')}
-function trainerPower(skill,range=0){return trainerStat(['Bolt','Talent','Arc'].includes(skill)?'spAttack':'attack')-10+(skill==='Bolt'&&range>=3?guardValue('precision'):0)+guardValue(skill)+hero.worn.filter(i=>i>=0).length*2+2*talent(0)}
+function trainerPower(skill,range=0){return trainerStat(['Bolt','Talent','Arc'].includes(skill)?'spAttack':'attack')-10+(skill==='Bolt'&&range>=3?guardValue('precision'):0)+guardValue(skill)+gearPower(hero.worn)+2*talent(0)}
 function startTrial(e){
  aim=null;heldKeys.clear();clearDirection();
  const k=piecesList.indexOf(e.piece)
@@ -686,18 +732,42 @@ function liveInput(kind,cell){
  if(now-(moving?lastStep:lastStrike)<actionDelay(moving))return
  const priorHP=trial.hp
  if(!trialAction(kind,cell))return
- if(trial&&trial.hp<priorHP){$('arena').querySelector('.piece')?.animate?.([{filter:'brightness(3)',scale:'1.3'},{filter:'none',scale:'1'}],{duration:250})}
+ if(trial&&trial.hp<priorHP)trialImpact('.piece',priorHP-trial.hp)
+ if(trial&&kind==='Counter')trialImpact('#heroTile',0,'Guard')
  if(trial){
   if(moving)lastStep=now;else lastStrike=now
  }
 }
+function reducedTrialMotion(){
+ return trialMotion==='reduced'||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+}
+function trialImpact(selector,amount,block=''){
+ const actor=$('arena').querySelector(selector)
+ if(!actor)return
+ const tile=actor.parentElement,mark=document.createElement('span')
+ mark.setAttribute('aria-hidden','true')
+ mark.className='trialMark'+(block?' block':'')
+ mark.textContent=block||'−'+amount
+ tile.append(mark)
+ const still=reducedTrialMotion()
+ if(block){
+  const shield=document.createElement('span')
+  shield.className='trialShield';shield.setAttribute('aria-hidden','true');tile.append(shield)
+  if(!still)shield.animate?.([{transform:'scale(.72)',opacity:.4},{transform:'scale(1.08)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:225})
+ }else if(!still){
+  actor.animate?.([{transform:'translateX(0)'},{transform:'translateX(-9%)',filter:'brightness(1.6)'},{transform:'translateX(6%)'},{transform:'translateX(0)'}],{duration:195})
+ }
+ if(!still)mark.animate?.([{transform:'translate(-50%,25%)'},{transform:'translate(-50%,-15%)'},{transform:'translate(-50%,0)'}],{duration:220})
+}
 function animatePiece(selector,old,cell){
- if(old===cell||typeof window.matchMedia!=='function'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(old===cell||reducedTrialMotion())return
  const el=$('arena').querySelector(selector)
  if(!el?.animate)return
- const size=$('arena').querySelector('.square').getBoundingClientRect().width+3
- const x=(old%7-cell%7)*size,y=(Math.floor(old/7)-Math.floor(cell/7))*size
- el.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate(0,0)'}],{duration:selector==='.piece'?320:135,easing:'cubic-bezier(.22,.7,.24,1)'})
+ const tiles=$('arena').querySelectorAll('.square')
+ const a=tiles[old].getBoundingClientRect(),b=tiles[cell].getBoundingClientRect()
+ const x=a.left-b.left,y=a.top-b.top,boss=selector==='.piece'
+ const arc=boss&&trial.k===2?b.height*.48:boss?0:b.height*.075
+ el.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate('+x/2+'px,'+(y/2-arc)+'px)'},{transform:'translate(0,0)'}],{duration:boss?320:Math.min(115,actionDelay(true)),easing:'cubic-bezier(.32,.08,.24,1)'})
 }
 function trialBeat(){
  const t=trial;if(!t||t.paused)return
@@ -713,11 +783,12 @@ function trialBeat(){
  delete t.linked
  const droneLog=droneBeat(t,t)
  if(!t.hp){finishTrial(true,1);return}
- if(t.parry&&danger(t,t.player)){
+ const incoming=danger(t,t.player),parried=t.parry&&incoming,lifeBefore=t.life
+ if(parried){
   const healed=Math.min(t.max-t.life,guardValue('mend'))
   t.life+=healed;log='Parried'+(healed?' · +'+healed+' HP':'')
  }
- else if(danger(t,t.player)){
+ else if(incoming){
   const hit=absorbHit(t,Math.max(1,(t.power??(10+t.k*2))-armor));t.life=Math.max(0,t.life-hit);log='Hit for '+hit
  }
  else if(t.life<t.max&&guardValue('evade')){
@@ -728,6 +799,8 @@ function trialBeat(){
  if(!t.life){finishTrial(false);return}
  t.enemy=pursuit(t);t.round++;t.guard=Math.max(0,t.guard-1);t.cast=Math.max(0,(t.cast||0)-1);t.log=[log,droneLog].filter(Boolean).join(' · ');t.remaining=2400
  ui();animatePiece('.piece',b,t.enemy)
+ if(parried)trialImpact('#heroTile',0,'Parry')
+ else if(incoming)trialImpact('#heroTile',lifeBefore-t.life)
 }
 function runClock(t){
  if(liveTrial===t||typeof requestAnimationFrame!=='function')return
@@ -784,7 +857,9 @@ function renderTrial(){
   const g=$('trialEmblem').getContext('2d')
   g.imageSmoothingEnabled=false;g.scale(2,2);tile(g,t.art-1)
  }
- const portrait=$('heroTile').getContext('2d');portrait.save();portrait.translate(4,8);fieldTrainer(portrait,false,false,'down',w.playerArt);portrait.restore()
+ const dx=b%7-p%7,dy=Math.floor(b/7)-Math.floor(p/7)
+ const facing=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')
+ const portrait=$('heroTile').getContext('2d');portrait.save();portrait.translate(4,8);fieldTrainer(portrait,false,false,facing,w.playerArt);portrait.restore()
  if(focusIndex>=0)box.querySelectorAll('button')[focusIndex]?.focus({preventScroll:true})
 }
 
@@ -7597,6 +7672,31 @@ let n=tileMode?Number(prompt('Tile width in pixels for a square grid. Enter 0 fo
 if(!Number.isInteger(n)||n<0||n&&((im.width%n)||(im.height%n)||im.width*im.height/n/n>256))return say('Choose an even grid of up to 256 tiles.')
 let c=document.createElement('canvas');c.width=c.height=tileMode?16:48;let g=c.getContext('2d');g.imageSmoothingEnabled=false
 for(let y=0;y<im.height;y+=n||im.height)for(let x=0;x<im.width;x+=n||im.width){g.clearRect(0,0,c.width,c.height);g.drawImage(im,x,y,n||im.width,n||im.height,0,0,c.width,c.height);let img=c.toDataURL();t=w.tiles.push({name:'Tile '+w.tiles.length,img,solid:false,effect:'None'})-1}ui()};im.src=url};input.click()}
+// The inspector is rebuilt synchronously when a field commits. Restore the
+// intended keyboard destination only if that update removed the original node.
+function editorControls(panel){
+ return [...panel.querySelectorAll('input:enabled,select:enabled,button:enabled,summary,textarea:enabled')].filter(el=>el.getClientRects().length&&el.tabIndex>=0)
+}
+function trackEditorFocus(event){
+ const panel=$('panel'),from=event.target
+ if(playing||menu||!panel.contains(from))return
+ const tabbing=event.type==='keydown'
+ if(tabbing?event.key!=='Tab':!from.matches('select,input[type=checkbox]'))return
+ const controls=editorControls(panel),index=controls.indexOf(from)
+ if(index<0)return
+ const step=tabbing?(event.shiftKey?-1:1):0
+ const key=from.getAttribute('onchange'),section=tab
+ setTimeout(()=>{
+  if(from.isConnected||tab!==section||playing||menu||(!tabbing&&document.activeElement!==document.body))return
+  const next=editorControls(panel)
+  const at=key&&next[index]?.getAttribute('onchange')!==key?next.findIndex(el=>el.getAttribute('onchange')===key):index
+  if(at<0)return
+  const target=next[at+step]
+  if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'})}
+ },0)
+}
+$('panel').addEventListener('keydown',trackEditorFocus,true)
+$('panel').addEventListener('change',trackEditorFocus,true)
 function ui(){cache.clear();$('reticle').hidden=true
  syncEditorCamera()
 if(playing&&!deep&&!trial&&!battle)fieldPatrol()
@@ -7638,14 +7738,17 @@ else{
 w.intro??='';h+='<label>First message<input value="'+esc(w.intro)+'" onchange="w.intro=this.value"></label>';obj=map();h+=field('Region','name')+habitatEditor()+chartEditor()+'<hr><p>'+btn('Place event','place()')+btn('Connect Brindle Quay','buildQuay()')+btn('Blank world','blankWorld()')+btn('Set spawn','setSpawn()')+' '+btn('Remove','delete map().events[cell];ui()')+'</p>'
 obj=map().events[cell];if(obj)h+=eventEditor(obj)}
 }
-const panel=$('panel'),editingForm=!playing&&!menu&&tab===1?w.forms[f]:null
-const openSections=editingForm&&panel.currentForm===editingForm
- ?new Set(Array.from(panel.querySelectorAll('details[open] > summary'),z=>z.textContent)):null
+const panel=$('panel'),subject=!playing&&!menu?(tab===3?map().events[cell]||map():obj):null
+const sameSubject=subject&&panel.subject===subject&&panel.editorTab===tab
+const sections=sameSubject?new Map(Array.from(panel.querySelectorAll('details > summary'),z=>[z.textContent,z.parentElement.open])):null
+const scroll=panel.scrollTop,tilesScroll=panel.querySelector('.tiles')?.scrollTop
 panel.innerHTML=h
-panel.currentForm=editingForm
-if(openSections)for(const title of panel.querySelectorAll('details > summary')){
- title.parentElement.open=openSections.has(title.textContent)
+panel.subject=subject;panel.editorTab=tab
+if(sections)for(const title of panel.querySelectorAll('details > summary')){
+ if(sections.has(title.textContent))title.parentElement.open=sections.get(title.textContent)
 }
+if(sameSubject)panel.scrollTop=scroll
+if(tilesScroll&&panel.querySelector('.tiles'))panel.querySelector('.tiles').scrollTop=tilesScroll
 document.body.classList.toggle('game',playing||menu)
 renderCombat();renderTrial();renderDeep();if(aim&&(deep||trial)&&!trial?.paused)showAim(...aim)
 $('combat').inert=resolving||menu||teamOpen||bagOpen
@@ -7832,6 +7935,18 @@ function downloadWorld(full=false){
  const data=full?{format:'Wildforge',version:2,world:w,adventure:run}:w
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=full?'Wildforge-backup.json':'Wildforge.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+function checkSavedMonster(unit,world){
+ const ref=(id,list)=>Number.isInteger(id)&&id>=0&&id<list.length
+ if(!unit||!ref(unit.id,world.forms)||!Array.isArray(unit.moves)||!unit.moves.every(id=>ref(id,world.moves)))throw Error('Missing form or move')
+ if(unit.lineage!=null&&(!Array.isArray(unit.lineage)||!unit.lineage.every(id=>world.forms.some(z=>z.formKey===id))))throw Error('Invalid evolution history')
+ if(unit.held==null)unit.held=null
+ else if(!Number.isInteger(unit.held)||(!ref(unit.held,world.supplies)&&!ref(plantOf(unit.held),world.plants)))throw Error('Invalid held item')
+ if(unit.condition!=null&&!conditions.includes(unit.condition))throw Error('Invalid status condition')
+ // A creator may lower the PP cap between sessions. The move reader clamps
+ // remaining uses to that new cap. Preserve previously earned values here.
+ if(unit.pp!=null&&(typeof unit.pp!=='object'||Array.isArray(unit.pp)||Object.entries(unit.pp).some(([key,n])=>
+  key!=='basic'&&(!ref(+key,world.moves)||String(+key)!==key)||!Number.isInteger(n)||n<0||n>999)))throw Error('Invalid remaining PP')
+}
 function readProject(data){
  const full=data?.format==='Wildforge'
  if(full&&data.version!==2)throw Error('Unsupported backup version')
@@ -7879,7 +7994,10 @@ function readProject(data){
  if(a.start&&!at(...a.start))throw Error('Invalid spawn')
  if(save){
   if(!at(save.m,save.pos)||!save.hero||!Array.isArray(save.bag)||!Array.isArray(save.party)||!valid(save.active,save.party.length)||!save.party.length)throw Error('Invalid save')
-  for(const unit of save.party.concat(save.reserves||[],save.battle||[]))if(!a.forms[unit.id]||unit.lineage!=null&&(!Array.isArray(unit.lineage)||!unit.lineage.every(id=>a.forms.some(z=>z.formKey===id)))||!unit.moves.every(v=>a.moves[v]))throw Error('Missing form or move')
+  if(save.reserves!=null&&!Array.isArray(save.reserves))throw Error('Invalid reserves')
+  for(const unit of [...save.party,...(save.reserves||[])])checkSavedMonster(unit,a)
+  if(save.battle!=null)checkSavedMonster(save.battle,a)
+  for(const foe of save.deep?.foes||[])checkSavedMonster(foe.unit,a)
  }
  return [a,save]
 }
@@ -7966,10 +8084,25 @@ function basinMap(){
  }
  return '<h2>'+(ref[1]===-1?'Local routes':'Asterwake Basin')+'</h2>'+svg+'</svg><p>Gold · here &nbsp; Green · visited &nbsp; Grey · nearby &nbsp; Dashed · locked</p>'
 }
+function trialGuide(){
+ const key=code=>'<kbd>'+esc(keyName(code))+'</kbd>'
+ const moves=['up','left','down','right'].flatMap(k=>bindings[k])
+ const group=arrow=>moves.filter(code=>code.startsWith('Arrow')===arrow).map(key).join(' ')
+ const slots=readBar('trial').map((s,i)=>key(bindings['slot'+i][0])+' '+esc(barTitle(s))).join(' · ')
+ return '<label>Trial motion<select onchange="setTrialMotion(this.value)"><option value="system">System default</option><option value="reduced" '+(trialMotion==='reduced'?'selected':'')+'>Reduced</option></select></label><details class="card trialGuide"><summary>Trial guide</summary>'+
+ '<p>Trials run in real time. Step off red squares before the pulse. Every fourth round adds a second pattern.</p>'+
+ '<p><b>Rook</b> · Rows and columns. Watch the four diagonal neighbors on round four.<br>'+
+ '<b>Bishop</b> · Diagonals. The extra strike reaches two tiles straight out.<br>'+
+ '<b>Knight</b> · Two across and one over. The extra strike forms a square ring two tiles away.</p>'+
+ '<h3>Your controls</h3><p>Move · '+(group(false)||'Tap a neighboring tile')+'<br>Aim · '+(group(true)||'Mouse')+' · '+key(bindings.autoAim[0])+' Auto</p>'+
+ '<p>'+slots+'</p><p>Left and right clicks use the first two slots. Set them in '+esc(trainer().name)+' under Trainer shortcuts. On touch, tap a tile or action.</p>'+
+ '<p>'+key(bindings.strike[0])+' Cleave up close · '+key(bindings.skills[0])+' Bolt in a straight or diagonal line. Cleave restores Focus for Bolt.</p>'+
+ '<p>Team trials · '+key(bindings.prev[0])+' / '+key(bindings.next[0])+' select an ally. '+orders.map((name,i)=>key(bindings['order'+i][0])+' '+name).join(' · ')+'. Press an order twice quickly for the whole team.</p></details>'
+}
 function fieldMenuPage(){
  if(journal==='choice'&&conversation)return choicePanel()
  if(!journal)return '<div class="start fieldPause">'+[['Bestiary','journal=&quot;dex&quot;;menuView()'],['Team','showTeam()'],['Bag','showBag()'],['Navigator','journal=&quot;routes&quot;;menuView()'],[trainer().name,'profileOpen=true;menuView()'],['Save','save();menuView(storageError?&quot;Save failed&quot;:&quot;Adventure saved&quot;)'],['Settings','journal=&quot;settings&quot;;menuView()'],['Exit','resumeGame()']].map(([name,code],i)=>btn(name,code,!i)).join('')+'</div>'
- const content=journal==='settings'?btn('Controls','journal=&quot;&quot;;draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')+(hero.blocks?.[m]?btn('Reset stones','resetStones()'):'')+btn('New adventure','restartGame()'):
+ const content=journal==='settings'?btn('Controls','journal=&quot;&quot;;draft=copyKeys(bindings);menuView()')+trialGuide()+btn('World creator','mode(false)')+(hero.blocks?.[m]?btn('Reset stones','resetStones()'):'')+btn('New adventure','restartGame()'):
  journal==='routes'?basinMap()+questBook()+'<h2>'+esc(map().name)+'</h2><p>Connections · tile coordinates</p>'+Object.entries(map().events).filter(([,e])=>e.kind==='Gate').map(([i,e])=>'<p>'+esc(w.maps[e.target]?.name||'Invalid gate')+' · '+i%map().width+', '+Math.floor(i/map().width)+(meets(e)?' · '+esc(meets(e)):'')+'</p>').join('')+'<p>Abilities · '+esc(hero.abilities?.join(', ')||'None yet')+'</p><p>Base · '+esc(hero.sites?.[hero.base]?.name||'Unclaimed')+'</p>':
  w.forms.map((b,i)=>{
   const caught=hero.caught?.[i]||party.concat(reserves).some(a=>a.id===i),seen=caught||hero.seen?.[i]||battle?.id===i
@@ -7981,11 +8114,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · E7-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F10-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-E7-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F10-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
@@ -8246,6 +8379,13 @@ function turn(n){
  return resolveAction(()=>duelRotation(mine))
 }
 const overlay=$('overlay'),controlKey='wildforge-meridian-keys'
+let trialMotion='system'
+try{if(localStorage.getItem(controlKey+'-trial-motion')==='reduced')trialMotion='reduced'}catch{}
+function setTrialMotion(value){
+ trialMotion=value==='reduced'?'reduced':'system'
+ try{localStorage.setItem(controlKey+'-trial-motion',trialMotion)}
+ catch{overlay.querySelector('.notice').textContent='Motion setting applies to this session only.'}
+}
 const actions={up:'Move up',down:'Move down',left:'Move left',right:'Move right',team:'Team',bag:'Bag',menu:'Start menu',confirm:'Start / resume',save:'Save adventure',wait:'Wait',strike:'Field attack',duel:'Duel',skills:'Field moves',atlas:'Floor map',prev:'Previous lead',next:'Next lead',order0:'Strike order',order1:'Guard order',order2:'Mend order',run:'Toggle running',slot0:'Trainer slot 1',slot1:'Trainer slot 2',slot2:'Trainer slot 3',autoAim:'Automatic aim'}
 const defaults={up:['ArrowUp','KeyW'],down:['ArrowDown','KeyS'],left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],team:['KeyT'],bag:['KeyB'],menu:['Escape'],confirm:['Enter'],save:['KeyP'],wait:['Space'],strike:['KeyF'],duel:['KeyG'],skills:['KeyV'],atlas:['KeyM'],prev:['KeyQ'],next:['KeyE'],order0:['Digit1'],order1:['Digit2'],order2:['Digit3'],run:['KeyR'],slot0:['KeyZ'],slot1:['KeyX'],slot2:['KeyC'],autoAim:['KeyH']}
 const copyKeys=obj=>JSON.parse(JSON.stringify(obj))
@@ -8403,7 +8543,7 @@ window.onkeydown=e=>{
  }
  const diagonal={Numpad7:[-1,-1],Numpad9:[1,-1],Numpad1:[-1,1],Numpad3:[1,1]}[code]
  if(!['up','down','left','right'].includes(action))clearDirection()
- if(gearOpen){if(action==='menu'){e.preventDefault();gearOpen=false;menu=true;ui()}return}
+ if(gearOpen){if(action==='menu'){e.preventDefault();gearBack()}return}
  if(playing&&!menu&&!bagOpen&&!teamOpen&&!battle){
   const dir=['left','right','up','down'].includes(action)
   if(dir||(!action&&diagonal)){
@@ -8469,7 +8609,7 @@ function padBack(){
  if(atHome()){if(houseTool)chooseTool('');else homeVisit(false);return}
  if(draft){draft=listening=null;menuView();return}
  if(profileOpen){profileOpen=false;menuView();return}
- if(gearOpen){gearOpen=false;menu=true;ui();return}
+ if(gearOpen){gearBack();return}
  if(teamOpen||bagOpen){closePage();return}
  if(menu){
   if(!playing)return
@@ -8482,7 +8622,7 @@ function padBack(){
  openMenu()
 }
 function padNavigate(root,dx,dy,accept){
- const choices=Array.from(root.querySelectorAll('button:enabled:not(.square),select:enabled')).filter(el=>el.getClientRects().length)
+ const choices=Array.from(root.querySelectorAll('button:enabled:not(.square),select:enabled,summary')).filter(el=>el.getClientRects().length)
  if(!choices.length)return
  const index=choices.indexOf(document.activeElement),el=choices[index]||choices[0]
  if(el.tagName==='SELECT'&&dx&&index>=0){
@@ -8493,7 +8633,7 @@ function padNavigate(root,dx,dy,accept){
   if(next)next.focus()
  }else if(accept){
   if(index<0){el.focus();return}
-  if(el.tagName==='BUTTON')el.click()
+  if(el.matches('button,summary'))el.click()
  }else if(dx||dy){
   const next=choices[index<0?0:(index+(dy||dx)+choices.length)%choices.length]
   next.focus();next.scrollIntoView({block:'nearest'})
