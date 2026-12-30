@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 4 · D4b-a1 · 2026-12-30</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 4 · D4j-a1 · 2026-12-30</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -2972,6 +2972,13 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  }
  add(sand,4,6,'Care','Suri • Cool water for your team. The northern listener knows why the east pillars sing.',{outfit:'Medic'})
  const quartzId=world.forms.findIndex(z=>z.formKey==='dunes-quartzleap')
+ const prismId=world.forms.findIndex(z=>z.formKey==='relay-prismantle')
+ if(prismId>=0&&quartzId>=0){
+  const span=material('Glass causeway','causeway',false,'#64c6c9')
+  paint(sand,19,9,span)
+  add(sand,19,9,'Task','A pillar divides the channel.',{cover:relic+1,ability:'Echo',needs:'prismChime',locked:'A note is missing. Sound the resonator and find the loose chime to the north.',flag:'glassSpan',vanish:'glassSpan',after:'The pillar unfolds into a glass bridge. Across the water, a shard scuttles to the northeast corner.'})
+  add(sand,21,9,'Wild','A fan of crystal spines scatters your reflection.',{enemy:prismId,level:1,appear:'glassSpan'})
+ }
  add(sand,19,7,'Find','The glass answers in two voices. One is coming from beneath the mine.'+(quartzId>=0?' A third note skips north along the outer wall.':''),{ability:'Echo',locked:'A sealed resonator. Learn Echo from the listener by the north pass.',flag:'glassSong',give:2,amount:1,vanish:'glassSong'})
  if(quartzId>=0){
   const sunId=world.forms.findIndex(z=>z.formKey==='dunes-sunmantle')
@@ -3228,6 +3235,150 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  const rippleId=world.forms.findIndex(z=>z.formKey==='coast-ripplehorn')
  add(lab,8,4,'Task','Moss • Our tide dial fell near the pillars south of the causeway. Linn can lend you the key.',{needs:'fenDial',flag:'fenReport',outfit:'Scout',reward:18,give:6,amount:2,after:'Moss • That needle used to follow the tides. Something in the roots is pulling harder.'+(rippleId>=0?' Look south of the station. A silver horn just broke the surface!':'')})
  if(rippleId>=0)add(bay,18,10,'Wild','Silver rings spread from the boardwalk.',{enemy:rippleId,level:1,appear:'fenReport'})
+ // Append new routes so historic coast map and gate indices stay stable.
+ const rayId=world.forms.findIndex(z=>z.formKey==='star-tempestray')
+ if(rayId>=0){
+  const isle=make('Starfall Landing',23,15,3,-1,rayId)
+  isle.chart=[origin,anchor,2,3]
+  const turf=material('Sea thrift','thrift',false,'#519580')
+  const rock=material('Storm basalt','cutting',true,'#494962')
+  const ferry=material('Senn’s cutter','cutter',false,'#cb4e36')
+  const tower=Array.from({length:9},(_,part)=>material('Beacon tower '+(part+1),'beaconTower',true,'#b34743',part))
+  const lit=material('Beacon lit','beaconTower',true,'#b34743',10)
+  Object.assign(tiles[tower[1]],{artFlag:'starBeam',flagTile:lit+1})
+  const aligned=material('Aligned mirror','relic',true,'#59bda8',1)
+  terrainStamp(isle,1,1,[
+   '~~~~~~~##~~~~~~####~~',
+   '~~##~~###~~~~~#....#~',
+   '~#..#~~#~~~~~#.....#~',
+   '~#...##~~~~~~#......#',
+   '~....f.~~~#~~..==...#',
+   '~.===..~~===++==..f.#',
+   '~~..=..~..=.~.===...~',
+   '~~..===+++..~~.#...~~',
+   '~#..=..~~~..~~##=.~~~',
+   '~~..=f.~~~#+~~~~+~~~~',
+   '~~~.=.~~~~~+~~~~+~~~~',
+   '~~~~+~~~~..=..++==#~~',
+   '~~~~+~~~~~#..~~~..#~~'
+  ],{'~':[3,-1],'#':[0,rock],'.':[0,-1],f:[turf,-1],'=':[1,-1],'+':[timber,-1]})
+  for(const [dock,x,y] of [[town,22,18],[isle,5,13]])paint(dock,x,y,timber)
+  Object.assign(gate(town,22,18,isle,5,12,'exit','ferryBell'),{cover:ferry+1,locked:'Senn • No sailing in fog without a bell. Ask Ivo here on the pier.'})
+  gate(isle,5,13,town,22,17,'exit').cover=ferry+1
+  town.events[23+15*town.width].text='Senn • Starfall is three leagues away. Four in fog. My boat is on the east pier, just south of Ivo.'
+  town.events[21+16*town.width].after+=' Board the red sail south of here.'
+  add(isle,4,10,'NPC','Neri • The beacon needs both mirrors. Take the first bridge east, then the middle fork south. Turn the sunset mirror before the sunrise one.',{outfit:'Skipper'})
+  for(const [x,flag,needs,after] of [
+   [10,'sunsetGlass','','The western mirror catches a red spark. Follow the planks east to its twin.'],
+   [19,'sunriseGlass','sunsetGlass','Two beams meet in the spray. Follow the north bridge to the striped tower.']
+  ]){
+   const mirror=material(x===10?'Sunset mirror':'Sunrise mirror','relic',true,'#977e69')
+   Object.assign(tiles[mirror],{artFlag:flag,flagTile:aligned+1})
+   add(isle,x,12,'Task','The sunrise mirror is dark. Align its western twin first.',{flag,needs,cover:mirror+1,after})
+  }
+  for(let k=0;k<9;k++)paint(isle,16+k%3,2+Math.floor(k/3),tower[k],1)
+  add(isle,17,4,'Task','Two empty sockets. Neri by the ferry knows the mirror sequence.',{cover:tower[7]+1,needs:'sunriseGlass',flag:'starBeam',after:'The light sweeps west. A sail with no ship circles the northwest cape, four steps north of the ferry road.'})
+  paint(isle,17,4,tower[7],1)
+  add(isle,3,4,'Wild','The sail dives. A clap of thunder follows it down.',{enemy:rayId,level:1,appear:'starBeam'})
+  const watchId=world.forms.findIndex(z=>z.formKey==='star-tidewatch')
+  if(watchId>=0){
+   const reef=material('Blue coral','reef',true,'#54daca')
+   const pool=make('Undertow Vault',19,13,mine_slate,rock,watchId)
+   terrainStamp(pool,0,0,[
+    '###################',
+    '###...#####....####',
+    '##..o..#...o.....##',
+    '##....~...........#',
+    '###..~~..=..~~~..##',
+    '##....~~.=.~~~~=###',
+    '#..==.~~~+~~~~~+..#',
+    '#..=============..#',
+    '##..=..##=##~~..o##',
+    '###.=..#.=..~~..###',
+    '####====.=..#..####',
+    '#######..=..#######',
+    '###################'
+   ],{'#':[mine_slate,rock],'.':[mine_slate,-1],o:[mine_slate,reef],'~':[3,-1],'=':[wood,-1],'+':[timber,-1]})
+   const entrance=material('Tidal arch','tidalArch',false,'#539caa')
+   Object.assign(gate(isle,21,4,pool,9,11,'path','starBeam'),{cover:entrance+1,locked:'The arch floods in darkness. Light the striped tower to find the safe channel.'})
+   gate(pool,9,12,isle,20,4,'exit')
+   add(isle,20,6,'NPC','Vennel • See the arch in the east cliff? The beacon shines straight through at low tide. My grandmother tended the vault beyond.',{outfit:'Scout'})
+   for(const x of [9,15])add(pool,x,6,'NPC','The tide is too strong. Follow the west planks to the drain wheel.',{cover:4,vanish:'lowTide'})
+   add(pool,3,5,'Task','A salt-crusted wheel.',{cover:sluice+1,flag:'lowTide',after:'The wheel groans. Two footbridges surface. Read the tide ledger across the middle bridge.'})
+   add(pool,9,2,'Task','A ledger sealed in salt.',{cover:books+1,needs:'lowTide',flag:'tideLedger',after:'Last entry • We shut down the relay for one tide. The shoals came back. A pair of fins rises five paces east of the ledger.'})
+   add(pool,14,2,'Wild','A sentinel unfurls the fans around its eyes.',{appear:'tideLedger',enemy:watchId,level:1})
+   const chimeId=world.forms.findIndex(z=>z.formKey==='star-hollowchime')
+   if(chimeId>=0){
+    const choir=make('Resonance Grotto',15,11,mine_slate,rock,chimeId)
+    const walk=material('Inlaid shell walk','inlay',false,'#426476')
+    const bell=material('Tuning bells','tuning',true,'#ed9145')
+    const ringing=material('Ringing bells','tuning',true,'#7ff5d5',1)
+    Object.assign(tiles[bell],{artFlag:'choirAwake',flagTile:ringing+1})
+    terrainStamp(choir,0,0,[
+     '###############',
+     '####..o.o..####',
+     '###.....#...###',
+     '#..o.......o..#',
+     '#...~~.=.~~...#',
+     '##..===+===..##',
+     '#..=~~.=.~~=..#',
+     '#o.=========.o#',
+     '##...o.=.o...##',
+     '######.=.######',
+     '###############'
+    ],{'#':[mine_slate,rock],'.':[mine_slate,-1],o:[mine_slate,reef],'~':[3,-1],'=':[walk,-1],'+':[walk,-1]})
+    Object.assign(gate(pool,3,1,choir,7,9,'path','tideLedger'),{cover:entrance+1,locked:'A brass seal. The tide ledger across the middle bridge records the combination.'})
+    gate(choir,7,10,pool,3,2,'exit')
+    pool.events[9+2*pool.width].after+=' The seal northwest of the wheel clicks open.'
+    add(choir,3,5,'NPC','Tuning note • The first and last bells sound alike. The middle bell hangs higher than either.',{cover:books+1})
+    add(choir,7,3,'NPC','Three bells guard the nursery. Which call brings the young home?',{cover:bell+1,flag:'choirAwake',
+     choices:[
+      {label:'High · low · high',retry:true,reply:'A warning call. The shoal scatters. Read the note on the west bank.',reward:0},
+      {label:'Low · high · low',reply:'Tiny bells answer from the east bank, level with the tuning note.',reward:0},
+      {label:'Low · low · high',retry:true,reply:'One faint knock. Try ending on the same note you started with.',reward:0}
+     ],after:'The home call. Even after the relay failed, the keepers rang it every dusk.'})
+    add(choir,11,5,'Wild','A hollow shell sings back in three voices.',{appear:'choirAwake',enemy:chimeId,level:1})
+    const luxId=world.forms.findIndex(z=>z.formKey==='star-luxwisp')
+    if(luxId>=0){
+     // Two viable habitats. Both decisions allow a capture and persist on return.
+     const litReef=material('Lantern coral','reef',true,'#ffb648',1)
+     for(const [x,flag] of [[1,'quietPool'],[13,'litPass']]){
+      const bed=material(x===1?'Nursery reef':'Pilot reef','reef',true,'#54daca')
+      Object.assign(tiles[bed],{artFlag:flag,flagTile:litReef+1})
+      paint(choir,x,7,bed,1)
+      add(choir,x===1?2:12,8,'Wild','A lantern lifts out of the coral. Its light beats like a heart.',{appear:flag,enemy:luxId,level:1})
+     }
+     choir.events[52].choices[1].reply+=' Keeper Una is behind the bells. Take the west aisle.'
+     const kitId=world.forms.findIndex(z=>z.formKey==='star-gloamkit')
+     if(kitId>=0){
+      const keeper=isle.events[4+10*isle.width]
+      Object.assign(keeper,{kind:'Task',needs:'lampKeeper',flag:'duskTrail',reward:16,
+       after:'Neri • Una sent a shadow home with you. Look one step south and one west of me. Take this lost cog to the clock in Saltglass Works.'})
+      paint(isle,3,11,turf)
+      add(isle,3,11,'Wild','Two silver ears rise out of your shadow.',{enemy:kitId,level:1,appear:'duskTrail'})
+      const clockId=world.forms.findIndex(z=>z.formKey==='quay-clockscale')
+      if(clockId>=0){
+       const clock=material('Tide clock','tideclock',true,'#935846')
+       const running=material('Tide clock at dawn','tideclock',true,'#4c807b',1)
+       Object.assign(tiles[clock],{artFlag:'clockSet',flagTile:running+1})
+       add(shop,12,5,'Task','A cog is missing. The repair tag reads “Ask Neri at Starfall Landing.”',{needs:'duskTrail',flag:'clockSet',cover:clock+1,
+        after:'The tide clock ticks twice. Something under the floor answers from the southeast corner.'})
+       add(shop,11,7,'Wild','A brass lizard taps its tail in perfect time.',{enemy:clockId,appear:'clockSet',level:1})
+      }
+     }
+     add(choir,7,1,'NPC','Una • One lamp left. The fry need a sheltered pool. The pilots need a light to keep boats off the reef. Where should I hang it?',{
+      needs:'choirAwake',locked:'Una • The nursery is silent. Read the west bank note and sound the bells.',outfit:'Skipper',flag:'lampKeeper',
+      choices:[
+       {label:'Light the west nursery',flag:'quietPool',reward:0,reply:'Una • The fry are feeding again. Follow the golden coral west, then look just south of the path. Tell Neri on your way home.'},
+       {label:'Mark the east passage',flag:'litPass',reward:0,reply:'Una • The pilots see us! Follow the golden coral east, then look just south of the path. Tell Neri on your way home.'}
+      ],steps:[
+       {needs:'quietPool',op:'On return',value:'Una • The pilots are rowing in pairs until dawn. Every fry in the west pool has a full belly.'},
+       {needs:'litPass',op:'On return',value:'Una • No hulls on the east reef tonight. I’ll feed the fry by hand until morning.'}
+      ]})
+    }
+   }
+  }
+ }
  return true
 }
 function buildQuay(){
@@ -3238,6 +3389,38 @@ function buildQuay(){
 function cityTile(c,a,i=0){
  const r=(x,y,w,h,color)=>rect(c,x,y,w,h,color),paint=color=>r(0,0,16,16,color)
  const ink='#392f43',cream='#ffe5a5',brown='#91533c',color=a.color
+ if(a.pattern==='thrift'){
+  terrain(c,0,0,0)
+  for(const [x,y] of [[1,6],[7,3],[10,10],[4,11]]){
+   r(x,y,4,4,color);r(x+1,y-1,2,3,'#ffabbd');r(x,y,4,1,'#fff0da')
+  }
+  return
+ }
+ if(a.pattern==='cutter'){
+  r(7,0,1,12,ink)
+  for(let j=0;j<9;j++){
+   const w=Math.floor(j*.7)+1
+   r(7-w,1+j,w,1,cream);r(8,j+1,w,1,color)
+  }
+  r(0,11,16,2,ink);r(2,13,12,2,ink);r(2,11,12,1,'#fdab5f');r(4,13,8,1,brown)
+  return
+ }
+ if(a.pattern==='beaconTower'){
+  c.save();c.translate(-16*(a.part%3),-16*Math.floor(a.part%9/3))
+  for(let y=0;y<8;y++)r(23-y,1+y,2*y+2,1,color)
+  r(13,8,22,11,ink);r(15,10,18,7,'#80baba')
+  for(const x of [19,27])r(x,9,2,9,ink)
+  r(21,10,6,7,'#255077')
+  if(a.part===10){r(16,9,16,8,'#fda545');r(19,9,10,8,cream);r(21,10,6,6,'#fffef2')}
+  r(9,18,30,3,ink);r(10,18,28,1,cream)
+  for(let y=21;y<48;y++){
+   const w=10+Math.floor((y-21)/6),red=y>=27&&y<34
+   r(24-w,y,w*2,1,ink);r(26-w,y,w*2-4,1,red?color:'#f6e6c4')
+   r(18+w,y,4,1,red?'#873744':'#b0a8ac')
+  }
+  r(19,36,10,12,ink);r(21,38,6,9,'#31627a');r(25,42,1,2,cream)
+  c.restore();return
+ }
  if(a.pattern==='nest'){
   terrain(c,0,0,0)
   r(0,4,16,8,'#275343');r(2,2,12,12,'#37764a')
@@ -3306,6 +3489,50 @@ function cityTile(c,a,i=0){
   }
   r(3,6,1,5,'#97d8e4');r(12,11,2,2,'#7e9abb');return
  }
+ if(a.pattern==='inlay'){
+  paint('#282a45')
+  r(1,1,15,15,color);r(2,2,13,1,'#628a96');r(1,14,15,2,'#34445c')
+  for(let j=-3;j<=3;j++){
+   const span=3-Math.abs(j)
+   r(8-span,8+j,span*2+1,1,span===3?'#93dece':'#73b1b3')
+  }
+  r(8,7,1,2,cream);return
+ }
+ if(a.pattern==='tideclock'){
+  r(1,1,14,15,ink);r(2,2,12,13,color);r(3,0,10,2,ink)
+  r(3,3,10,8,ink);r(4,4,8,6,cream)
+  r(7,5,2,3,ink);r(a.part?8:5,7,3,1,ink)
+  r(4,11,8,4,ink);r(7,11,1,2,cream);r(6,12,3,2,a.part?'#64f9ca':'#c27745')
+  return
+ }
+ if(a.pattern==='tuning'){
+  r(0,1,16,2,ink);r(0,1,16,1,cream)
+  for(const x of [1,6,11]){
+   const y=x===6?4:8
+   r(x+1,2,2,y,ink);r(x,y,4,6,ink);r(x-1,y+4,6,2,ink)
+   r(x+1,y+1,2,3,color);r(x,y+4,4,1,color);r(x+1,y+6,2,1,cream)
+  }
+  if(a.part){r(1,4,1,2,color);r(14,4,1,2,color)}
+  return
+ }
+ if(a.pattern==='reef'){
+  r(1,12,14,4,ink)
+  for(const [x,y] of [[2,6],[7,1],[11,4]]){
+   r(x-1,y,5,14-y,ink);r(x,y,3,13-y,color)
+   r(x-2,y+3,7,2,color);r(x,y,2,3,'#d4ffed')
+   r(x+1,10,2,3,a.part?'#ce623e':'#298e9e')
+   if(a.part){r(x-1,y-1,5,3,cream);r(x,y-1,3,2,'#fffbea')}
+  }
+  return
+ }
+ if(a.pattern==='tidalArch'){
+  paint('#303051')
+  for(const [u,v] of [[0,5],[2,2],[6,0],[10,2],[12,5]]){
+   r(u,v,4,6,'#656280');r(u,v,4,1,'#aca3ab')
+  }
+  r(3,7,10,9,'#171833');r(5,5,6,4,'#171833')
+  r(1,13,14,3,color);r(6,12,4,1,cream);r(3,14,3,1,'#a4f9fb');return
+ }
  if(a.pattern==='shale'){
   paint(color)
   const u=(i*13)%9,v=(i*7)%11
@@ -3361,9 +3588,19 @@ function cityTile(c,a,i=0){
   }
   r(7,5,3,3,'#c46830');r(7,5,2,1,cream);return
  }
+ if(a.pattern==='causeway'){
+  paint('#295676')
+  for(const x of [1,13]){r(x,0,2,16,ink);r(x,0,1,16,'#f2b669')}
+  for(let y=0;y<16;y+=4){
+   r(3,y,10,3,color);r(3,y,10,1,'#c5ffea')
+   r(4+y/2,y+1,2,2,cream)
+  }
+  return
+ }
  if(a.pattern==='relic'){
   r(1,12,14,3,ink);r(3,1,10,13,ink);r(4,2,8,11,color)
   r(5,2,2,10,'#f7c776');r(7,3,4,8,'#234853');r(8,4,2,6,'#73eadb')
+  if(a.part===1){r(5,5,7,3,'#ffbe5a');r(8,3,2,7,cream);r(7,6,4,1,'white')}
   r(2,1,12,2,'#865240');r(3,0,9,2,cream);r(2,12,11,1,'#eeba71');return
  }
  if(a.pattern==='rush'){
@@ -3591,6 +3828,7 @@ function answerChoice(index){
  if(!conversation||journal!=='choice')return
  const {e,id}=conversation,q=e.choices[index]
  if(!q||meets(e)||meets(q)||hasFlag(id))return
+ if(q.retry){resumeGame();say(q.reply||'Try again.');return}
  const bonus=grant(q,id),common=grant(e,id)
  hero.flags[id]=true
  ;(hero.answers??={})[id]=index
@@ -3602,7 +3840,8 @@ function choiceEditor(e){
  const list=e.choices||[]
  return '<section class=card><h3>Dialogue choices</h3>'+list.map((q,i)=>{
   const input=(label,k,type='text')=>'<label>'+label+'<input type="'+type+'" min="0" max="9999" value="'+esc(q[k]??'')+'" onchange="obj.choices['+i+'].'+k+'='+(type==='number'?'Math.max(0,Math.min(9999,Math.floor(+this.value)))':'this.value')+'"></label>'
-  return '<hr><small>OPTION '+(i+1)+'</small>'+input('Answer','label')+input('Requires flag','needs')+input('Requires skill','ability')+input('Reply','reply')+input('Branch flag','flag')+input('Branch coins','reward','number')+btn('Remove option','obj.choices.splice('+i+',1);ui()')
+  const hint='<label>Hint only · allow retry<input type=checkbox '+(q.retry?'checked':'')+' onchange="obj.choices['+i+'].retry=this.checked;ui()"></label>'
+  return '<hr><small>OPTION '+(i+1)+'</small>'+input('Answer','label')+input('Requires flag','needs')+input('Requires skill','ability')+input('Reply','reply')+hint+(q.retry?'<p>Shows the reply without spending items, setting flags or awarding rewards.</p>':input('Branch flag','flag')+input('Branch coins','reward','number'))+btn('Remove option','obj.choices.splice('+i+',1);ui()')
  }).join('')+btn('Add option',"(obj.choices??=[]).push({label:'New answer',reply:'',reward:0});ui()")+(list.length?'<p>One decision per adventure. The selected branch and common rewards apply together.</p>':'')+'</section>'
 }
 function serviceEvent(e,i,dx,dy){
@@ -4415,6 +4654,427 @@ function addBeaconFamily(){
   {...common,name:'Tidecaster',formKey:'relay-tidecaster',hp:41,attack:7,defense:10,spAttack:11,spDefense:16,speed:7,catchRate:80,
    habitat:'Raise Relayling after tuning the marker',lore:'Its twin aerials listen to the sea and the river. When both rise at once it rings every bell on the quay.',
    next:-1,level:5,lessons:[{level:2,move:4}],...familyArt('Tidecaster',beaconPose,true)}
+ )
+}
+// A nocturnal glider with a star-tipped brush. Adults spread a constellation sail.
+function gliderPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const ink='#181635',coat='#403678',blue='#7b75df',sun='#ffb243',cream='#fff6c9'
+ const x=side?20:15,y=14-Math.abs(s)
+ const rim=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ const star=(a,b)=>{p(sun,a,b-4,a+1,b-1,a+4,b,a+1,b+1,a,b+4,a-1,b+1,a-4,b,a-1,b-1);dot(a,b,cream)}
+ function tail(){
+  for(const [a,b,r] of [[14,24,4],[10,24,4],[6,22,4],[5,18,4],[5+s,14,3]])rim(a,b,r,r,blue)
+  star(4+s,10)
+ }
+ if(!back)tail()
+ for(const d of [-1,1]){
+  const a=15+d*(side?6+s:4)
+  rim(a,27+d*s,4,3,coat)
+  if(adult){
+   const u=15+d*15,v=5+s*d*2
+   p(ink,15,13,u,v,u-d,26,15,29)
+   p(blue,15,14,u-d,v+2,u-d*2,24,15,27)
+   for(let j=0;j<3;j++)dot(u-d*(2+j%2),v+5+3*j,cream)
+  }
+ }
+ rim(side?14:15,y+6,8,7,coat)
+ if(!back)o(side?17:15,y+7,4,5,cream)
+ for(const d of [-1,1]){
+  const a=x+d*6,b=y-7
+  rim(a,b,4,adult?6:5,blue);o(a,b,2,3,sun)
+ }
+ rim(x,y,10,8,coat)
+ if(back){
+  star(x,y-2);tail()
+ }else{
+  const a=x+(side?5:0)
+  o(a,y+3,5,3,cream);o(a,y+2,2,1,ink)
+  for(const d of side?[1]:[-1,1]){
+   const u=x+5*d
+   rim(u,y-1,4,4,sun);o(u,y-1,2,3,ink);dot(u+1,y-2,cream)
+  }
+  if(adult)star(x,y-5)
+ }
+ for(const d of side?[-1]:[-1,1])rim(side?12:15+d*(adult?11:7),y+7+d*s,3,3,blue)
+}
+function addGliderFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Comet rake',type:4,power:8,category:'Physical',animation:'Slash',reach:2,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const sail=w.moves.push({...w.moves[move],name:'Night sail',category:'Status',power:1,effect:'Raise own',stat:'Speed',animation:'Wave',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:4,secondary:-1,color:'#7b75df',passive:'Light sleeper',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Astralurk',formKey:'relay-astralurk',hp:25,attack:9,defense:5,spAttack:6,spDefense:6,speed:10,catchRate:150,
+   habitat:'Fernvale · help Pip, then check the telescope and look west of the dome',lore:'It sleeps in the folds of a telescope hood. One flick of its tail added a star to three editions of the sky atlas.',
+   next:id+1,level:2,evolveMove:sail,lessons:[{level:2,move:sail}],...familyArt('Astralurk',gliderPose,false)},
+  {...common,name:'Sidereel',formKey:'relay-sidereel',hp:36,attack:14,defense:8,spAttack:9,spDefense:9,speed:15,catchRate:75,
+   habitat:'Raise Astralurk with Night sail',lore:'When clouds hide the sky, its sails trace the stars from memory. Sailors follow its glide toward land.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Sidereel',gliderPose,true)}
+ )
+}
+// A low armoured scavenger. Its glass plates flare out into a radial shield.
+function prismPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const ink='#281735',clay='#a94b41',amber='#f49443',pink='#f06187',opal='#5ee4dd',white='#fff7ce'
+ const x=side?22:15,y=17-Math.abs(s)
+ for(const d of [-1,1])for(const j of [-1,1]){
+  const u=15+d*(8+j*3),v=26+s*d*j
+  o(u,v,4,3,ink);o(u,v,3,2,clay);dot(u+1,v+1,white)
+ }
+ o(15,y+1,13,9,ink);o(15,y,12,8,clay)
+ const plate=(a,b,u,v)=>{
+  p(ink,a-5,b-2,u,v,a+5,b-2,a,b+4)
+  p(adult?opal:pink,a-4,b-2,u,v+2,a+4,b-2,a,b+3)
+  p(white,a-3,b-2,u,v+2,a,b-1)
+  p(adult?'#2685bc':'#ac3963',a,b-1,a+4,b-2,a,b+3)
+ }
+ for(const d of [-1,1]){
+  plate(15+d*10,y+3,15+d*15,y-5)
+  plate(15+d*6,y-1,15+d*(adult?13:8),adult?3:7)
+ }
+ plate(15,y-3,15,adult?0:4)
+ if(back){
+  for(const d of [-1,1])plate(15+d*5,y+6,15+d*6,y-3)
+  plate(15,y+10,15,y+1)
+ }else{
+  o(x,y+4,8,6,ink);o(x,y+4,7,5,amber)
+  for(const d of side?[1]:[-1,1]){
+   o(x+d*4,y+4,2,2,ink);dot(x+d*4,y+3,white)
+  }
+  o(x+(side?6:0),y+7,2,1,ink)
+  if(adult)plate(x-(side?3:0),y,x+2,y-8)
+ }
+}
+function addPrismFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Shard ram',type:0,power:9,category:'Physical',animation:'Slash',reach:1,accuracy:100,pp:14,condition:'None',chance:0})-1
+ const shell=w.moves.push({...w.moves[move],name:'Mirror fan',category:'Status',power:1,effect:'Raise own',stat:'Defense',animation:'Wave',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:-1,color:'#f06187',passive:'Ballast',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Prismantle',formKey:'relay-prismantle',hp:29,attack:8,defense:10,spAttack:4,spDefense:6,speed:4,catchRate:150,
+   habitat:'Glass Dunes · unfold the bridge south of the resonator',lore:'It eats chips of stained glass. The bands on its back record every ruined window it has visited.',
+   next:id+1,level:2,evolveGear:4,lessons:[{level:2,move:shell}],...familyArt('Prismantle',prismPose,false)},
+  {...common,name:'Opalbastion',formKey:'relay-opalbastion',secondary:5,hp:42,attack:12,defense:16,spAttack:6,spDefense:10,speed:5,catchRate:80,
+   habitat:'Raise Prismantle holding a Shell charm',lore:'It shades young travellers with its fan. Droplets gather on the cool underside even at noon.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Opalbastion',prismPose,true)}
+ )
+}
+// A kite-shaped storm ray banks on the wind, trailing a forked electric streamer.
+function rayPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const ink='#19204b',blue='#2758a1',foam='#87f6f2',sun='#ffb849',white='#fffad4'
+ const x=side?21:15,y=15-Math.abs(s)
+ const ribbon=(d,c,w)=>{
+  for(let j=0;j<14;j++){
+   const dx=Math.round((adult?d:0)*j*.34+2*Math.sin(j*.5+s))
+   o(side?16-j:x+dx,side?y+dx+4:back?y-j:y+j,w,w,c)
+  }
+ }
+ for(const d of adult?[-1,1]:[0]){ribbon(d,ink,1);ribbon(d,adult?sun:foam,0)}
+ for(const d of side?[-1]:[-1,1]){
+  const tip=side?3:15+d*15,v=(adult?2:6)+s*2
+  p(ink,x,y-5,tip,v,tip-d*2,y+5,x,y+9)
+  p(blue,x,y-4,tip-d,v+2,tip-d*3,y+4,x,y+7)
+  p(foam,x,y-4,tip-d,v+2,tip-d*4,y-1)
+  if(adult)p(sun,x,y,tip-d*2,y-4,tip-d*6,y+1,tip-d*3,y+4,x,y+2)
+  for(let j=0;j<3;j++)dot(tip-d*(4+j),y+2+j%2,white)
+ }
+ o(x,y,7,7,ink);o(x,y,6,6,blue)
+ if(back){
+  p(foam,x,y-6,x+4,y+2,x,y+5,x-4,y+2)
+  p(blue,x,y-2,x+2,y+1,x,y+3,x-2,y+1)
+ }else{
+  o(x,y+3,5,3,foam)
+  for(const d of side?[1]:[-1,1]){
+   o(x+d*4,y,2,2,ink);dot(x+d*4,y,white)
+   o(x+d*4,y+5,1,2,sun)
+  }
+ }
+ if(adult){
+  p(ink,x-3,y-4,x+1,2,x+3,y-4,x,y)
+  p(sun,x-2,y-4,x+1,5,x+2,y-4,x,y-2)
+ }
+}
+function addRayFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Squall line',type:4,power:8,category:'Special',animation:'Lightning',reach:3,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const mist=w.moves.push({...w.moves[move],name:'Salt mist',type:2,category:'Status',power:1,effect:'Lower foe',stat:'Special Defense',animation:'Wave',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:4,secondary:2,color:'#2758a1',passive:'Fleetfoot',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Tempestray',formKey:'star-tempestray',hp:26,attack:5,defense:6,spAttack:9,spDefense:7,speed:11,catchRate:150,
+   habitat:'Starfall Landing · northwest cape after aligning the beacon',lore:'It skims the clouds above the ferry. The air smells of salt just before it dives.',
+   next:id+1,level:2,evolveMove:mist,lessons:[{level:2,move:mist}],...familyArt('Tempestray',rayPose,false)},
+  {...common,name:'Thunderveil',formKey:'star-thunderveil',hp:37,attack:7,defense:9,spAttack:14,spDefense:11,speed:16,catchRate:80,
+   habitat:'Raise Tempestray with Salt mist',lore:'Its twin tails drain lightning from storm clouds. Boats gather below its gold stripes to weather a squall.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Thunderveil',rayPose,true)}
+ )
+}
+// Vault sentinels feel the ebb with a fringe of webbed arms.
+function tidePose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const ink='#191837',deep='#235375',fin='#35bcaa',light='#abf5d2',red='#e04b58',gold='#ffda69'
+ const x=side?18:15,y=15-Math.abs(s)
+ const disc=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ for(const d of [-1,1])for(const j of [2,1,0]){
+  const a=15+d*(2+4*j)+s*(j===1?-1:1),b=28-j+s*d
+  p(ink,15,y,a+4,b,a-4,b)
+  p(fin,15,y+2,a+2,b,a-2,b)
+  disc(a,b,3,2,deep);dot(a,b,light)
+ }
+ for(const d of [-1,1]){
+  const a=15+14*d
+  p(ink,15,y,a,adult?2:8,a-d,y+7,15,y+10)
+  p(red,15,y,a-d,adult?5:10,a-2*d,y+6,15,y+8)
+  for(let j=0;j<3;j++)o(a-3*d,y+4-j*4,1,1,gold)
+ }
+ disc(x,y,9,10,fin)
+ if(adult){
+  p(ink,x-8,9,x-6,1,x-2,5,x,0,x+3,5,x+7,1,x+8,9)
+  p(gold,x-7,8,x-5,4,x-2,7,x,3,x+3,7,x+6,4,x+7,8)
+  disc(x,9,3,3,red)
+ }else disc(x,y-9,4,3,deep)
+ if(back){
+  for(let j=0;j<3;j++)p(deep,x-7,y-4+4*j,x,y+4*j,x+7,y-4+4*j,x,y+3+4*j)
+ }else{
+  const u=x+(side?4:0)
+  disc(u,y+1,side?6:9,5,deep)
+  for(const d of side?[1]:[-1,1]){
+   const a=u+d*(side?1:4)
+   disc(a,y+1,4,4,gold);o(a,y+1,2,1,ink);dot(a-1,y,light)
+  }
+  o(u,y+7,2,1,ink)
+ }
+}
+function addTideFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Undertow',type:2,power:9,category:'Physical',animation:'Wave',reach:2,accuracy:100,pp:14,condition:'None',chance:0})-1
+ const fan=w.moves.push({...w.moves[move],name:'Warning fans',category:'Status',power:1,effect:'Lower foe',stat:'Attack',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:2,secondary:-1,color:'#35bcaa',passive:'Light sleeper',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Tidewatch',formKey:'star-tidewatch',hp:29,attack:8,defense:8,spAttack:6,spDefense:8,speed:5,catchRate:150,
+   habitat:'Undertow Vault · read the ledger and search the east gallery',lore:'Its red fans warn fish of rip currents. Even hungry hunters obey the signal.',
+   next:id+1,level:2,evolveFlag:'tideLedger',evolveHint:'Read the tide ledger',lessons:[{level:2,move:fan}],...familyArt('Tidewatch',tidePose,false)},
+  {...common,name:'Reefregent',formKey:'star-reefregent',secondary:3,hp:42,attack:13,defense:12,spAttack:8,spDefense:13,speed:7,catchRate:80,
+   habitat:'Raise Tidewatch after reading the tide ledger',lore:'A colony of living coral crowns each elder. It carries the reef to safety when the sea grows warm.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Reefregent',tidePose,true)}
+ )
+}
+// A hollow spiral shell with suspended brass resonators.
+function chimePose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#271933',shell='#af4757',lip='#ffac64',pearl='#fff3c9',aqua='#66f6df'
+ const back=face==='up',side=face==='left'||face==='right',s=[0,1,0,-1][step]
+ const x=side?13:15,y=13-Math.abs(s)
+ const rim=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ for(const d of adult?[-1,0,1]:[0]){
+  const a=x+d*9+s,b=y+10-Math.abs(d)*2
+  o(a,b-4,1,6,ink)
+  rim(a,b,4,4,lip);rim(a,b+3,5,2,shell);o(a,b+5,1,1,ink);dot(a,b+5,pearl)
+ }
+ for(const d of [-1,1]){
+  const a=x+d*12
+  p(ink,x,y,a,adult?1:6,a,y+4,x,y+8)
+  p(adult?aqua:lip,x,y,a-d,adult?4:8,a-d,y+3,x,y+6)
+ }
+ rim(x,y-1,10,10,shell)
+ if(adult){
+  for(const d of [-1,0,1])rim(x+d*6,3+Math.abs(d),3,3,d===0?aqua:lip)
+ }
+ // The same spiral remains visible from the side and behind.
+ for(let j=0;j<=52;j++){
+  const t=j*.18,r=8-j*.14
+  o(x+Math.round(Math.cos(t)*r),y-1+Math.round(Math.sin(t)*r),1,1,lip)
+ }
+ if(!back){
+  const u=side?23:x,v=y+3
+  rim(u,v,side?6:9,5,pearl)
+  o(u,v,side?4:7,3,ink)
+  for(const d of side?[1]:[-1,1])o(u+3*d,v,1,1,aqua)
+ }else rim(x,y-1,3,3,aqua)
+}
+function addChimeFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Shell peal',type:0,power:9,category:'Special',animation:'Wave',reach:3,accuracy:100,pp:14,condition:'None',chance:0})-1
+ const hum=w.moves.push({...w.moves[move],name:'Damping hum',category:'Status',power:1,effect:'Lower foe',stat:'Special Attack',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:2,color:'#af4757',passive:'Resonance',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Hollowchime',formKey:'star-hollowchime',hp:25,attack:4,defense:7,spAttack:9,spDefense:10,speed:6,catchRate:150,
+   habitat:'Resonance Grotto · answer the bells and search the east bank',lore:'A single shell carries three voices. Separated from its shoal, it sings every part of the home call alone.',
+   next:id+1,level:2,evolveMove:hum,lessons:[{level:2,move:hum}],...familyArt('Hollowchime',chimePose,false)},
+  {...common,name:'Tollspire',formKey:'star-tollspire',hp:36,attack:6,defense:10,spAttack:14,spDefense:15,speed:9,catchRate:75,
+   habitat:'Raise Hollowchime with Damping hum',lore:'Its outer bells cancel the roar of breaking waves. In the quiet between them, even a hatchling can be heard.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Tollspire',chimePose,true)}
+ )
+}
+// A deep-water lantern with translucent fins and a pair of trailing filaments.
+function luxPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#34204b',grape='#754071',flame='#f87839',gold='#ffd44f',lit='#fffee3',rose='#ee78a4'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=side?18:15,y=15-Math.abs(s)
+ const rim=(a,b,u,v,c)=>{o(a,b,u,v,ink);o(a,b,u-1,v-1,c)}
+ for(const d of [-1,1]){
+  for(let j=0;j<10;j++){
+   const a=x+d*(3+Math.round(2*Math.sin(j*.6+s)))-(side?j:0)
+   const b=y+5+j
+   o(a,b,1,1,ink);dot(a,b,rose)
+   if(j===9)rim(a,b,2,2,gold)
+  }
+  const h=side?-1:d,u=side?x-14:15+d*14,b=y+(side?d*4:0)+2*s
+  p(ink,x,y-4,u,b-(adult?8:5),u-h*2,b,u,b+6,x,y+5)
+  p(rose,x,y-3,u-h*2,b-(adult?5:3),u-h*3,b,u-h*2,b+4,x,y+4)
+  if(adult)rim(u-h,b-6,1,2,lit)
+ }
+ rim(x,y,adult?11:8,adult?10:8,grape)
+ o(x,y,adult?9:6,adult?8:6,flame)
+ o(x,y,adult?7:5,adult?6:5,gold)
+ if(adult)for(const d of [-1,1])rim(x+d*7,y-8,2,3,rose)
+ rim(x,y-9,4,3,grape);rim(x,y-12,2,2,gold)
+ if(back){
+  p(lit,x,y-6,x+4,y,x,y+6,x-4,y)
+  o(x,y,1,2,flame)
+ }else{
+  const u=x+(side?4:0)
+  o(u,y+1,side?4:6,4,ink)
+  for(const d of side?[1]:[-1,1])o(u+d*2,y,1,2,lit)
+  dot(u,y+3,rose)
+ }
+}
+function addLuxFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Lantern flare',type:1,power:8,category:'Special',animation:'Flame',reach:3,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const glow=w.moves.push({...w.moves[move],name:'Warm glow',category:'Status',power:1,effect:'Raise own',stat:'Special Defense',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:1,secondary:2,color:'#ffd44f',passive:'Heat sink',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Luxwisp',formKey:'star-luxwisp',hp:27,attack:4,defense:6,spAttack:9,spDefense:9,speed:8,catchRate:150,
+   habitat:'Resonance Grotto · follow Una’s golden coral to either shore',lore:'A spark inside a drop of brine. It follows the last person to leave the harbour so nobody walks home in the dark.',
+   next:id+1,level:2,evolveFlag:'lampKeeper',evolveHint:'Choose a shore for Una’s lamp',lessons:[{level:2,move:glow}],...familyArt('Luxwisp',luxPose,false)},
+  {...common,name:'Solbrine',formKey:'star-solbrine',hp:40,attack:7,defense:9,spAttack:14,spDefense:14,speed:11,catchRate:75,
+   habitat:'Raise Luxwisp after helping Una',lore:'Warm currents rise beneath its fins. Schools of fry ride them through the cold shallows.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Solbrine',luxPose,true)}
+ )
+}
+// A dusk runner with a crescent brush and silver ear tips.
+function kitPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#17152d',coat='#3f376b',shade='#292245',silver='#c4cefa',light='#fdf7bc',teal='#5feed0'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=side?21:15,y=14-Math.abs(s)
+ const rim=(a,b,u,v,c)=>{o(a,b,u,v,ink);o(a,b,u-1,v-1,c)}
+ function brush(){
+  for(let j=0;j<13;j++){
+   const a=Math.round(14-9*Math.sin(j*.19)),b=Math.round(17+8*Math.cos(j*.24)+s)
+   const r=j<4?3:adult?5:4
+   o(a,b,r,r,ink);o(a,b,r-1,r-1,j>=10?silver:coat)
+  }
+  if(adult)o(6,13+s,2,2,teal)
+ }
+ if(!back)brush()
+ for(const d of [-1,1]){
+  const a=15+d*(side?7+s:5)
+  rim(a,26+d*s,4,3,shade);o(a+1,27+d*s,2,1,silver)
+ }
+ rim(side?14:15,y+6,side?10:8,7,coat)
+ if(!back)o(x-1,y+6,5,5,silver)
+ for(const d of [-1,1]){
+  const u=x+d*6
+  p(ink,u-5,y,u+d*3,1,u+5,y)
+  p(silver,u-3,y,u+d*2,4,u+3,y)
+  p(coat,u-2,y,u+d,7,u+2,y)
+ }
+ rim(x,y,10,7,shade)
+ if(back){
+  for(const d of [-1,1])p(adult?teal:silver,x,y+5,x+d*7,y-2,x+d*5,y+4)
+  brush()
+ }else{
+  if(adult){
+   for(const d of [-1,1])p(teal,x,y-2,x+d*9,y-5,x+d*4,y)
+   p(silver,x-3,y-5,x,3,x+3,y-5,x,y)
+  }
+  for(const d of side?[1]:[-1,1]){
+   o(x+d*5,y+1,2,2,teal);dot(x+d*5,y,light)
+  }
+  const nose=x+(side?6:0)
+  o(nose,y+4,4,2,silver);o(nose,y+3,2,1,ink)
+ }
+}
+function addKitFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Dusk pounce',type:0,power:8,category:'Physical',animation:'Slash',reach:2,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const feint=w.moves.push({...w.moves[move],name:'False step',category:'Status',power:1,effect:'Lower foe',stat:'Defense',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:0,secondary:-1,color:'#64569c',passive:'Fleetfoot',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Gloamkit',formKey:'star-gloamkit',hp:24,attack:9,defense:6,spAttack:5,spDefense:6,speed:12,catchRate:155,
+   habitat:'Starfall Landing · report back to Neri after helping Una',lore:'Its ears catch the last light of day. Pilots watch for two silver triangles when the fog swallows the dock.',
+   next:id+1,level:2,evolveMove:feint,lessons:[{level:2,move:feint}],...familyArt('Gloamkit',kitPose,false)},
+  {...common,name:'Duskweft',formKey:'star-duskweft',secondary:5,hp:34,attack:14,defense:9,spAttack:7,spDefense:9,speed:17,catchRate:75,
+   habitat:'Raise Gloamkit with False step',lore:'Its tail draws a luminous wake across wet sand. Stranded fish follow the light back to the sea.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Duskweft',kitPose,true)}
+ )
+}
+// A pendulum-tailed lizard. Each brass wheel turns a notch on the downbeat.
+function clockPose(g,face,step,adult){
+ const {oval:o,poly:p,dot}=spriteBrush(g,face==='left')
+ const ink='#252037',steel='#236169',rim='#58b59a',brass='#d17e34',gold='#ffdc70',glow='#fff6c4'
+ const side=face==='left'||face==='right',back=face==='up',s=[0,1,0,-1][step]
+ const x=side?21:15,y=14-Math.abs(s)
+ const disc=(u,v,a,b,c)=>{o(u,v,a,b,ink);o(u,v,a-1,b-1,c)}
+ function gear(a,b,n){
+  for(let j=0;j<8;j++){
+   const t=(j+step*.5)*Math.PI/4
+   const u=a+Math.round(n*Math.cos(t)),v=b+Math.round(n*Math.sin(t))
+   o(u,v,2,2,ink);o(u,v,1,1,gold)
+  }
+  disc(a,b,n,n,brass);o(a,b,n-2,n-2,ink);o(a,b,1,1,gold)
+ }
+ function tail(){
+  for(let j=0;j<11;j++){
+   const a=14-j,b=23-Math.round(j*j/10)+s
+   o(a,b,3,3,ink);o(a,b,2,2,j%3?steel:brass)
+  }
+  disc(4,12+s,4,4,gold)
+ }
+ if(!back)tail()
+ for(const d of [-1,1]){
+  const a=15+d*(side?7+s:6)
+  disc(a,26+d*s,5,3,steel);o(a+1,26+d*s,2,1,brass)
+ }
+ disc(15,19,10,8,steel)
+ if(side)gear(10,21,adult?6:4)
+ if(!back&&!side)o(15,21,4,5,brass)
+ for(const d of [-1,1]){
+  const a=x+d*5
+  p(ink,a-4,y,a+d*2,adult?1:4,a+4,y)
+  p(rim,a-2,y,a+d*2,adult?4:7,a+2,y)
+ }
+ disc(x,y,9,7,rim)
+ if(!back){
+  disc(x+(side?5:0),y+3,5,3,steel)
+  for(const d of side?[1]:[-1,1]){
+   const u=x+d*5
+   disc(u,y-1,4,4,gold);o(u,y-1,1,2,ink);dot(u,y-2,glow)
+  }
+ }
+ if(adult)gear(x-Number(side)*4,y-7,4)
+ else if(back)o(x,y-3,3,1,brass)
+ if(back)gear(15,21,adult?6:4)
+}
+function addClockFamily(){
+ const move=w.moves.push({...w.moves[0],name:'Ratchet bite',type:4,power:8,category:'Physical',animation:'Slash',reach:1,accuracy:100,pp:16,condition:'None',chance:0})-1
+ const wind=w.moves.push({...w.moves[move],name:'Overwind',category:'Status',power:1,effect:'Raise own',stat:'Attack',animation:'Lightning',pp:8})-1
+ const id=w.forms.length
+ const common={move,primary:4,secondary:-1,color:'#58b59a',passive:'Grounded',growth:100,dungeon:false}
+ w.forms.push(
+  {...common,name:'Clockscale',formKey:'quay-clockscale',hp:28,attack:9,defense:9,spAttack:5,spDefense:6,speed:7,catchRate:155,
+   habitat:'Saltglass Works · restore the tide clock with Neri’s cog',lore:'It sheds a brass scale every spring tide. A clever mechanic made the first tide clock by listening to its teeth.',
+   next:id+1,level:2,evolveMove:wind,lessons:[{level:2,move:wind}],...familyArt('Clockscale',clockPose,false)},
+  {...common,name:'Hourcrest',formKey:'quay-hourcrest',secondary:1,hp:42,attack:14,defense:13,spAttack:8,spDefense:9,speed:10,catchRate:75,
+   habitat:'Raise Clockscale with Overwind',lore:'It keeps the tide even miles inland. In the old city, a thousand tails once rang the hour together.',
+   next:-1,level:5,lessons:[{level:2,move:9}],...familyArt('Hourcrest',clockPose,true)}
  )
 }
 function molePose(g,face,step,adult){
@@ -5622,6 +6282,14 @@ addTuskFamily()
 addMoleFamily()
 addImpFamily()
 addBeaconFamily()
+addGliderFamily()
+addPrismFamily()
+addRayFamily()
+addTideFamily()
+addChimeFamily()
+addLuxFamily()
+addKitFamily()
+addClockFamily()
 // New adventures only. Existing Fernvale projects retain their own events.
 // These pieces are ordinary project tiles. Gates and story checks use the event editor.
 function buildLookout(r){
@@ -5671,6 +6339,15 @@ function buildLookout(r){
    {needs:'shadeLamp',op:'On return',value:'Pip • The lens casts a crescent now. My brother says he can pick it out through fog.'},
    {needs:'nestBoxes',op:'On return',value:'Pip • Three hatchlings in the new boxes! They whistle back at the foghorn.'}]}
  room.events[123]=port(w.maps.indexOf(r),13,3,'exit')
+ const glider=w.forms.findIndex(z=>z.formKey==='relay-astralurk')
+ if(glider>=0){
+  room.events[32]={kind:'Task',cover:glass+1,needs:'domeShelter',text:'The telescope hood is full of feathers. Ask Pip about the nesting flock.',flag:'nightWatch',after:'A star blinks inside the hood, then scurries out. Check two steps west of the door outside.',enemy:0,target:0,x:1,y:1}
+  for(const choice of room.events[47].choices)choice.reply+=' Check the telescope before you go.'
+  r.layers[1][59]=r.layers[1][60]=-1
+  r.layers[0][60]=0
+  r.layers[0][59]=material('Starlit roost','nest',false,'#7b75df')
+  r.events[59]={kind:'Wild',enemy:glider,appear:'nightWatch',level:1,target:0,x:1,y:1,text:'A pair of amber eyes opens beneath the wandering star.'}
+ }
  for(let part=0;part<9;part++){
   const i=12+part%3+16*Math.floor(part/3)
   r.layers[0][i]=0;r.layers[1][i]=material('Observatory '+(part+1),'dome',part!==7,'#3e7690',part)
@@ -5761,6 +6438,9 @@ if(images[src].naturalWidth)c.drawImage(images[src],0,0,size,size);return true}
 const cache=new Map()
 function tile(c,id,i=0){
  if(id<0)return
+ // Switch the artwork before the cache lookup. Movement still uses the painted tile.
+ const base=w.tiles[id]
+ if(playing&&base?.artFlag&&base.flagTile&&hasFlag(base.artFlag)&&w.tiles[base.flagTile-1])id=base.flagTile-1
  const key=(map()?.styleId||0)+':'+id+':'+i%17
  if(!cache.has(key)){
  let sprite=document.createElement('canvas');sprite.width=sprite.height=16*resolution
@@ -6270,7 +6950,7 @@ function renderCombat(){
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),btn=(s,a,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+a+'">'+esc(s)+'</button>',sel=(arr,val,code)=>'<select onchange="'+code+';ui()">'+arr.map((a,i)=>'<option value="'+i+'" '+(i==val?'selected':'')+'>'+esc(a.name??a)+'</option>').join('')+'</select>'
 let obj,options={}
 function field(label,k,arr,min=0,high=999){
-let a=obj[k];options[k]=arr
+let a=obj[k]??(arr?0:'');options[k]=arr
 return '<label>'+label+(arr?sel(arr,typeof a=='string'?arr.indexOf(a):a,"change('"+k+"',+this.value)"):'<input type="'+(typeof a=='number'?'number':k=='color'?'color':'text')+'" value="'+esc(a)+'" onchange="change(\''+k+'\',this.value,'+min+','+high+')">')+'</label>'}
 function change(k,x,min,high){if(k==='piece'){
  const old=trialStats({piece:obj.piece})
@@ -6607,6 +7287,9 @@ if(!tab||tab===3)h+=cameraTools()
 if(!tab){
 obj=w.tiles[t];h+=stampTools();h+='<small>MAP TEXTURES</small><div class=row>'+biomes.map((name,j)=>btn(name,'map().styleId='+j+';ui()',j===(map().styleId||0))).join('')+'</div><label>Peaceful map<input type=checkbox '+(map().peaceful?'checked':'')+' onchange="map().peaceful=this.checked;ui()"></label><small>PAINT LAYER</small><p>'+['Ground','Objects','Above'].map((a,i)=>btn(a,'l='+i+';ui()',l==i)).join(' ')+'</p><div class=tiles>'+w.tiles.map((a,i)=>(i===0||w.tiles[i-1].styleId!==a.styleId||a.land===0||w.tiles[i-1].land!=null&&a.land==null?'<small style="grid-column:1/-1">'+(a.styleId?biomes[a.styleId]:a.land!=null?'Wildlands':i?'Imported':'Map default')+'</small>':'')+'<button class="'+(t==i?'on':'')+'" onclick="t='+i+';ui()"><canvas width=16 height=16 id=t'+i+'></canvas>'+esc(a.name)+'</button>').join('')+'</div>'+btn('Erase','t=-1;ui()',t==-1)+' '+btn('+ Tileset','upload(true)')
 if(obj)h+='<hr>'+field('Name','name')+field('Effect','effect',['None','Wild','Slide','Damage','Heal','Safe'])+'<label>Solid<input type=checkbox '+(obj.solid?'checked':'')+' onchange="obj.solid=this.checked"></label>'
+if(obj){
+ h+='<details class=card'+(obj.artFlag?' open':'')+'><summary>Change artwork on quest flag</summary>'+field('Quest flag','artFlag')+field('Show artwork from','flagTile',['Original',...w.tiles.map(a=>a.name)])+'<small>Collision and movement stay with the original tile.</small></details>'
+}
 if(obj?.effect==='Wild')h+=habitatEditor()
 
 }else if(tab==1){
@@ -6831,6 +7514,7 @@ function readProject(data){
  if(!validateGuard(a.guardTree)||save?.hero?.guardSkills!=null&&(!Array.isArray(save.hero.guardSkills)||!save.hero.guardSkills.every(id=>a.guardTree.some(z=>z.id===id))))throw Error('Invalid trainer skills')
  if(!a.maps.length||!a.forms.length||!a.tiles.length||!a.moves.length)throw Error('Missing library')
  const valid=(v,max)=>Number.isInteger(v)&&v>=0&&v<max
+ if(a.tiles.some(t=>!t||t.artFlag!=null&&typeof t.artFlag!=='string'||t.flagTile!=null&&!valid(t.flagTile,a.tiles.length+1)))throw Error('Invalid conditional tile artwork')
  if(a.stamps!=null&&(!Array.isArray(a.stamps)||!a.stamps.every(rows=>Array.isArray(rows)&&rows.length&&rows.length<=16&&rows.every(row=>Array.isArray(row)&&row.length&&row.length===rows[0].length&&row.length<=16&&row.every(c=>Array.isArray(c)&&c.length===3&&c.every(v=>v===-1||valid(v,a.tiles.length)))))))throw Error('Invalid terrain stamp')
  for(const r of a.maps){
   if(r.chart!=null&&(!Array.isArray(r.chart)||r.chart.length!==4||!r.chart.every(Number.isInteger)||!valid(r.chart[0],a.maps.length)||r.chart[1]<-1||!valid(r.chart[2],3)||!valid(r.chart[3],4)))throw Error('Invalid route position')
@@ -6840,7 +7524,7 @@ function readProject(data){
    if(e.appear!=null&&typeof e.appear!=='string')throw Error('Invalid appearance flag')
    if(e.steps!=null&&(!Array.isArray(e.steps)||!e.steps.every(validStep)))throw Error("Invalid story step")
    if(e.points!=null&&(!Number.isInteger(e.points)||e.points<0||e.points>8))throw Error('Invalid quest reward')
-   if(e.choices!=null&&(!Array.isArray(e.choices)||e.choices.some(q=>!q||typeof q.label!=='string'||!Number.isInteger(q.reward)||q.reward<0||q.reward>9999||Object.keys(q).some(k=>!['label','reply','flag','needs','ability','reward'].includes(k)||k!=='reward'&&typeof q[k]!=='string'))))throw Error('Invalid dialogue option')
+   if(e.choices!=null&&(!Array.isArray(e.choices)||e.choices.some(q=>!q||typeof q.label!=='string'||!Number.isInteger(q.reward)||q.reward<0||q.reward>9999||Object.keys(q).some(k=>k==='retry'?typeof q[k]!=='boolean':!['label','reply','flag','needs','ability','reward'].includes(k)||k!=='reward'&&typeof q[k]!=='string'))))throw Error('Invalid dialogue option')
    if(e.cover!=null&&!valid(e.cover,a.tiles.length+1))throw Error('Invalid event cover tile')
    if(e.kind==='Gate'){
     const dest=a.maps[e.target]
@@ -6919,7 +7603,7 @@ function basinMap(){
    if(e.kind!=='Gate'||!b)continue
    b.known=true
    if(b.seen&&id>e.target&&Object.values(w.maps[e.target].events).some(t=>t.kind==='Gate'&&t.target===id&&!!meets(t)===!!meets(e)))continue
-   const corner=a.x!==b.x&&a.y!==b.y?(a.y<b.y?b.x+','+a.y:a.x+','+b.y):''
+   const corner=a.x!==b.x&&a.y!==b.y?[(a.x+b.x)/2+','+a.y,(a.x+b.x)/2+','+b.y].join(' '):''
    links.push('<polyline points="'+a.x+','+a.y+' '+corner+' '+b.x+','+b.y+'" fill="none" stroke-width="4" '+(meets(e)?'stroke="#fa9979" stroke-dasharray="5 5"':'stroke="#84ccb5"')+'/>')
   }
  }
@@ -6945,11 +7629,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 4 · D4b-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 4 · D4j-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-D4b-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-D4j-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
