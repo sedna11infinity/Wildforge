@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Wave 4 · D4j-a1 · 2026-12-30</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · E1-a1 · 2026-12-30</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -3235,6 +3235,24 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  const rippleId=world.forms.findIndex(z=>z.formKey==='coast-ripplehorn')
  add(lab,8,4,'Task','Moss • Our tide dial fell near the pillars south of the causeway. Linn can lend you the key.',{needs:'fenDial',flag:'fenReport',outfit:'Scout',reward:18,give:6,amount:2,after:'Moss • That needle used to follow the tides. Something in the roots is pulling harder.'+(rippleId>=0?' Look south of the station. A silver horn just broke the surface!':'')})
  if(rippleId>=0)add(bay,18,10,'Wild','Silver rings spread from the boardwalk.',{enemy:rippleId,level:1,appear:'fenReport'})
+ if(relayId>=0){
+  lab.events[8+4*lab.width].after+=' See Vale by the west shelves.'
+  add(lab,3,4,'NPC','Vale • The Crown is calling through the roots. Moss wants the reeds to carry it. Linn can wire the pumps, but the fish will hear them all night.',{
+   outfit:'Grower',needs:'fenReport',locked:'Vale • Take the dial to Moss at the east desks first.',flag:'fenPlan',
+   choices:[
+    {label:'Let the reeds sing',needs:'fenSignal',flag:'reedChoir',reward:0,reply:'Vale • We’ll draw water by hand tonight. Set the reed whistle on the desk left of Linn.'},
+    {label:'Wire the pumps',needs:'fenSignal',flag:'pumpWire',reward:0,reply:'Vale • I’ll move the fry to the quiet pools. Close the contact on the desk right of Linn.'},
+    {label:'How do we hear it?',retry:true,reward:0,reply:'Vale • Fit the dial in the marker one step east of where you found it. Then come back.'}
+   ],steps:[
+    {needs:'reedChoir',op:'On return',value:'Vale • Listen. Even the little ones sing along. The reed desk is left of Linn.'},
+    {needs:'pumpWire',op:'On return',value:'Vale • Our cistern is filling. The fry sleep upriver tonight. The pump desk is right of Linn.'}
+   ]})
+  for(const [x,needs,text,answer] of [
+   [4,'reedChoir','Reed whistle','A hundred stems hum in harmony.'],
+   [6,'pumpWire','Pump contact','The pistons strike in perfect time.']
+  ])add(lab,x,2,'Task',text,{cover:desk+1,needs,locked:text+' • Awaiting Vale’s order by the west shelves.',flag:'fenRelay',reward:12,
+   after:answer+' A keeper answers from the Crown. “We shut it down ourselves. Find the second record in Lantern Mine.”'})
+ }
  // Append new routes so historic coast map and gate indices stay stable.
  const rayId=world.forms.findIndex(z=>z.formKey==='star-tempestray')
  if(rayId>=0){
@@ -7629,11 +7647,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Wave 4 · D4j-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · E1-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-D4j-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-E1-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
