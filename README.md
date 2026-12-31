@@ -2,11 +2,18 @@
 
 **[Play current stable v9 — The Last Flight](https://sedna11infinity.github.io/Wildforge/?v=24bf15e9341e96ceaf)**
 
-**[Play current alpha — F10-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=591840f66f4a3be3)**
+**[Play current alpha — F12b-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=7418b4074e6f53034b14)**
+
+**Alpha F12b • Room shapes and reading options**
+
+- In **World creator → Dungeon → Room shapes**, pick one of six templates. Tap a dot to make a wall or a cross to open a tile. Diamonds reserve cells for entrances, monsters, treasure and traps. Keep floor tiles connected along their edges. Corridors can cut through walls.
+- For a single dungeon, select its entrance in **Events → Site room shapes**. Choose **Use world shape** to remove that room’s override. Set the room pool in **Floors and rewards**. Start a new expedition to see site changes.
+- In **Settings**, try high menu contrast and Quick or Steady conversation speed. Tap a question or press the Wait key to finish it. Instant remains the default. These preferences stay on this browser.
+- On small screens all three active teammates fit across the Team page. Keyboard users can change Settings with arrow keys and open the trial guide with Enter.
 
 **Stable v9 • The Last Flight**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F10-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F12b-a1 alpha keeps its own saves and controls.
 
 **What to try in v9**
 
