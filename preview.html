@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F12b-a1 · 2026-12-31</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F13-a1 · 2026-12-31</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -593,7 +593,6 @@ function pursuit(t){
 function visitTrial(e,i){
  startTrial(e)
  if(!trial)return
- trial.title=e.bossName?.trim()||trialNames[trial.k]
  trial.art=e.cover||0
  trial.eventReward={id:eventKey(i),e}
  trial.site=[m,i,e.piece,e.solo,trial.cap,trial.power].join('/')
@@ -621,6 +620,7 @@ function startTrial(e){
  if(k<0)return
  const {bossHP:cap,bossPower:power}=trialStats(e)
  trial={k,power,solo:e.solo==='Solo',player:38,enemy:10,...trainerCombatant(),remaining:3400+guardValue('survey'),hp:cap,cap,round:1,partner:0,
+ title:(typeof e.bossName==='string'?e.bossName.trim():'')||trialNames[k],
  log:'Evade the red tiles · Left '+barTitle(readBar('trial')[0])+' · Right '+barTitle(readBar('trial')[1])}
  blink=false;say('')
 }
@@ -1019,6 +1019,8 @@ function enterDeep(site=null){
  if(site)site.level=pet().lv;deep=generateFloor(1,Math.floor(Math.random()*4294967296),0,site);deep.site=site;illuminate();say('');ui()
 }
 function leaveDeep(){
+ if(!deep||trial||battle||!confirm('Return to the entrance? You keep your finds, but the next expedition starts on floor one.'))return
+ atlas=false;mapPress=null
  clearFloorStats()
  aim=null
  deep=null;fieldMenu=menu=false;heldKeys.clear();clearDirection()
@@ -1596,7 +1598,7 @@ function atlasPanel(){
   if(i===d.at)icons.push('<circle cx="'+(x+8)+'" cy="'+(y+8)+'" r="7" fill="white" stroke="#112130" stroke-width="2"/>')
   else if(d.visible[i]&&deepFoe(i))icons.push('<circle cx="'+(x+4)+'" cy="'+(y+4)+'" r="4" fill="#ff6856"/>')
  }
- return '<div class="pageTitle"><h2>Lantern Deep · '+d.depth+' / 3</h2>'+btn('Close','showAtlas(false)')+'</div><div class=atlas><svg viewBox="0 0 496 400" role="img" aria-label="Explored floor" text-anchor="middle" font-size="15" font-weight="bold">'+tiles.join('')+icons.join('')+'</svg><div class=mapLegend><small>FLOOR MAP</small><p>● You &nbsp; <span style="color:#ff7868">● Enemy</span></p>'+Object.keys(found).map(k=>'<div style="color:'+marks[k][2]+'">'+marks[k][0]+' '+marks[k][1]+' × '+found[k]+'</div>').join('')+'<p><small>KNOWN ROOMS</small></p>'+([...rooms].map(esc).join(' · ')||'Passage')+'<p>'+esc(keyName(bindings.atlas[0]))+' · Tap to toggle or hold to peek</p></div></div>'
+ return '<div class="pageTitle"><h2>'+esc(d.site?.name||'Lantern Deep')+' · '+d.depth+' / 3</h2>'+btn('Close','showAtlas(false)')+'</div><div class=atlas><svg viewBox="0 0 496 400" role="img" aria-label="Explored floor" text-anchor="middle" font-size="15" font-weight="bold">'+tiles.join('')+icons.join('')+'</svg><div class=mapLegend><small>FLOOR MAP</small><p>● You &nbsp; <span style="color:#ff7868">● Enemy</span></p>'+Object.keys(found).map(k=>'<div style="color:'+marks[k][2]+'">'+marks[k][0]+' '+marks[k][1]+' × '+found[k]+'</div>').join('')+'<p><small>KNOWN ROOMS</small></p>'+([...rooms].map(esc).join(' · ')||'Passage')+'<p>'+esc(keyName(bindings.atlas[0]))+' · Tap to toggle or hold to peek</p>'+btn('Return to entrance','leaveDeep()')+'</div></div>'
 }
 function cottage(c){
  const r=(...a)=>rect(c,...a)
@@ -3098,6 +3100,19 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  for(const y of [9,10])add(bay,11,y,'NPC','Deep water covers the planks. Open the spillway on the west bank.',{cover:4,vanish:'spillway'})
  const eelId=world.forms.findIndex(z=>z.formKey==='coast-eelume')
  if(eelId>=0)add(bay,10,13,'Wild','Blue sparks dance in the shallows.',{enemy:eelId,level:1,appear:'fenDial'})
+ if(eelId>=0){
+  const shape=rows=>rows.join('').replaceAll('.','1').replaceAll('#','0')
+  add(bay,9,12,'Hollow','A slow pulse rattles the western pillar.',{
+   cover:marker+1,needs:'fenRelay',ability:'Echo',locked:'Two silent reeds. Restore the station relay and learn Echo from Iria north of the dunes.',
+   siteName:'Undertow Cistern',flag:'cisternClear',piece:'Bishop',solo:'Team',bossName:'The Weir Keeper',bossHP:92,bossPower:13,
+   species:eelId+1,rest:30,rewardSet:2,gearChance:22,room0:true,room1:true,room2:false,room3:true,room4:false,room5:false,
+   shapes:{
+    Hollow:shape(['#..#..#','...#...','.......','...#...','#..#..#']),
+    Reliquary:shape(['##...##','#.....#','.......','##...##','##...##']),
+    Watchpost:shape(['..###..','..###..','.......','..###..','..###..'])
+   }
+  })
+ }
  const relayId=world.forms.findIndex(z=>z.formKey==='relay-relayling')
  add(bay,13,12,'Find','A wet brass dial. Its needle points to the roots beneath your feet.'+(relayId>=0?' The stone just east has a matching socket.':''),{flag:'fenDial',vanish:'fenDial'})
  if(relayId>=0){
@@ -3472,7 +3487,7 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
    [4,'reedChoir','Reed whistle','A hundred stems hum in harmony.'],
    [6,'pumpWire','Pump contact','The pistons strike in perfect time.']
   ])add(lab,x,2,'Task',text,{cover:desk+1,needs,locked:text+' • Awaiting Sella’s order by the west shelves.',flag:'fenRelay',reward:12,
-   after:answer+' A keeper answers from the Crown. “We shut it down ourselves. Try the west lamp north of Lantern Mine’s south stairs.”'})
+   after:answer+' A keeper answers from the Crown. “We shut it down ourselves. Try the west lamp north of Lantern Mine’s south stairs.”'+(eelId>=0?' The west pillar by the lost dial answers Echo, too.':'')})
  }
  // Append new routes so historic coast map and gate indices stay stable.
  const rayId=world.forms.findIndex(z=>z.formKey==='star-tempestray')
@@ -4402,10 +4417,8 @@ function eventEditor(e){
  if(['Home','Care'].includes(e.kind))return h
  if(['Trial','Hollow','Dungeon'].includes(e.kind)){
   e.piece??='Rook';e.solo??='Team'
-  if(e.kind==='Trial'){
-   e.bossName??=''
-   h+='<section class=card>'+field('Guardian name','bossName')+'<p>Choose a cover tile to show its artwork on the trial board. Leave it at Default to use the chess piece.</p></section>'
-  }
+  e.bossName??=''
+  h+='<section class=card>'+field('Guardian name','bossName')+(e.kind==='Trial'?'<p>Choose a cover tile to show its artwork on the trial board. Leave it at Default to use the chess piece.</p>':'')+'</section>'
   if(e.kind!=='Trial'){
    e.species??=0;e.offset??=0;e.rest??=25;e.rewardSet??=0;e.gearChance??=32;e.chestItem??=0
    h+='<details class=card><summary>Floors and rewards</summary>'+field('Wild pool','species',['Random eligible forms',...w.forms.map(b=>b.name)])+field('Level offset','offset',null,-5,10)+field('Stair heal %','rest',null,0,100)+field('Boss set','rewardSet',['By piece',...setBook.map(z=>z.name)])+field('Chest gear %','gearChance',null,0,100)+field('Chest item','chestItem',['Mixed',...goods().map(a=>a.name)])+'<p>Room pool · required rooms remain</p>'+roomKinds.map((label,i)=>{e['room'+i]??=true;return toggle(label,'room'+i)}).join('')+'</details>'
@@ -8235,11 +8248,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F12b-a1 · 2026-12-31')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F13-a1 · 2026-12-31')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
-  h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
+  h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?esc(run.deep.site?.name||'Lantern Deep')+' · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F12b-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F13-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
