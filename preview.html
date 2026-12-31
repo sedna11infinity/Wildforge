@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F10-a1 · 2026-12-30</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F12b-a1 · 2026-12-31</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -212,6 +212,53 @@ body:not(.game) #panel>.tabs{display:grid;grid-template-columns:repeat(4,1fr);ga
 #overlay .hotkeys select{width:100%;min-width:0;max-width:none}
 @media(max-width:650px){#overlay .hotkeys{grid-template-columns:1fr}#overlay .hotkeys label{display:grid;grid-template-columns:3em 1fr}}
 kbd{font:700 .82em system-ui;border:1px solid currentColor;border-radius:4px;padding:0 .28em;color:#ffda92}
+/* The reading palette leaves terrain, portraits and type swatches intact. */
+html.ink{color-scheme:dark}
+html.ink :is(#overlay,#panel,#walkWindow,#dock,#bar,header,footer,#leadFlash,#msg){
+ background:#070e18!important;color:white!important;border-color:#d4ecff!important
+}
+html.ink :is(#overlay,#panel,#walkWindow,#combat,#deepUI) :is(.card,.binding,.notice,.controls,.dialogue,.trialGuide,.epilogue,.pageTitle){
+ background:#101c2b!important;color:white!important;border-color:#d4ecff!important
+}
+html.ink :is(#overlay,#panel,#walkWindow,header,footer) :is(p,label,summary,li,.notice,small){
+ color:white!important
+}
+html.ink :is(#overlay,#panel,#walkWindow,header,footer) :is(h1,h2,h3,h4,kbd){
+ color:#ffea8b!important;background-color:#101c2b!important
+}
+html.ink input:is([type=checkbox],[type=radio]){accent-color:#93ffdf}
+html.ink :is(#overlay,#panel,#walkWindow,#combat,#bar,#dock,header) :is(button,select,input:not([type=color],[type=checkbox],[type=radio],[type=range]),textarea){
+ background:#142b42!important;color:white!important;border-color:#b6dfff!important;
+ box-shadow:inset 0 0 0 1px #b6dfff
+}
+html.ink :is(#overlay,#panel,#walkWindow,#combat,#bar,#dock,header) button:is(.on,.invested,:hover,:focus-visible):enabled{
+ background:#93ffdf!important;color:#071422!important;box-shadow:inset 0 0 0 2px white
+}
+html.ink button:is(.on,.invested,:hover,:focus-visible):enabled :is(small,b,span,strong){color:inherit!important}
+html.ink :is(#overlay,#panel,#walkWindow,#combat,#bar,#dock,header) button:disabled{
+ color:#cfdae3!important;background:#242e37!important;opacity:1!important;box-shadow:none;border:1px dashed #b1c6d6!important
+}
+html.ink body :is(button,summary,input,textarea,select,a,[tabindex]):focus-visible{
+ outline:3px solid #ffeb57!important;outline-offset:-3px!important;box-shadow:inset 0 0 0 5px #040811!important
+}
+#overlay .dialogue{padding:10px}
+@media(max-width:640px){
+ #overlay .members{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+ #overlay .member{min-width:0;flex-direction:column;gap:3px;padding:7px 3px;text-align:center;font-size:clamp(13px,3.6vw,16px)}
+ #overlay .member span{width:100%}
+ #overlay .member em{font-size:12px;line-height:1.35;text-wrap:balance}
+}
+#overlay .trialGuide~button{margin:4px 8px 4px 0}
+#overlay .readingLine{cursor:pointer}
+@keyframes readWord{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+ .readingLine span{animation:readWord 80ms ease-out var(--delay) backwards}
+}
+#panel .roomBrush{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:10px 0}
+#panel .roomBrush button{padding:0;aspect-ratio:1;min-width:0;font:700 15px monospace}
+#panel .roomBrush button[aria-pressed=false]{background:#10202b;color:#82949e}
+#panel .roomBrush button:disabled{opacity:1;background:#ffda91;color:#122735}
+#panel #shapeNote{min-height:2.6em}
 </style>
 <header><h1><b>✦</b> Wildforge</h1><button id=edit onclick="mode(false)">Creator</button><button id=play onclick="mode(true)">▶ Adventure</button><button id=saveButton onclick="save()">Save</button><button onclick="downloadWorld()">Export</button><button onclick="downloadWorld(true)">Backup</button><button onclick="document.getElementById('file').click()">Import</button><input hidden type=file id=file accept=".json"></header>
 <main><section><nav id=bar></nav><div id=stage><canvas id=view width=384 height=384></canvas><div id=reticle hidden>➤</div><div id=leadFlash hidden></div><div id=deepUI hidden></div><div id=combat></div><div id=arena hidden></div><div id=shade hidden><dialog id=overlay aria-label="Wildforge menu"></dialog></div></div><div id=dock></div><footer><span id=msg></span><span id=status role=status></span><span id=coords></span></footer></section><aside id=panel></aside></main>
@@ -875,11 +922,18 @@ function deepAround(i,d=deep){
  }
  return out
 }
+const roomKinds=['Hollow','Reliquary','Briar hall','Watchpost','Cloister','Crypt']
+function stockFloor(type,dx,dy,rx){
+ const a=Math.abs(dx),b=Math.abs(dy)
+ if(type==='Cloister'&&a===2&&b===1)return false
+ if(['Crypt','Ember shrine','Key vault'].includes(type)&&a+b>rx+1)return false
+ return !(type==='Briar hall'&&a>1&&b>1||type==='Watchpost'&&b>1)
+}
 function generateFloor(depth,seed,turn=0,site=null){
  let state=seed>>>0
  const rnd=n=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return Math.floor(state/4294967296*n)}
  const floor=Array(DW*DH).fill(0),rooms=[],roomAt={},features={},foes=[]
- const source=site?.source,typesAvailable=['Hollow','Reliquary','Briar hall','Watchpost','Cloister','Crypt']
+ const source=site?.source,typesAvailable=roomKinds
  const selected=typesAvailable.filter((_,i)=>source?.['room'+i]!==false)
  const pool=selected.length?selected:typesAvailable
  const types=['Ember shrine',depth===3?'Key vault':'Reliquary']
@@ -888,13 +942,11 @@ function generateFloor(depth,seed,turn=0,site=null){
  types.unshift('Threshold');types.push(depth===3?'Seal chamber':'Descent')
  for(let id=0;id<9;id++){
   const x=5+10*(id%3)+rnd(3)-1,y=4+8*Math.floor(id/3)+rnd(3)-1
-  const type=types[id],rx=id===0||id===8||type==='Cloister'?3:2+rnd(2),ry=2
+  const type=types[id],mask=source?.shapes?.[type]??w.dungeon.shapes?.[type]
+  const radius=id===0||id===8||type==='Cloister'?3:2+rnd(2),rx=mask?3:radius,ry=2
   const mid=x+y*DW;rooms.push(mid)
   for(let dy=-ry;dy<=ry;dy++)for(let dx=-rx;dx<=rx;dx++){
-   const a=Math.abs(dx),b=Math.abs(dy)
-   if(type==='Cloister'&&a===2&&b===1)continue
-   if(['Crypt','Ember shrine','Key vault'].includes(type)&&a+b>rx+1)continue
-   if(type==='Briar hall'&&a>1&&b>1||type==='Watchpost'&&b>1)continue
+   if(mask?mask[17+dx+dy*7]!=='1':!stockFloor(type,dx,dy,rx))continue
    const i=mid+dx+dy*DW;floor[i]=1;roomAt[i]=type
   }
  }
@@ -2721,8 +2773,65 @@ function dungeonFields(){
   ['duels','Allow duels',toggle],['bump','Bump attacks',toggle],['tempo','Attack time (ms)',260,80,800]
  ]
 }
+// The center connects corridors. Other fixed cells hold guards, loot and traps.
+function fixedFloor(type){
+ const cells=[17]
+ if(type!=='Hollow')cells.push(16)
+ if(type==='Reliquary'||type==='Briar hall')cells.push(24)
+ if(['Briar hall','Watchpost','Crypt'].includes(type))cells.push(18)
+ if(type==='Briar hall')cells.push(10)
+ return cells
+}
+function connectedShape(type,mask){
+ if(typeof mask!=='string'||!/^[01]{35}$/.test(mask)||fixedFloor(type).some(i=>mask[i]!=='1'))return false
+ const seen=new Set([17])
+ for(const i of seen)for(const j of [i-7,i+7,i-1,i+1]){
+  if(mask[j]==='1'&&Math.abs(i%7-j%7)<=1)seen.add(j)
+ }
+ return seen.size===mask.split('1').length-1
+}
+let shapeIndex=0
+function shapeTarget(){return tab===7?w.dungeon:map().events[cell]}
+function shapeEditor(target=w.dungeon){
+ const local=target!==w.dungeon,type=roomKinds[shapeIndex],custom=target.shapes?.[type]
+ const saved=custom??w.dungeon.shapes?.[type]
+ const status=local?(custom?'This site only':'Using world shape'):(custom?'All sites without overrides':'Standard shape · widest variant')
+ const cells=Array.from({length:35},(_,i)=>saved?saved[i]==='1':stockFloor(type,i%7-3,Math.floor(i/7)-2,3))
+ return '<label>Room template<select onchange="shapeIndex=this.selectedIndex;refreshShape()">'+roomKinds.map((name,i)=>'<option '+(shapeIndex===i?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+
+ '<div class="roomBrush">'+cells.map((open,i)=>{
+  const fixed=fixedFloor(type).includes(i)
+  return '<button aria-label="Column '+(1+i%7)+' row '+(1+Math.floor(i/7))+'" aria-pressed="'+open+'" class="'+(open?'on':'')+'" '+(fixed?'disabled':'onclick="paintShape('+i+')"')+'>'+(fixed?'◆':open?'·':'×')+'</button>'
+ }).join('')+'</div><div id="shapeNote" role="status">'+status+'</div>'+
+ '<button onclick="paintShape(-1)">'+(local?'Use world shape':'Restore standard shape')+'</button>'
+}
+function refreshShape(i){
+ const box=$('shapeEditor')
+ box.innerHTML=shapeEditor(shapeTarget())
+ const focus=i===undefined?box.querySelector('select'):i<0?box.lastElementChild:box.querySelectorAll('.roomBrush button')[i]
+ focus.focus({preventScroll:true})
+}
+function paintShape(i){
+ const type=roomKinds[shapeIndex],target=shapeTarget()
+ if(i<0){
+  if(target.shapes){delete target.shapes[type];if(!Object.keys(target.shapes).length)delete target.shapes}
+ }else{
+  const mask=Array.from(document.querySelectorAll('.roomBrush button'),(b,j)=>(b.getAttribute('aria-pressed')==='true')!==(i===j)?'1':'0').join('')
+  if(!connectedShape(type,mask)){$('shapeNote').textContent='Keep every floor tile connected by an edge.';return}
+  ;(target.shapes??={})[type]=mask
+ }
+ refreshShape(i)
+}
+function checkShapes(shapes){
+ if(shapes===undefined)return
+ if(!shapes||typeof shapes!=='object'||Array.isArray(shapes))throw Error('Invalid room templates')
+ for(const [type,mask] of Object.entries(shapes)){
+  if(!roomKinds.includes(type)||!connectedShape(type,mask))throw Error('Invalid or disconnected room template')
+ }
+}
 function dungeonDefaults(saved={}){
  const rules={}
+ checkShapes(saved?.shapes)
+ if(saved?.shapes)rules.shapes={...saved.shapes}
  for(const [key,label,value,min,max] of dungeonFields()){
   if(!label)continue
   const v=saved?.[key]
@@ -2733,6 +2842,7 @@ function dungeonDefaults(saved={}){
 function dungeonEditor(){
  obj=w.dungeon
  let h='<p>Hybrid lets the trainer act beside the lead. Bolt and Cleave target the nearest legal foe. Cover redirects the first damaging hit that turn. Camps restore the trainer.</p><p>Each step, attack, item, wait or lead swap spends a turn. On a swap, allies can guard or heal. Drone shots and enemy poison or burn wait until the next action. Strike chooses an attack. Guard protects the team. Mend heals before attacking.</p>'
+ h='<details class="card"><summary>Room shapes</summary><p>Choose a room used by the site’s pool. Tap to switch between floor (·) and wall (×). Diamonds reserve entrances and features. Corridors may cut through walls.</p><div id="shapeEditor">'+shapeEditor()+'</div></details>'+h
  for(const [key,label,value,min,max] of dungeonFields()){
   if(!label)h+='<h3>'+key+'</h3>'
   else h+=field(label,key,Array.isArray(value)?value:null,min,max)
@@ -2859,6 +2969,8 @@ function upgrade(world,runSeed=null){
  identifyForms(world.forms)
  economy(world)
  world.dungeon=dungeonDefaults(world.dungeon)
+ for(const area of world.maps)for(const e of Object.values(area.events))checkShapes(e?.shapes)
+ checkShapes(runSeed?.deep?.site?.source?.shapes)
  world.playerArt??={}
  if(!world.classes?.length)world.classes=classDefaults()
  for(const job of world.classes)if(job.attributes===undefined)job.attributes=classStats()
@@ -4199,10 +4311,18 @@ function endingPanel({e,id,prize}){
  '<small>ADVENTURE COMPLETE</small><h2>'+esc(e.ending)+'</h2><p>'+esc(picked?.reply||e.after||'')+'</p><p>'+esc(storySteps(e,true))+'</p><small>'+esc(e.credits||'')+'</small>'+
  (prize?'<p>'+esc(prize)+'</p>':'')+'<div>'+btn('Keep exploring','resumeGame()')+'</div></section>'
 }
+function conversationLine(text){
+ const line=String(text??'')
+ if(pace==='instant'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return '<h2>'+esc(line)+'</h2>'
+ const words=line.match(/\S+\s*/gu)||[]
+ const gap=Math.min(pace==='steady'?230:105,6000/Math.max(1,words.length))
+ return '<h2 class="readingLine" onclick="this.classList.remove(\'readingLine\')" aria-label="'+esc(line)+'">'+
+  words.map((word,i)=>'<span aria-hidden="true" style="--delay:'+Math.round(i*gap)+'ms">'+esc(word)+'</span>').join('')+'</h2>'
+}
 function choicePanel(){
  if(conversation.finished)return endingPanel(conversation)
  const {e}=conversation
- return '<section class="card fieldPause dialogue'+(pos%map().width>=map().width/2?' leftSide':'')+'"><small>CONVERSATION</small><h2>'+esc(e.text)+'</h2>'+e.choices.map((q,i)=>{
+ return '<section class="card fieldPause dialogue'+(pos%map().width>=map().width/2?' leftSide':'')+'"><small>CONVERSATION</small>'+conversationLine(e.text)+e.choices.map((q,i)=>{
   const reason=meets(q)
   return '<p><button '+(reason?'disabled':'onclick="answerChoice('+i+')"')+'>'+esc(q.label)+'</button>'+(reason?' '+esc(reason):'')+'</p>'
  }).join('')+btn('Leave','resumeGame()')+'</section>'
@@ -4288,7 +4408,8 @@ function eventEditor(e){
   }
   if(e.kind!=='Trial'){
    e.species??=0;e.offset??=0;e.rest??=25;e.rewardSet??=0;e.gearChance??=32;e.chestItem??=0
-   h+='<details class=card><summary>Floors and rewards</summary>'+field('Wild pool','species',['Random eligible forms',...w.forms.map(b=>b.name)])+field('Level offset','offset',null,-5,10)+field('Stair heal %','rest',null,0,100)+field('Boss set','rewardSet',['By piece',...setBook.map(z=>z.name)])+field('Chest gear %','gearChance',null,0,100)+field('Chest item','chestItem',['Mixed',...goods().map(a=>a.name)])+'<p>Room pool · required rooms remain</p>'+['Hollow','Reliquary','Briar hall','Watchpost','Cloister','Crypt'].map((label,i)=>{e['room'+i]??=true;return toggle(label,'room'+i)}).join('')+'</details>'
+   h+='<details class=card><summary>Floors and rewards</summary>'+field('Wild pool','species',['Random eligible forms',...w.forms.map(b=>b.name)])+field('Level offset','offset',null,-5,10)+field('Stair heal %','rest',null,0,100)+field('Boss set','rewardSet',['By piece',...setBook.map(z=>z.name)])+field('Chest gear %','gearChance',null,0,100)+field('Chest item','chestItem',['Mixed',...goods().map(a=>a.name)])+'<p>Room pool · required rooms remain</p>'+roomKinds.map((label,i)=>{e['room'+i]??=true;return toggle(label,'room'+i)}).join('')+'</details>'
+   h+='<details class=card><summary>Site room shapes</summary><p>Edit a room for this site only. Floor (·) must stay connected. Diamonds mark fixed cells. The pool above controls which rooms appear.</p><div id="shapeEditor">'+shapeEditor(e)+'</div></details>'
   }
   h+='<section class=card>'+ (e.kind==='Trial'?'':field('Site name','siteName'))+trialFields()+'</section>'
  }
@@ -8089,7 +8210,7 @@ function trialGuide(){
  const moves=['up','left','down','right'].flatMap(k=>bindings[k])
  const group=arrow=>moves.filter(code=>code.startsWith('Arrow')===arrow).map(key).join(' ')
  const slots=readBar('trial').map((s,i)=>key(bindings['slot'+i][0])+' '+esc(barTitle(s))).join(' · ')
- return '<label>Trial motion<select onchange="setTrialMotion(this.value)"><option value="system">System default</option><option value="reduced" '+(trialMotion==='reduced'?'selected':'')+'>Reduced</option></select></label><details class="card trialGuide"><summary>Trial guide</summary>'+
+ return readingSettings()+'<label>Trial motion<select onchange="setTrialMotion(this.value)"><option value="system">System default</option><option value="reduced" '+(trialMotion==='reduced'?'selected':'')+'>Reduced</option></select></label><details class="card trialGuide"><summary>Trial guide</summary>'+
  '<p>Trials run in real time. Step off red squares before the pulse. Every fourth round adds a second pattern.</p>'+
  '<p><b>Rook</b> · Rows and columns. Watch the four diagonal neighbors on round four.<br>'+
  '<b>Bishop</b> · Diagonals. The extra strike reaches two tiles straight out.<br>'+
@@ -8114,11 +8235,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F10-a1 · 2026-12-30')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F12b-a1 · 2026-12-31')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?'Lantern Deep · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F10-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F12b-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
@@ -8379,6 +8500,28 @@ function turn(n){
  return resolveAction(()=>duelRotation(mine))
 }
 const overlay=$('overlay'),controlKey='wildforge-meridian-keys'
+const paletteKey=controlKey+'-contrast'
+const ink=()=>document.documentElement.classList.contains('ink')
+try{document.documentElement.classList.toggle('ink',localStorage.getItem(paletteKey)==='high')}catch{}
+function setContrast(value){
+ document.documentElement.classList.toggle('ink',value==='high')
+ try{localStorage.setItem(paletteKey,ink()?'high':'standard')}
+ catch{overlay.querySelector('.notice').textContent='Contrast applies to this session only.'}
+}
+const paceKey=controlKey+'-conversation'
+const paces={instant:'Instant',quick:'Quick',steady:'Steady'}
+let pace='instant'
+try{const value=localStorage.getItem(paceKey);if(Object.hasOwn(paces,value))pace=value}catch{}
+function setPace(value){
+ pace=Object.hasOwn(paces,value)?value:'instant'
+ try{localStorage.setItem(paceKey,pace)}
+ catch{overlay.querySelector('.notice').textContent='Conversation speed applies to this session only.'}
+}
+function readingSettings(){
+ return '<label>Menu contrast<select onchange="setContrast(this.value)"><option value="standard">Standard</option><option value="high" '+(ink()?'selected':'')+'>High</option></select></label>'+
+ '<label>Conversation speed<select onchange="setPace(this.value)">'+Object.entries(paces).map(([v,name])=>'<option value="'+v+'" '+(v===pace?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+
+ '<p>Tap the question or press '+esc(keyName(bindings.wait[0]))+' to show every word. Reduced motion on your device shows text instantly.</p>'
+}
 let trialMotion='system'
 try{if(localStorage.getItem(controlKey+'-trial-motion')==='reduced')trialMotion='reduced'}catch{}
 function setTrialMotion(value){
@@ -8499,6 +8642,11 @@ window.onkeydown=e=>{
  }
  if(e.ctrlKey||e.metaKey||e.altKey)return
  const action=Object.keys(actions).find(k=>bindings[k].includes(code))
+ // Leave native controls in charge of option navigation and activation.
+ if(menu&&action!=='menu'&&overlay.contains(e.target)){
+  if(e.target.matches('select,textarea,input'))return
+  if(e.target.matches('summary')&&(code==='Enter'||code==='Space'))return
+ }
  if(action==='run'&&playing&&!deep&&!battle&&!trial&&!menu&&!teamOpen&&!gearOpen&&!bagOpen){
   e.preventDefault()
   if(!e.repeat){hero.running=!hero.running;checkpoint();markLead(hero.running?'Running on':'Running off')}
@@ -8579,6 +8727,9 @@ window.onkeydown=e=>{
  }
  if(!action)return
  if(menu){
+  if(journal==='choice'&&action==='wait'&&overlay.querySelector('.readingLine span')?.parentElement.getAnimations({subtree:true}).some(a=>a.playState==='running')){
+   e.preventDefault();overlay.querySelector('.readingLine').classList.remove('readingLine');return
+  }
   if(journal==='choice'&&action==='menu'){e.preventDefault();resumeGame();return}
   if(journal&&action==='menu'){e.preventDefault();journal='';menuView();return}
   if(playing&&(!journal||journal==='choice')&&['ArrowDown','ArrowUp'].includes(code)&&overlay.querySelectorAll){
