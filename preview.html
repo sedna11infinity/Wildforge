@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F13-a1 · 2026-12-31</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F14-a1 · 2026-12-31</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -634,6 +634,7 @@ function finishTrial(wonTrial,amount=0){
   }
   hero.wins++;const progress=train(t.elite?40:20)
   if(t.eventReward)grant(t.eventReward.e,t.eventReward.id)
+  const bonus=t.finalFloor?deep?.site?.source?.fullGearCoins||0:0
   if(t.finalFloor){
    if(deep?.site){
     const {id,source}=deep.site
@@ -644,8 +645,9 @@ function finishTrial(wonTrial,amount=0){
    }
    deep=null;hero.clears=(hero.clears||0)+1}
   const prize=loot(t.rewardSet>0?t.rewardSet-1:t.k)
+  if(!prize&&bonus)hero.coins=(hero.coins||0)+bonus
   if(!t.solo)for(const a of party)if(a.hp)gain(a,8)
-  const rewards=[t.elite?'Elite · +40 trainer XP':'',progress.replace(/^ · /,''),prize||'Collection complete.',t.solo?'':'Team +8 XP']
+  const rewards=[t.elite?'Elite · +40 trainer XP':'',progress.replace(/^ · /,''),prize||'Collection complete.'+(bonus?' +'+bonus+' coins':''),t.solo?'':'Team +8 XP']
   say((t.finalFloor?'Site cleared! Approach again to claim your base. ':'')+(t.title||trialNames[t.k])+' defeated · '+amount+' damage! '+rewards.filter(Boolean).join(' · ')+(t.eventReward?.e.after?' '+t.eventReward.e.after:''))
  }else say('Trial ended. Your team is safe.')
  ui()
@@ -1130,7 +1132,7 @@ function collectDefeated(log){
   const reward=gain(pet(),5+f.unit.lv)+train(deep.site?4:5+f.unit.lv)
   if(deep.site)for(const unit of party)if(unit!==pet()&&unit.hp)gain(unit,3)
   log.push(w.forms[f.unit.id].name+' down · '+reward)
-  if(Math.random()<.24){const item=loot(-1);if(item)log.push(item)}
+  if(Math.random()<(deep.site?.source?.enemyGearChance??24)/100){const item=loot(-1);if(item)log.push(item)}
   return false
  })
 }
@@ -2823,6 +2825,13 @@ function paintShape(i){
  }
  refreshShape(i)
 }
+function checkSiteOptions(e){
+ checkShapes(e?.shapes)
+ for(const [key,max] of [['enemyGearChance',100],['fullGearCoins',999]]){
+  const value=e?.[key]
+  if(value!==undefined&&(!Number.isInteger(value)||value<0||value>max))throw Error('Invalid site reward: '+key)
+ }
+}
 function checkShapes(shapes){
  if(shapes===undefined)return
  if(!shapes||typeof shapes!=='object'||Array.isArray(shapes))throw Error('Invalid room templates')
@@ -2971,8 +2980,8 @@ function upgrade(world,runSeed=null){
  identifyForms(world.forms)
  economy(world)
  world.dungeon=dungeonDefaults(world.dungeon)
- for(const area of world.maps)for(const e of Object.values(area.events))checkShapes(e?.shapes)
- checkShapes(runSeed?.deep?.site?.source?.shapes)
+ for(const area of world.maps)for(const e of Object.values(area.events))checkSiteOptions(e)
+ checkSiteOptions(runSeed?.deep?.site?.source)
  world.playerArt??={}
  if(!world.classes?.length)world.classes=classDefaults()
  for(const job of world.classes)if(job.attributes===undefined)job.attributes=classStats()
@@ -3105,7 +3114,7 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
   add(bay,9,12,'Hollow','A slow pulse rattles the western pillar.',{
    cover:marker+1,needs:'fenRelay',ability:'Echo',locked:'Two silent reeds. Restore the station relay and learn Echo from Iria north of the dunes.',
    siteName:'Undertow Cistern',flag:'cisternClear',piece:'Bishop',solo:'Team',bossName:'The Weir Keeper',bossHP:92,bossPower:13,
-   species:eelId+1,rest:30,rewardSet:2,gearChance:22,room0:true,room1:true,room2:false,room3:true,room4:false,room5:false,
+   species:eelId+1,rest:30,rewardSet:2,gearChance:22,enemyGearChance:12,fullGearCoins:24,room0:true,room1:true,room2:false,room3:true,room4:false,room5:false,
    shapes:{
     Hollow:shape(['#..#..#','...#...','.......','...#...','#..#..#']),
     Reliquary:shape(['##...##','#.....#','.......','##...##','##...##']),
@@ -3317,7 +3326,7 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
  const coilId=world.forms.findIndex(z=>z.formKey==='dunes-embercoil')
  add(sand,12,2,'Tutor','Iria • Match your breath to the stone. Echo opens the eastern resonator and the hollow in Lantern Mine.'+(coilId>=0?' Hear that hiss east of here? Check the pocket by the north wall.':''),{flag:'echo',teach:'Echo',outfit:'Scholar'})
  if(coilId>=0)add(sand,16,1,'Wild','A ring of hot glass uncoils at the sound of your Echo.',{enemy:coilId,level:1,appear:'echo'})
- add(cave,9,3,'Hollow','The stone hums. Seek the listener north of the dunes.',{needs:'echo',ability:'Heave',locked:'Learn Echo north of the dunes and Heave in Bell Arena.',siteName:'Lantern Mine',flag:'cleared',piece:'Rook',solo:'Team',bossHP:64,bossPower:10})
+ add(cave,9,3,'Hollow','The stone hums. Seek the listener north of the dunes.',{needs:'echo',ability:'Heave',locked:'Learn Echo north of the dunes and Heave in Bell Arena.',siteName:'Lantern Mine',flag:'cleared',piece:'Rook',solo:'Team',bossHP:64,bossPower:10,enemyGearChance:12,fullGearCoins:16})
  add(bay,18,6,'Find','A purse washed ashore.',{flag:'pearl',reward:15})
  const shaleId=world.forms.findIndex(z=>z.formKey==='ridge-shalehorn')
  add(crag,14,6,'Trainer','Bo • We haul ore in pairs. Show me how your team works together.'+(shaleId>=0?' Win and I’ll whistle for the ram on the north lip.':''),{enemy:2,outfit:'Tinker',...(shaleId>=0?{flag:'boWhistle',after:'Bo • Hear those hooves? Follow the main road north past Tern, then look left at the cliff.'}:{})})
@@ -4421,6 +4430,8 @@ function eventEditor(e){
   h+='<section class=card>'+field('Guardian name','bossName')+(e.kind==='Trial'?'<p>Choose a cover tile to show its artwork on the trial board. Leave it at Default to use the chess piece.</p>':'')+'</section>'
   if(e.kind!=='Trial'){
    e.species??=0;e.offset??=0;e.rest??=25;e.rewardSet??=0;e.gearChance??=32;e.chestItem??=0
+   e.enemyGearChance??=24;e.fullGearCoins??=0
+   h+='<details class=card><summary>Equipment drops</summary>'+field('Enemy gear %','enemyGearChance',null,0,100)+field('Full collection coins','fullGearCoins',null,0,999)+'<p>Each defeated floor enemy rolls separately. Guardians award the coins only when every set piece is already owned.</p></details>'
    h+='<details class=card><summary>Floors and rewards</summary>'+field('Wild pool','species',['Random eligible forms',...w.forms.map(b=>b.name)])+field('Level offset','offset',null,-5,10)+field('Stair heal %','rest',null,0,100)+field('Boss set','rewardSet',['By piece',...setBook.map(z=>z.name)])+field('Chest gear %','gearChance',null,0,100)+field('Chest item','chestItem',['Mixed',...goods().map(a=>a.name)])+'<p>Room pool · required rooms remain</p>'+roomKinds.map((label,i)=>{e['room'+i]??=true;return toggle(label,'room'+i)}).join('')+'</details>'
    h+='<details class=card><summary>Site room shapes</summary><p>Edit a room for this site only. Floor (·) must stay connected. Diamonds mark fixed cells. The pool above controls which rooms appear.</p><div id="shapeEditor">'+shapeEditor(e)+'</div></details>'
   }
@@ -8248,11 +8259,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F13-a1 · 2026-12-31')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F14-a1 · 2026-12-31')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?esc(run.deep.site?.name||'Lantern Deep')+' · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F13-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F14-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
