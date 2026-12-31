@@ -2,9 +2,17 @@
 
 **[Play current stable v9 — The Last Flight](https://sedna11infinity.github.io/Wildforge/?v=24bf15e9341e96ceaf)**
 
-**[Play current alpha — F12b-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=7418b4074e6f53034b14)**
+**[Play current alpha — F13-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=71fd55bf37e6fba15fbe)**
 
-**Alpha F12b • Room shapes and reading options**
+**Alpha F13 • Undertow Cistern**
+
+Start a fresh alpha adventure in a separate browser profile to explore the new site. Continue keeps your existing world. Learn Echo from Iria north of the dunes, restore the Reedwater relay through either station plan, then visit the western pillar near the lost dial. Approach twice to reveal and enter the cistern.
+
+- Follow the flooded galleries to the Weir Keeper. Its diagonal strikes gain a cross pattern every fourth round. The boss favors Raincaller gear while pieces remain uncollected.
+- Open the floor map to return to the entrance. You keep your finds and restart on floor one next time.
+- After victory, approach the pillar to visit or claim the base. Moving reopens the previous site and preserves its furnishings.
+
+**Room shapes and reading options**
 
 - In **World creator → Dungeon → Room shapes**, pick one of six templates. Tap a dot to make a wall or a cross to open a tile. Diamonds reserve cells for entrances, monsters, treasure and traps. Keep floor tiles connected along their edges. Corridors can cut through walls.
 - For a single dungeon, select its entrance in **Events → Site room shapes**. Choose **Use world shape** to remove that room’s override. Set the room pool in **Floors and rewards**. Start a new expedition to see site changes.
@@ -13,7 +21,7 @@
 
 **Stable v9 • The Last Flight**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F12b-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F13-a1 alpha keeps its own saves and controls.
 
 **What to try in v9**
 
