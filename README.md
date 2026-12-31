@@ -1,14 +1,14 @@
-# Wildforge · Asterwake Basin v8 · Starfall Signal
+# Wildforge · Asterwake Basin v9 · The Last Flight
 
-**[Play current stable v8 — Starfall Signal](https://sedna11infinity.github.io/Wildforge/?v=ab89222080315)**
+**[Play current stable v9 — The Last Flight](https://sedna11infinity.github.io/Wildforge/?v=24bf15e9341e96ceaf)**
 
 **[Play current alpha — F10-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=591840f66f4a3be3)**
 
-**Alpha • The Last Flight**
+**Stable v9 • The Last Flight**
 
-F10-a1 takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier alpha worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. Stable v8 keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F10-a1 alpha keeps its own saves and controls.
 
-**What to try in F10-a1**
+**What to try in v9**
 
 - Open **Bag → Armory** and select an owned piece. Compare strike power, skill multipliers and bonuses for each teammate before you confirm a swap. Cancel keeps your current gear.
 - Open **Esc → Settings → Trial guide** for attack patterns and your current shortcuts. Choose **Trial motion → Reduced** to keep the hit and parry labels without the movement effects. The default follows your system preference.
@@ -246,4 +246,4 @@ Local files and the Pages site have separate browser storage. Use Backup and Imp
 
 ## Play
 
-[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=ab89222080315)
+[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=24bf15e9341e96ceaf)
