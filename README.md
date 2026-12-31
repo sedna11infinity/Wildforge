@@ -2,9 +2,15 @@
 
 **[Play current stable v9 — The Last Flight](https://sedna11infinity.github.io/Wildforge/?v=24bf15e9341e96ceaf)**
 
-**[Play current alpha — F13-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=71fd55bf37e6fba15fbe)**
+**[Play current alpha — F14-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=b33ccf7456984ed4f8b9)**
 
-**Alpha F13 • Undertow Cistern**
+**Alpha F14 • Guardian rewards**
+
+Fresh adventures now give floor enemies a 12% equipment chance in Lantern Mine and Undertow Cistern. If you already own all nine pieces, the Mine guardian awards 16 coins and the Cistern guardian awards 24. Chest rates are unchanged.
+
+In **World creator → Events**, select a dungeon or hollow and open **Equipment drops** to tune both values. Existing projects retain their previous rates and payouts unless edited.
+
+**Undertow Cistern**
 
 Start a fresh alpha adventure in a separate browser profile to explore the new site. Continue keeps your existing world. Learn Echo from Iria north of the dunes, restore the Reedwater relay through either station plan, then visit the western pillar near the lost dial. Approach twice to reveal and enter the cistern.
 
@@ -21,7 +27,7 @@ Start a fresh alpha adventure in a separate browser profile to explore the new s
 
 **Stable v9 • The Last Flight**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F13-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F14-a1 alpha keeps its own saves and controls.
 
 **What to try in v9**
 
