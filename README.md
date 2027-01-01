@@ -2,9 +2,23 @@
 
 **[Play current stable v10 — Five Sanctuaries](https://sedna11infinity.github.io/Wildforge/?v=d5bbbd81aeda48933fca)**
 
-**[Play current alpha — F20-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=15d9ee24501dc9136697)**
+**[Play current alpha — F23-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=83a40e4d15e45f40ab6b)**
 
-**Alpha F20 • The clinic basket**
+**Alpha F23 • Race the tide**
+
+Back up your adventure before starting fresh in alpha. Continue preserves your existing maps and dialogue. In Brindle Quay, bring brass wire from the west nets to Ivo on the east pier. Speak to Captain Senn just northeast of Ivo and choose **Race the tide**. Beat his Shellwake to earn six coins and land at the bridge on Starfall. Walk south for the return boat. The regular ferry stays free after the bell repair, even if you decline or lose.
+
+**Build a friendly wager**
+
+In **World creator → Events**, place an NPC and add an answer. Check **Require duel victory** and choose a monster and level. Level zero matches your lead. Set a branch flag, an optional entry item and a prize. Declining or losing keeps your entry item and lets you try again. Victory settles the trade once, then runs eligible story steps. Save and Continue can resume a duel in progress.
+
+**Chart a crossing**
+
+In World creator, add a map and place a return Gate before sending travelers there. Under Events, give an NPC an answer with a branch flag such as `sail`. Choose **Add step → Travel**, enter `sail` under **If flag**, then pick the arrival map and click green ground on the chart. Orange marks events. Dark tiles block movement. You can also enter zero-based coordinates.
+
+Travel runs once after the other steps. A blocked landing disables that answer before any fare is charged. Use Gates for repeat journeys. Both tools share the landing chart.
+
+**The clinic basket**
 
 Start a fresh alpha adventure to meet Mira in the east aisle of Lantern Clinic at Brindle Quay. Bring a Star fruit or harvest a Sunberry at your Fernvale cottage. The two meals earn different supplies and change what Mira says when you return. Continue keeps the clinic from your saved world.
 
@@ -62,7 +76,7 @@ Start a fresh adventure in a separate browser profile to explore the new site. C
 
 **The Last Flight • Story campaign**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F20-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F23-a1 alpha keeps its own saves and controls.
 
 **What to try in v10**
 
