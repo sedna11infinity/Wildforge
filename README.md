@@ -277,9 +277,11 @@ Creator → Farming adds species and edits growth, soil, yield, thresholds, thre
 
 The offline engine, editor and default content share one HTML file. Maps use 16-pixel logical tiles, three layers and separate event records. The coast generator creates ordinary editable maps. Project data includes crops, supplies, balance settings, artwork and authored events. The adventure tracks party, reserves, inventory, equipment, flags, moving stones, dungeon state, claimed site, gardens and home layouts.
 
-The test suite uses fresh Edge profiles. It exercises all four paths, lead swaps, aiming, a custom class and quest, and in-place upgrades from v2, v3, v4, v5, v6 and v7. Standard controller input has been tested through a simulated device. Physical controller testing remains open. It checks ordinary movement, quest requirements and rewards, terrain editing, a small blank Creator adventure, the complete Orchard Coast route through the guardian and farm, and restoration of v2 adventures by backup import and in-place upgrade. A separate export audit checks entrances and events for reachable approaches, assuming gates open and movable obstacles clear. These checks cannot cover every procedural layout, custom project or class combination.
+The v10 release passed 119 checks in fresh Edge profiles. Tests covered in-place upgrades from v2 through v9, active battles, Creator projects built from a blank world, all five dungeon sites and both endings. On the live site we also replayed both endings, restored a v2 backup and completed a custom adventure through farming and credits.
 
-Limitations include one active project per edition in each browser profile, fixed supply roles and room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
+A separate audit checked 3,000 generated floors for reachable objectives and 190 world events for possible approaches with gates unlocked and movable obstacles cleared. These checks cannot cover every layout, custom project or class combination. Controller tests used a simulated device. Physical controller testing remains open.
+
+Limitations include one active project per edition in each browser profile, fixed supply roles and a 7×5 editing grid for room shapes, a limited set of event actions, and browser storage quotas for large artwork. A hollow uses learned abilities automatically when approached. Moving or deleting events after play begins can invalidate saved location references. Keep backups before changing map structure.
 
 ## Saves and sharing
 
