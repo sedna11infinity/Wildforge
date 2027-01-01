@@ -2,9 +2,21 @@
 
 **[Play current stable v10 — Five Sanctuaries](https://sedna11infinity.github.io/Wildforge/?v=d5bbbd81aeda48933fca)**
 
-**[Play current alpha — F23-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=83a40e4d15e45f40ab6b)**
+**[Play current alpha — F26-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=4dc9a0b9342765439ff2)**
 
-**Alpha F23 • Race the tide**
+**Alpha F26 • Familiar faces**
+
+In **World creator → Events**, set **Required teammate** for an interaction, **Branch teammate** for a dialogue answer or **If teammate** on a story step. Only the three active slots count. Choose **Include past forms** to recognize a monster that evolved from the selected form. Duel outcomes use the team that fought, before victory XP changes anyone’s form.
+
+**The west nets**
+
+Start fresh in alpha after backing up your adventure. Continue preserves the maps in your save. Look for Nell beside the west nets at Brindle Quay. Offer to help, check **Navigator → Local requests**, then mix two Sunberries into a Field tonic in Bag. Using another crop makes a tonic too, but Nell needs the Sunberry recipe. Your cottage garden can grow more.
+
+**Build a quest over several visits**
+
+In **Events**, add an NPC answer, set a unique Branch flag and write the Next objective. Click **Add follow-up** to link another answer. Intermediate answers pay only their own reward and update the dialogue. Leave Next objective empty on the last answer to apply the shared rewards and story steps. Give the NPC an Objective for the main journal or leave it empty for a local request. In **Farming**, set a Craft flag and use it as a requirement on a recipe delivery.
+
+**Race the tide**
 
 Back up your adventure before starting fresh in alpha. Continue preserves your existing maps and dialogue. In Brindle Quay, bring brass wire from the west nets to Ivo on the east pier. Speak to Captain Senn just northeast of Ivo and choose **Race the tide**. Beat his Shellwake to earn six coins and land at the bridge on Starfall. Walk south for the return boat. The regular ferry stays free after the bell repair, even if you decline or lose.
 
@@ -76,7 +88,7 @@ Start a fresh adventure in a separate browser profile to explore the new site. C
 
 **The Last Flight • Story campaign**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F23-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F26-a1 alpha keeps its own saves and controls.
 
 **What to try in v10**
 
