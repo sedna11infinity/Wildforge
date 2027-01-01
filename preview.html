@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F28-a1 · 2027-01-01</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F29-a1 · 2027-01-01</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -4917,6 +4917,120 @@ function serviceEvent(e,i,dx,dy){
  }
  say([e.kind==='Task'?taskLine(e,e.after||'Task complete'):opening,result,e.kind==='Task'&&e.points?'+'+e.points+' skill point'+(e.points>1?'s':''):''].filter(Boolean).join(' · '))
 }
+// Static links only. A named producer is not proof that the player can reach it.
+function flagReferences(world){
+ const sources=new Map(),uses=[],tiles=new Set(),forms=new Set([0,2,4])
+ const byKey=new Map(world.forms.map((z,i)=>[z.formKey,i]))
+ function add(flag,where){
+  if(!flag)return
+  if(!sources.has(flag))sources.set(flag,[])
+  sources.get(flag).push(where)
+ }
+ function read(flag,where,key,target,path=''){
+  if(flag)uses.push({flag,where,key,target,path})
+ }
+ function encounters(owner,where,target){
+  for(const [i,row] of (owner.encounters||[]).entries()){
+   read(row.requires,where,'requires',target,'encounters['+i+']')
+   if(!target.library)forms.add(byKey.get(row.key))
+  }
+ }
+ for(const [region,r] of world.maps.entries()){
+  for(const layer of r.layers)for(const tile of layer)if(tile>=0)tiles.add(tile)
+  if(!r.encounters?.length)forms.add(r.wild)
+  encounters(r,r.name,{region})
+  for(const [id,e] of Object.entries(r.events)){
+   const cell=+id,target={region,cell},where=r.name+' ('+cell%r.width+', '+Math.floor(cell/r.width)+') '+e.kind
+   if(e.cover)tiles.add(e.cover-1)
+   if(['Trainer','Wild'].includes(e.kind))forms.add(e.enemy)
+   if(e.species)forms.add(e.species-1)
+   if(!['Gate','Care','Home','Vendor'].includes(e.kind))add(e.flag,where)
+   for(const key of ['needs','vanish'])read(e[key],where,key,target)
+   if(['Gate','Task'].includes(e.kind))read(e.alsoNeeds,where,'alsoNeeds',target)
+   if(e.kind==='Task')read(e.remarkFlag,where,'remarkFlag',target)
+   if(e.kind==='Wild')read(e.appear,where,'appear',target)
+   if(e.kind!=='NPC')continue
+   for(const [list,label] of [['choices','answer'],['steps','step'],['greetings','greeting']]){
+    for(const [i,q] of (e[list]||[]).entries()){
+     const loc=where+' · '+label+' '+(i+1)
+     read(q.needs,loc,'needs',target,list+'['+i+']')
+     if(list==='choices'&&!q.retry)add(q.flag,loc)
+     if(q.op==='Set flag')add(q.value,loc)
+    }
+   }
+  }
+ }
+ for(const p of world.plants){add(p.harvestFlag,p.name+' harvest');add(p.craftFlag,p.name+' recipe')}
+ for(const [tile,z] of world.tiles.entries()){
+  const target={tile,library:!tiles.has(tile)}
+  read(z.artFlag,z.name,'artFlag',target)
+  if(z.effect==='Wild')encounters(z,z.name,target)
+ }
+ for(const i of forms)if(world.forms[i]?.next>=0)forms.add(world.forms[i].next)
+ for(const [form,z] of world.forms.entries())read(z.evolveFlag,z.name,'evolveFlag',{form,library:!forms.has(form)})
+ return {sources,uses,missing:uses.filter(row=>!sources.has(row.flag))}
+}
+function jumpFlag(row){
+ const {target,key,path}=row
+ if(playing||menu)return
+ if(target.tile!=null){tab=0;t=target.tile}
+ else if(target.form!=null){tab=1;f=target.form}
+ else{tab=3;if(m!==target.region)pos=0;m=target.region;cell=target.cell??0}
+ stampMode=stroke=null;drag=false;zoomEditor(1)
+ const field=Array.from($('panel').querySelectorAll('input')).find(input=>{
+  const handler=input.getAttribute('onchange')||''
+  return path?handler.includes(path+'.'+key+'='):handler.includes("change('"+key+"'")
+ })
+ if(field){
+  const fold=field.closest('details')
+  if(fold)fold.open=true
+  field.focus({preventScroll:true});field.select();field.scrollIntoView({block:'center'})
+ }
+ say(row.where+' · '+row.flag)
+}
+// Offer existing names without preventing forward references while authoring.
+function suggestFlags(event){
+ const input=event.target
+ if(playing||menu||input.tagName!=='INPUT')return
+ const change=input.getAttribute('onchange')||''
+ if(!/change\('(needs|alsoNeeds|appear|vanish|remarkFlag|artFlag|evolveFlag)'|\.(needs|requires)=/.test(change))return
+ const list=$('knownFlags')
+ if(!list)return
+ const {sources}=flagReferences(w)
+ list.replaceChildren(...Array.from(sources.keys()).sort().map(flag=>new Option('',flag)))
+ input.setAttribute('list',list.id)
+}
+function checkFlags(){
+ const report=$('flagReport'),{sources,uses,missing}=flagReferences(w)
+ const names={needs:'Quest flag',vanish:'Remove on flag',alsoNeeds:'Also requires flag',appear:'Appear on flag',remarkFlag:'Extra dialogue',requires:'Encounter',artFlag:'Artwork',evolveFlag:'Evolution'}
+ const active=missing.filter(r=>!r.target.library),library=missing.filter(r=>r.target.library)
+ report.innerHTML='<h3>Quest flags</h3><p>'+sources.size+' named flags · '+uses.length+' references</p><p>'+(
+  active.length?active.length+' missing in this world':'No missing world flags')+'</p>'
+ const fill=(parent,rows)=>{
+  for(const row of rows){
+   const button=document.createElement('button')
+   button.style.cssText='display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin:4px 0'
+   button.textContent=row.flag+' · '+row.where+' · '+names[row.key]
+   button.onclick=()=>jumpFlag(row)
+   parent.append(button)
+  }
+ }
+ fill(report,active)
+ if(library.length){
+  const fold=document.createElement('details')
+  fold.innerHTML='<summary>Other library references ('+library.length+')</summary><p>Tiles and forms outside the mapped pools may belong to another adventure.</p>'
+  fill(fold,library);report.append(fold)
+ }
+ const index=document.createElement('details')
+ index.innerHTML='<summary>Flag sources</summary>'
+ for(const [name,locations] of [...sources].sort(([a],[b])=>a.localeCompare(b))){
+  const line=document.createElement('p')
+  line.textContent=name+' · '+locations.join(' / ');index.append(line)
+ }
+ report.append(index)
+ report.insertAdjacentHTML('beforeend','<p>Select a missing flag to edit it. This checks names only. Playtest the order of events.</p>')
+ report.hidden=false;report.scrollIntoView({block:'nearest'})
+}
 function eventEditor(e){
  const defaults={cover:0,appear:'',vanish:'',text:'',locked:'',after:'',objective:'',rank:0,needs:'',ability:'',minLevel:1,requireItem:0,consume:false,flag:'',teach:'',give:0,amount:1,reward:0,once:false,stock:0,price:6,level:0,siteName:'',enemy:0,target:0,x:1,y:1}
  for(const [k,v] of Object.entries(defaults))if(e[k]==null)e[k]=v
@@ -8376,6 +8490,8 @@ function trackEditorFocus(event){
 }
 $('panel').addEventListener('keydown',trackEditorFocus,true)
 $('panel').addEventListener('change',trackEditorFocus,true)
+$('panel').addEventListener('focusin',suggestFlags)
+$('panel').addEventListener('input',()=>{const report=$('flagReport');if(report)report.hidden=true})
 function ui(){cache.clear();$('reticle').hidden=true
  syncEditorCamera()
 if(playing&&!deep&&!trial&&!battle)fieldPatrol()
@@ -8396,6 +8512,7 @@ if(menu||playing)h=''
 else{
 h='<div class="row tabs">'+['Tiles','Forms','Moves','Events','Types','Classes','Player','Dungeon','Farming','Items'].map((a,i)=>btn(a,'stampMode=null;tab='+i+';ui()',tab==i)).join('')+'</div><hr>'
 if(!tab||tab===3)h+=cameraTools()
+if(tab===3)h+=btn('Check flags','checkFlags()')+'<section hidden class=card id=flagReport aria-live=polite style="overflow-wrap:anywhere"></section>'
 if(!tab){
 obj=w.tiles[t];h+=stampTools();h+='<small>MAP TEXTURES</small><div class=row>'+biomes.map((name,j)=>btn(name,'map().styleId='+j+';ui()',j===(map().styleId||0))).join('')+'</div><label>Peaceful map<input type=checkbox '+(map().peaceful?'checked':'')+' onchange="map().peaceful=this.checked;ui()"></label><small>PAINT LAYER</small><p>'+['Ground','Objects','Above'].map((a,i)=>btn(a,'l='+i+';ui()',l==i)).join(' ')+'</p><div class=tiles>'+w.tiles.map((a,i)=>(i===0||w.tiles[i-1].styleId!==a.styleId||a.land===0||w.tiles[i-1].land!=null&&a.land==null?'<small style="grid-column:1/-1">'+(a.styleId?biomes[a.styleId]:a.land!=null?'Wildlands':i?'Imported':'Map default')+'</small>':'')+'<button class="'+(t==i?'on':'')+'" onclick="t='+i+';ui()"><canvas width=16 height=16 id=t'+i+'></canvas>'+esc(a.name)+'</button>').join('')+'</div>'+btn('Erase','t=-1;ui()',t==-1)+' '+btn('+ Tileset','upload(true)')
 if(obj)h+='<hr>'+field('Name','name')+field('Effect','effect',['None','Wild','Slide','Damage','Heal','Safe'])+'<label>Solid<input type=checkbox '+(obj.solid?'checked':'')+' onchange="obj.solid=this.checked"></label>'
@@ -8417,6 +8534,7 @@ else{
 w.intro??='';h+='<label>First message<input value="'+esc(w.intro)+'" onchange="w.intro=this.value"></label>';obj=map();h+=field('Region','name')+habitatEditor()+chartEditor()+'<hr><p>'+btn('Place event','place()')+btn('Connect Brindle Quay','buildQuay()')+btn('Blank world','blankWorld()')+btn('Set spawn','setSpawn()')+' '+btn('Remove','removeMapEvent()')+'</p>'
 obj=map().events[cell];if(obj)h+=eventEditor(obj)}
 }
+if(!playing&&!menu&&[0,1,3].includes(tab))h+='<datalist id=knownFlags></datalist>'
 const panel=$('panel'),subject=!playing&&!menu?(tab===3?map().events[cell]||map():obj):null
 const sameSubject=subject&&panel.subject===subject&&panel.editorTab===tab
 const sections=sameSubject?new Map(Array.from(panel.querySelectorAll('details > summary'),z=>[z.textContent,z.parentElement.open])):null
@@ -8815,11 +8933,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F28-a1 · 2027-01-01')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F29-a1 · 2027-01-01')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?esc(run.deep.site?.name||'Lantern Deep')+' · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F28-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F29-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
