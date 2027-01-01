@@ -2,9 +2,13 @@
 
 **[Play current stable v10 — Five Sanctuaries](https://sedna11infinity.github.io/Wildforge/?v=d5bbbd81aeda48933fca)**
 
-**[Play current alpha — F28-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=c19da4ef27c3b6378d90)**
+**[Play current alpha — F29-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=d56732101853c5d38a49)**
 
-**Alpha F28 • The fog whistle**
+**Alpha F29 • Check quest flags**
+
+Choose **World creator → Events → Check flags**. Select an unresolved name to jump to its field, then type a correction or choose an existing flag. Run the check again after editing. Expand **Flag sources** to see where each name is set. Other library references are listed separately so unused assets can stay in a blank project. This checks names only. Playtest the order of events and each choice.
+
+**The fog whistle**
 
 In **World creator → Events**, add a greeting to an NPC. Combine a flag, skill, item or teammate requirement and use **Raise priority** to put specific lines first. The first matching greeting plays without spending items. Otherwise the current objective or original dialogue appears.
 
@@ -94,7 +98,7 @@ Start a fresh adventure in a separate browser profile to explore the new site. C
 
 **The Last Flight • Story campaign**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F28-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F29-a1 alpha keeps its own saves and controls.
 
 **What to try in v10**
 
