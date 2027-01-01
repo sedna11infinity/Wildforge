@@ -2,9 +2,17 @@
 
 **[Play current stable v9 — The Last Flight](https://sedna11infinity.github.io/Wildforge/?v=24bf15e9341e96ceaf)**
 
-**[Play current alpha — F16-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=ac4842b703d0647beaf5)**
+**[Play current alpha — F18-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=4b09a1c0244c646377e3)**
 
-**Alpha F16 • Thunderhead Spire**
+**Alpha F18 • Orchard Cellar and Bellroot Bower**
+
+Start a fresh alpha adventure in a separate browser profile to see all five dungeon sites. Continue keeps your saved maps and encounters. Use Backup in World creator before replacing a project.
+
+- **Orchard Cellar** is two steps north of the Fernvale starting point. Talk to Orla twice for a hint. Take your team through three floors of Bramblets and face the Seed Warden. You can claim your first base here. The Lantern Mine quest still needs its own victory.
+- **Bellroot Bower** lies beneath a pine at the east end of the broken upstream crossing in Mothpine. Collect cedar southwest of the main bridge, repair the crossing and learn Echo from Iria north of the dunes. Step north from the easternmost plank twice. Your monsters can help with the Mossbells, but the Thorn Cantor challenges the trainer alone. Watch the diagonals.
+- Both guardians favor Briarheart equipment. If you own all nine pieces, the Cellar pays 10 coins and the Bower pays 22.
+
+**Thunderhead Spire**
 
 The beacon at Starfall Landing has a second purpose. Learn Echo from Iria north of the dunes, align the west and east mirrors in that order, then light the tower. Approach the basalt just west of the tower twice to open the Spire and enter.
 
@@ -12,7 +20,7 @@ The beacon at Starfall Landing has a second purpose. Learn Echo from Iria north 
 - Watch for the Gale Rider’s knight jumps and outer ring. The guardian favors Raincaller gear and awards 30 coins if you already own all nine pieces.
 - Visit the cleared Spire or claim it as your base. Claiming it reopens your former site and keeps the furnishings in storage.
 
-In **World creator → Events**, select a Dungeon or Hollow and change **Dungeon scenery**. Copper galleries, Tidal vaults and Storm prisms each have their own floors, walls and map colors. **Inherit map** keeps the previous appearance for existing projects. Start a new expedition after editing.
+In **World creator → Events**, select a Dungeon or Hollow and change **Dungeon scenery**. Copper galleries, Tidal vaults, Storm prisms and Root lanterns each have their own floors, walls and map colors. **Inherit map** keeps the previous appearance for existing projects. Start a new expedition after editing.
 
 **Guardian rewards**
 
@@ -37,7 +45,7 @@ Start a fresh alpha adventure in a separate browser profile to explore the new s
 
 **Stable v9 • The Last Flight**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F16-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F18-a1 alpha keeps its own saves and controls.
 
 **What to try in v9**
 
