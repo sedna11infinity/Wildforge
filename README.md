@@ -2,7 +2,20 @@
 
 **[Play current stable v10 — Five Sanctuaries](https://sedna11infinity.github.io/Wildforge/?v=d5bbbd81aeda48933fca)**
 
-**[Play current alpha — F18-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=4b09a1c0244c646377e3)**
+**[Play current alpha — F20-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=15d9ee24501dc9136697)**
+
+**Alpha F20 • The clinic basket**
+
+Start a fresh alpha adventure to meet Mira in the east aisle of Lantern Clinic at Brindle Quay. Bring a Star fruit or harvest a Sunberry at your Fernvale cottage. The two meals earn different supplies and change what Mira says when you return. Continue keeps the clinic from your saved world.
+
+**Build a trade or open a path**
+
+1. In **World creator → Events**, place a Boulder on open ground. Leave an empty tile beside it.
+2. Place an NPC and choose **Add option**. Name the answer and set **Branch flag** to `paid`. Select a required item, check **Spend branch item** and choose a reward and quantity. An item spent by both the NPC and the answer costs two copies.
+3. Choose **Add step → Move boulder**. Pick the stone by its original column and row, choose a direction and enter `paid` under **If flag**. The stone moves one tile from its current position. Add a **Give item** step for a second reward if desired.
+4. Test the conversation in Adventure. Standing on the destination blocks the exchange before payment. Step aside and approach from another direction. A hint lets you leave without paying or committing to a choice.
+
+Remove linked movement steps before deleting a stone. Save a backup before resizing a world or changing event locations.
 
 **Five Sanctuaries • Stable v10**
 
@@ -49,7 +62,7 @@ Start a fresh adventure in a separate browser profile to explore the new site. C
 
 **The Last Flight • Story campaign**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F18-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F20-a1 alpha keeps its own saves and controls.
 
 **What to try in v10**
 
