@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F18-a1 · 2027-01-01</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F20-a1 · 2027-01-01</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -3482,7 +3482,18 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
      paint(room,col,row,bed,1);paint(room,col+1,row,desk,1)
     }
     for(const col of [4,5,9,10])paint(room,col,7,seat,1)
-    add(room,9,6,'NPC','Mira • We take our patients in pairs. A familiar heartbeat helps them rest.',{outfit:'Medic'})
+    add(room,9,6,'NPC','Mira • These two hatchlings only eat together. Could you spare some fruit for their first meal?',{
+     outfit:'Medic',flag:'clinicBasket',choices:[
+      {label:'Bring my harvest',needs:'sunberryPicked',locked:'Pick a Sunberry at home first.',requireItem:6,consume:true,flag:'clinicHarvest',give:7,amount:2,reward:0,
+       reply:'Mira • Look, they split it right down the middle. Take these Remedies for the road.'},
+      {label:'Share a Star fruit',requireItem:3,consume:true,flag:'clinicFruit',give:1,amount:2,reward:0,
+       reply:'Mira • Two tiny beaks and one very sticky blanket. Here are some tonics.'},
+      {label:'Where can I grow berries?',retry:true,reward:0,reply:'Mira • Try the garden bed in your Fernvale cottage. Go for a walk, then come back to pick the fruit.'}
+     ],steps:[
+      {op:'Give item',give:2,amount:1,needs:'clinicHarvest'},
+      {op:'On return',value:'Mira • They sleep under the same leaf now. I saved a few seeds for spring.',needs:'clinicHarvest'},
+      {op:'On return',value:'Mira • They still whistle when I peel a Star fruit.',needs:'clinicFruit'}
+     ]})
    }
    add(room,7,4,kind,j?'Field tonic · 6 coins':'All companions restored.',{price:6,outfit:j?'Tinker':'Medic'})
   }else if(j===2){
@@ -4370,14 +4381,16 @@ function portalGlyph(c,e){
 // Event cards share one condition and reward path across maps.
 const eventKinds=['NPC','Trainer','Gate','Trial','Dungeon','Home',...services,'Boulder','Wild','Reward']
 function eventKey(i){return m+':'+i}
-function eventAt(i){
+function eventAt(i,moved=hero?.blocks?.[m]){
  const e=map().events[i]
  if(!hero||!playing&&!run)return e
  if(e?.vanish&&hasFlag(e.vanish))return null
- const moved=hero.blocks?.[m]
  if(e?.kind==='Wild'&&(!hasFlag(e.appear)||e.once&&hasFlag(eventKey(i))))return null
  if(!moved)return e
- for(const [src,dest] of Object.entries(moved))if(dest===i&&map().events[src]?.kind==='Boulder')return map().events[src]
+ for(const [src,dest] of Object.entries(moved))if(dest===i&&map().events[src]?.kind==='Boulder'){
+  const stone=map().events[src]
+  return stone.vanish&&hasFlag(stone.vanish)?null:stone
+ }
  return e?.kind==='Boulder'&&moved[i]!=null?null:e
 }
 function hasFlag(k){return !k||hero.flags?.[k]===true}
@@ -4416,29 +4429,123 @@ function siteEntrance(e,i){
  site.found=true;enterDeep({id,source:JSON.parse(JSON.stringify(e)),name:site.name})
 }
 let pushFx=null
-function pushBlock(e,i,dx,dy){
- const W=map().width,n=i+dx+dy*W
- if(dx&&dy||n<0||n>=W*map().height||Math.abs(i%W-n%W)>1||eventAt(n)||terrainAnchors().has(n)||map().layers.some(row=>w.tiles[row[n]]?.solid)||roam.foes.includes(n)){say('No room to push.');return}
- if(map().layers.some(row=>w.tiles[row[i]]?.solid))return say('Place stones on open ground.')
- const src=Object.keys(map().events).find(k=>map().events[k]===e)
+function stoneDestination(src,dx,dy,blocks){
+ const r=map(),W=r.width,i=blocks[src]??src,n=i+dx+dy*W
+ if(Math.abs(dx)+Math.abs(dy)!==1||n<0||n>=W*r.height||Math.abs(i%W-n%W)>1)return null
+ if(r.events[src]?.kind!=='Boulder'||eventAt(i,blocks)!==r.events[src])return null
+ if(pos===n||terrainAnchors().has(n)||roam?.foes?.includes(n)||eventAt(n,blocks))return null
+ // Reserve hidden events so that a later reveal cannot bury a character.
+ if(r.events[n]&&r.events[n].kind!=='Boulder')return null
+ if(r.layers.some(row=>w.tiles[row[n]]?.solid||w.tiles[row[i]]?.solid))return null
+ return n
+}
+function moveStones(moves){
+ if(!moves.length)return
  const blocks=(hero.blocks??={})[m]??={}
- blocks[src]=n;if(typeof requestAnimationFrame==='function')pushFx={m,to:n,start:performance.now(),x:dx,y:dy}
+ const paths=new Map()
+ for(const [src,to] of moves){
+  if(!paths.has(src))paths.set(src,[blocks[src]??src])
+  paths.get(src).push(to)
+  if(to===src)delete blocks[src]
+  else blocks[src]=to
+ }
+ pushFx=null
+ if(typeof requestAnimationFrame!=='function'||reducedTrialMotion())return
+ const fx=pushFx={m,paths,targets:new Set(Array.from(paths.values(),p=>p.at(-1))),start:performance.now(),duration:Math.min(800,140*(Math.max(...Array.from(paths.values(),p=>p.length))-1))}
+ const animate=()=>{
+  if(pushFx!==fx)return
+  if(m!==fx.m||!playing||battle||deep||trial||atHome()){pushFx=null;return}
+  if(performance.now()-fx.start>=fx.duration)pushFx=null
+  draw()
+  if(pushFx===fx)requestAnimationFrame(animate)
+ }
+ requestAnimationFrame(animate)
+}
+function stoneArt(c,e,i){
+ if(e.cover){c.scale(1.5,1.5);tile(c,e.cover-1,i);return}
+ rect(c,1,7,22,15,'#38344a');rect(c,3,3,17,16,'#736783');rect(c,5,3,11,5,'#bab4bd');rect(c,4,10,7,5,'#968ea6')
+}
+function movingStones(c,left,top,W){
+ const p=Math.min(1,(performance.now()-pushFx.start)/pushFx.duration)
+ for(const [src,path] of pushFx.paths){
+  const i=path.at(-1),e=map().events[src]
+  if(eventAt(i)!==e)continue
+  const [x,y]=routePoint(path,p,W)
+  c.save();c.translate((x-left)*16,(y-top)*16);c.scale(2/3,2/3);stoneArt(c,e,i);c.restore()
+ }
+}
+function pushBlock(e,i,dx,dy){
+ if(map().layers.some(row=>w.tiles[row[i]]?.solid))return say('Place stones on open ground.')
+ const src=+Object.keys(map().events).find(k=>map().events[k]===e)
+ const n=stoneDestination(src,dx,dy,hero.blocks?.[m]||{})
+ if(n==null)return say('No room to push.')
+ moveStones([[src,n]])
  say('Moved the stone. '+grant(e,eventKey(src)))
  glide=null
  walk(dx,dy)
 }
 let conversation=null
 // Conditions see the effects of earlier steps. Revisiting only plays dialogue.
-const storyOps=['Set flag','Teach skill','Award coins','Say','On return']
-function validStep(q){
+const storyOps=['Set flag','Teach skill','Award coins','Say','On return','Give item','Move boulder']
+const stoneMoves={North:[0,-1],East:[1,0],South:[0,1],West:[-1,0]}
+function stoneSources(){
+ return Object.keys(map().events).filter(k=>map().events[k].kind==='Boulder').map(Number)
+}
+function linkedStone(src){
+ return Object.values(map().events).some(e=>e.steps?.some(s=>s.op==='Move boulder'&&s.rock===src))
+}
+function stoneFields(q,ref){
+ const ids=stoneSources(),names=ids.map(i=>'Column '+i%map().width+', row '+Math.floor(i/map().width))
+ return '<label>Boulder'+sel(names,ids.indexOf(q.rock),ref+'.rock=['+ids.join(',')+'][+this.value]')+'</label>'+
+  '<label>Move one tile<select onchange="'+ref+'.direction=this.value">'+Object.keys(stoneMoves).map(d=>'<option '+(d===q.direction?'selected':'')+'>'+d+'</option>').join('')+'</select></label>'+
+  '<p>Uses the stone’s current position. Blocked moves prevent the whole exchange. Set flags and rewards in separate steps.</p>'
+}
+function itemRef(value){return Number.isInteger(value)&&value>=0&&value<=stockDefaults.length}
+function rewardSize(n){return Number.isInteger(n)&&n>=1&&n<=99}
+function validAnswer(q){
+ if(!q||typeof q.label!=='string'||!Number.isInteger(q.reward)||q.reward<0||q.reward>9999)return false
+ return Object.entries(q).every(([k,v])=>{
+  if(k==='reward')return true
+  if(k==='retry'||k==='consume')return typeof v==='boolean'
+  if(k==='give'||k==='requireItem')return itemRef(v)
+  if(k==='amount')return rewardSize(v)
+  return ['label','reply','flag','needs','ability','locked'].includes(k)&&typeof v==='string'
+ })
+}
+function validStep(q,region){
+ if(q?.op==='Move boulder')return Number.isInteger(q.rock)&&region.events[q.rock]?.kind==='Boulder'&&
+  typeof q.direction==='string'&&Object.hasOwn(stoneMoves,q.direction)&&
+  Object.keys(q).every(k=>['op','direction','rock'].includes(k)||['needs','ability'].includes(k)&&typeof q[k]==='string')
+ if(q?.op==='Give item')return itemRef(q.give)&&q.give>0&&rewardSize(q.amount)&&
+  Object.keys(q).every(k=>['op','give','amount'].includes(k)||['needs','ability'].includes(k)&&typeof q[k]==='string')
  return q&&storyOps.includes(q.op)&&typeof q.value==='string'&&
   Object.keys(q).every(k=>['op','value','needs','ability'].includes(k)&&typeof q[k]==='string')&&
   (q.op!=='Award coins'||/^\d{1,4}$/.test(q.value))
 }
+// Check a whole sequence before spending the player's items or committing a decision.
+function stonePlan(e,answer){
+ const plan=[],blocks={...hero.blocks?.[m]},skills=new Set(hero.abilities||[])
+ const flags=new Set([answer.flag,e.flag,conversation.id])
+ if(e.teach)skills.add(e.teach)
+ for(const step of e.steps||[]){
+  if(step.needs&&!flags.has(step.needs)&&!hasFlag(step.needs)||step.ability&&!skills.has(step.ability))continue
+  if(step.op==='Set flag')flags.add(step.value)
+  if(step.op==='Teach skill')skills.add(step.value)
+  if(step.op!=='Move boulder')continue
+  const [dx,dy]=stoneMoves[step.direction],to=stoneDestination(step.rock,dx,dy,blocks)
+  const vanish=map().events[step.rock]?.vanish
+  if(to==null||vanish&&flags.has(vanish))return null
+  blocks[step.rock]=to
+  plan.push([step.rock,to])
+ }
+ return plan
+}
 function storySteps(e,returning=false){
  const lines=[]
  for(const q of e.steps||[]){
-  if((q.op==='On return')!==returning||!q.value||meets(q))continue
+  if((q.op==='On return')!==returning||meets(q))continue
+  if(q.op==='Give item'){lines.push(grant(q));continue}
+  if(!q.value)continue
   if(q.op==='Set flag')grant({flag:q.value})
   else if(q.op==='Award coins')lines.push(grant({reward:+q.value}))
   else if(q.op==='Teach skill'){if(!hero.abilities?.includes(q.value))lines.push(grant({teach:q.value}))}
@@ -4446,13 +4553,35 @@ function storySteps(e,returning=false){
  }
  return lines.filter(Boolean).join(' · ')
 }
+function setStoryOp(i,op){
+ const {needs='',ability=''}=obj.steps[i]
+ if(op==='Move boulder'){
+  const rock=stoneSources()[0]
+  if(rock==null){ui();say('Place a Boulder event on this map first.');return}
+  obj.steps[i]={op,needs,ability,rock,direction:'North'};ui();return
+ }
+ obj.steps[i]={op,needs,ability,...(op==='Give item'?{give:1,amount:1}:{value:op==='Award coins'?'0':''})}
+ ui()
+}
+function itemRewardFields(q,ref,branch){
+ const names=goods().map(a=>a.name)
+ const pick=(label,key,optional)=>'<label>'+label+sel(optional?['None',...names]:names,(q[key]||0)-(optional?0:1),ref+'.'+key+'=+this.value'+(optional?'':'+1'))+'</label>'
+ let h=''
+ if(branch){
+  h+=pick('Branch requires item','requireItem',true)
+  if(q.requireItem)h+='<label>Spend branch item<input type=checkbox '+(q.consume?'checked':'')+' onchange="'+ref+'.consume=this.checked"></label>'
+ }
+ h+=pick(branch?'Branch reward item':'Step reward item','give',branch)
+ if(q.give)h+='<label>'+(branch?'Branch':'Step')+' quantity<input type=number min=1 max=99 value="'+(q.amount||1)+'" onchange="'+ref+'.amount=Math.max(1,Math.min(99,Math.floor(+this.value)||1));ui()"></label>'
+ return h
+}
 function stepEditor(e){
  const rows=(e.steps||[]).map((q,i)=>{
   const ref='obj.steps['+i+']'
   const input=(label,key)=>'<label>'+label+'<input value="'+esc(q[key]||'')+'" onchange="'+ref+'.'+key+'=this.value"></label>'
-  return '<hr><small>STEP '+(i+1)+'</small><label>Effect<select aria-label="Effect" onchange="'+ref+'.op=this.value;'+ref+'.value=this.value===\'Award coins\'?\'0\':\'\';ui()">'+storyOps.map(op=>'<option '+(q.op===op?'selected':'')+'>'+op+'</option>').join('')+'</select></label>'+
+  return '<hr><small>STEP '+(i+1)+'</small><label>Effect<select aria-label="Effect" onchange="setStoryOp('+i+',this.value)">'+storyOps.map(op=>'<option '+(q.op===op?'selected':'')+'>'+op+'</option>').join('')+'</select></label>'+
    input('If flag','needs')+input('If skill','ability')+
-   (q.op==='Award coins'?'<label>Coin amount<input type="number" min="0" max="9999" value="'+esc(q.value)+'" onchange="'+ref+'.value=String(Math.min(9999,Math.max(0,Math.floor(+this.value)||0)));ui()"></label>':input({'Set flag':'New flag','Teach skill':'New skill','Say':'Message','On return':'Return line'}[q.op],'value'))+
+   (q.op==='Move boulder'?stoneFields(q,ref):q.op==='Give item'?itemRewardFields(q,ref,false):q.op==='Award coins'?'<label>Coin amount<input type="number" min="0" max="9999" value="'+esc(q.value)+'" onchange="'+ref+'.value=String(Math.min(9999,Math.max(0,Math.floor(+this.value)||0)));ui()"></label>':input({'Set flag':'New flag','Teach skill':'New skill','Say':'Message','On return':'Return line'}[q.op],'value'))+
    (i?btn('Move earlier','obj.steps.splice('+(i-1)+',0,obj.steps.splice('+i+',1)[0]);ui()'):'')+btn('Delete step','obj.steps.splice('+i+',1);ui()')
  }).join('')
  return '<section class=card><h3>After the answer</h3><p>Runs once, top to bottom. Leave conditions empty to always run a step. On return lines play on later visits.</p>'+rows+btn('Add step',"(obj.steps??=[]).push({op:'Set flag',value:''});ui()")+'</section>'
@@ -4475,23 +4604,36 @@ function conversationLine(text){
  return '<h2 class="readingLine" onclick="this.classList.remove(\'readingLine\')" aria-label="'+esc(line)+'">'+
   words.map((word,i)=>'<span aria-hidden="true" style="--delay:'+Math.round(i*gap)+'ms">'+esc(word)+'</span>').join('')+'</h2>'
 }
+function choiceLock(e,q){
+ if(q.retry)return meets({...q,requireItem:0})
+ const reason=meets(q)
+ if(reason)return reason
+ if(q.consume&&q.requireItem&&e.consume&&e.requireItem===q.requireItem&&bag[q.requireItem-1]<2)return 'Bring 2 '+goods()[q.requireItem-1].name+'.'
+ if(!stonePlan(e,q))return 'Boulder blocked. Clear its path first.'
+ return ''
+}
 function choicePanel(){
  if(conversation.finished)return endingPanel(conversation)
  const {e}=conversation
  return '<section class="card fieldPause dialogue'+(pos%map().width>=map().width/2?' leftSide':'')+'"><small>CONVERSATION</small>'+conversationLine(e.text)+e.choices.map((q,i)=>{
-  const reason=meets(q)
-  return '<p><button '+(reason?'disabled':'onclick="answerChoice('+i+')"')+'>'+esc(q.label)+'</button>'+(reason?' '+esc(reason):'')+'</p>'
+  const reason=choiceLock(e,q)
+  const cost=[e,q].filter(a=>!q.retry&&a.consume&&a.requireItem).map(a=>goods()[a.requireItem-1].name)
+  const note=reason||(cost.length?'Spend '+cost.join(' + '):'')
+  return '<p><button '+(reason?'disabled':'onclick="answerChoice('+i+')"')+'>'+esc(q.label)+'</button>'+(note?' '+esc(note):'')+'</p>'
  }).join('')+btn('Leave','resumeGame()')+'</section>'
 }
 function answerChoice(index){
  if(!conversation||journal!=='choice')return
  const {e,id}=conversation,q=e.choices[index]
- if(!q||meets(e)||meets(q)||hasFlag(id))return
+ if(!q||meets(e)||choiceLock(e,q)||hasFlag(id))return
  if(q.retry){resumeGame();say(q.reply||'Try again.');return}
+ const moves=stonePlan(e,q)
+ if(!moves)return
+ moveStones(moves)
  const bonus=grant(q,id),common=grant(e,id)
  hero.flags[id]=true
  ;(hero.answers??={})[id]=index
- const outcome=storySteps(e)
+ const outcome=[moves.length?'Stone moved.':'',storySteps(e)].filter(Boolean).join(' · ')
  if(e.ending?.trim()){
   conversation={e,id,finished:true,prize:[bonus,common,outcome].filter(Boolean).join(' · ')}
   menuView();return
@@ -4504,7 +4646,7 @@ function choiceEditor(e){
  return '<section class=card><h3>Dialogue choices</h3>'+list.map((q,i)=>{
   const input=(label,k,type='text')=>'<label>'+label+'<input type="'+type+'" min="0" max="9999" value="'+esc(q[k]??'')+'" onchange="obj.choices['+i+'].'+k+'='+(type==='number'?'Math.max(0,Math.min(9999,Math.floor(+this.value)))':'this.value')+'"></label>'
   const hint='<label>Hint only · allow retry<input type=checkbox '+(q.retry?'checked':'')+' onchange="obj.choices['+i+'].retry=this.checked;ui()"></label>'
-  return '<hr><small>OPTION '+(i+1)+'</small>'+input('Answer','label')+input('Requires flag','needs')+input('Requires skill','ability')+input('Reply','reply')+hint+(q.retry?'<p>Shows the reply without spending items, setting flags or awarding rewards.</p>':input('Branch flag','flag')+input('Branch coins','reward','number'))+btn('Remove option','obj.choices.splice('+i+',1);ui()')
+  return '<hr><small>OPTION '+(i+1)+'</small>'+input('Answer','label')+input('Requires flag','needs')+input('Requires skill','ability')+input('Flag or skill hint','locked')+input('Reply','reply')+hint+(q.retry?'<p>Shows the reply without spending items, setting flags or awarding rewards.</p>':input('Branch flag','flag')+input('Branch coins','reward','number')+itemRewardFields(q,'obj.choices['+i+']',true))+btn('Remove option','obj.choices.splice('+i+',1);ui()')
  }).join('')+btn('Add option',"(obj.choices??=[]).push({label:'New answer',reply:'',reward:0});ui()")+(list.length?'<p>One decision per adventure. The selected branch and common rewards apply together.</p>':'')+'</section>'
 }
 function taskLine(e,line){
@@ -4589,6 +4731,7 @@ function eventEditor(e){
  return h
 }
 function resetStones(){
+ pushFx=null
  if(hero.blocks)delete hero.blocks[m]
  if(map().events[pos]?.kind==='Boulder')validPosition()
  journal='';resumeGame()
@@ -7110,6 +7253,20 @@ function resizeAdventure(index,inside){
  const cleared={}
  for(const key of Object.keys(run.won)){const next=remap(key);if(next)cleared[next]=true}
  run.won=cleared
+ const blocks=run.hero?.blocks?.[m]
+ if(blocks)run.hero.blocks[m]=Object.fromEntries(Object.entries(blocks).filter(([src,dest])=>inside(+src)&&inside(dest)).map(([src,dest])=>[index(+src),index(dest)]))
+ for(const table of ['flags','answers']){
+  const records=run.hero?.[table]
+  if(!records)continue
+  const updates=[]
+  for(const key of Object.keys(records)){
+   const [region,id]=key.split(':')
+   if(region!==String(m)||!/^\d+$/.test(id)||key!==eventKey(id))continue
+   if(inside(+id))updates.push([eventKey(index(+id)),records[key]])
+   delete records[key]
+  }
+  Object.assign(records,Object.fromEntries(updates))
+ }
  if(run.battle?.trainer)run.battle.trainer=remap(run.battle.trainer)||'removed'
 }
 function validPosition(){
@@ -7455,7 +7612,7 @@ if(playing&&glide?.routes&&glide.d===roam){
  left=Math.round(48*Math.max(0,Math.min(W-cols,x-7)))/3/16;top=Math.round(48*Math.max(0,Math.min(H-rows,y-5)))/3/16
 }
 if(!battle)for(let y=Math.floor(top);y<top+rows;y++)for(let x=Math.floor(left);x<left+cols;x++){let i=y*W+x;c.save();c.translate((x-left)*16,(y-top)*16);tile(c,0,i)
-const evAt=playing?eventAt(i):map().events[i];map().layers.forEach((a,j)=>{if(j==2){c.save();c.scale(2/3,2/3);if(evAt?.cover){c.scale(1.5,1.5);tile(c,evAt.cover-1,i)}else if(evAt?.barrier){rect(c,0,0,24,24,'#2d83a5');rect(c,4,8,12,2,'#70cfda');rect(c,11,16,11,2,'#70cfda');for(const y of [1,19]){rect(c,0,y,24,4,'#613e39');rect(c,0,y,24,2,'#d29d5c')}rect(c,3,2,4,12,'#754b39');rect(c,16,12,5,10,'#b47a48')}else if(evAt?.kind==='Boulder'){if(playing&&pushFx?.m===m&&pushFx.to===i){const q=Math.min(1,(performance.now()-pushFx.start)/140);c.translate(-24*pushFx.x*(1-q),-24*pushFx.y*(1-q))}rect(c,1,7,22,15,'#38344a');rect(c,3,3,17,16,'#736783');rect(c,5,3,11,5,'#bab4bd');rect(c,4,10,7,5,'#968ea6')}else if(evAt?.kind==='Wild'&&(!playing||!evAt.once||!hasFlag(eventKey(i)))){c.scale(1.5,1.5);companion(c,{id:evAt.enemy},null,i,W,0)}else if(evAt?.kind==='Trial')trialMarker(c,evAt);else if(evAt?.kind=='Gate')portalGlyph(c,evAt);else if(['Find','Hollow'].includes(evAt?.kind)){const ev=evAt;if(ev.kind==='Hollow'||!playing||!hero.flags?.[ev.flag]){rect(c,3,5,18,16,'#4d3243');rect(c,4,7,16,6,ev.kind==='Find'?'#ffbb43':'#62e6d0');rect(c,10,11,4,5,'#fff8bf')}}else if(['Trainer','NPC','Reward',...services].includes(evAt?.kind)){c.scale(1.5,1.5);const ev=evAt;fieldTrainer(c,true,ev.pose==='Walk'||ev.pose==='Run',ev.facing,ev,ev.pose==='Run')}else if(!playing&&i===pos){c.scale(1.5,1.5);fieldTrainer(c,false,false,'down',w.playerArt)}c.restore()}if(j===1&&a[i]===2&&!w.tiles[2].img&&y>0&&!map().events[i-W]&&map().layers[1][i-W]!==2&&map().styleId!==2&&map().styleId!==3){
+const evAt=playing?eventAt(i):map().events[i];map().layers.forEach((a,j)=>{if(j==2){c.save();c.scale(2/3,2/3);if(evAt?.kind==='Boulder'){if(!playing||pushFx?.m!==m||!pushFx.targets.has(i))stoneArt(c,evAt,i)}else if(evAt?.cover){c.scale(1.5,1.5);tile(c,evAt.cover-1,i)}else if(evAt?.barrier){rect(c,0,0,24,24,'#2d83a5');rect(c,4,8,12,2,'#70cfda');rect(c,11,16,11,2,'#70cfda');for(const y of [1,19]){rect(c,0,y,24,4,'#613e39');rect(c,0,y,24,2,'#d29d5c')}rect(c,3,2,4,12,'#754b39');rect(c,16,12,5,10,'#b47a48')}else if(evAt?.kind==='Wild'&&(!playing||!evAt.once||!hasFlag(eventKey(i)))){c.scale(1.5,1.5);companion(c,{id:evAt.enemy},null,i,W,0)}else if(evAt?.kind==='Trial')trialMarker(c,evAt);else if(evAt?.kind=='Gate')portalGlyph(c,evAt);else if(['Find','Hollow'].includes(evAt?.kind)){const ev=evAt;if(ev.kind==='Hollow'||!playing||!hero.flags?.[ev.flag]){rect(c,3,5,18,16,'#4d3243');rect(c,4,7,16,6,ev.kind==='Find'?'#ffbb43':'#62e6d0');rect(c,10,11,4,5,'#fff8bf')}}else if(['Trainer','NPC','Reward',...services].includes(evAt?.kind)){c.scale(1.5,1.5);const ev=evAt;fieldTrainer(c,true,ev.pose==='Walk'||ev.pose==='Run',ev.facing,ev,ev.pose==='Run')}else if(!playing&&i===pos){c.scale(1.5,1.5);fieldTrainer(c,false,false,'down',w.playerArt)}c.restore()}if(j===1&&a[i]===2&&!w.tiles[2].img&&y>0&&!map().events[i-W]&&map().layers[1][i-W]!==2&&map().styleId!==2&&map().styleId!==3){
  c.save();c.translate(-1,-10);c.scale(1.125,1.625);tile(c,2,i);c.restore()
 }else tile(c,a[i],i)
 if(!j)riverEdge(c,i,W)})
@@ -7467,6 +7624,7 @@ if(map().events[i]?.kind==='Dungeon'){tile(c,1,i);deepIcon(c,'entry')}
 
  }
 if(!playing&&!menu){c.strokeStyle=i==cell?'#fff6cc':'#15392421';c.strokeRect(.5,.5,15,15)}c.restore()}
+if(playing&&!battle&&pushFx?.m===m)movingStones(c,left,top,W)
 walkers.forEach(render=>render());if(playing&&!battle)drawCaravan(c,left,top,W);if(battle)battlefield(c)
 }
 function battlefield(c,fx=pose,ally=pet().id,enemy=battle.id){
@@ -7645,7 +7803,9 @@ let obj,options={}
 function field(label,k,arr,min=0,high=999){
 let a=obj[k]??(arr?0:'');options[k]=arr
 return '<label>'+label+(arr?sel(arr,typeof a=='string'?arr.indexOf(a):a,"change('"+k+"',+this.value)"):'<input type="'+(typeof a=='number'?'number':k=='color'?'color':'text')+'" value="'+esc(a)+'" onchange="change(\''+k+'\',this.value,'+min+','+high+')">')+'</label>'}
-function change(k,x,min,high){if(k==='piece'){
+function change(k,x,min,high){
+ if(k==='kind'&&obj.kind==='Boulder'&&linkedStone(cell)){ui();say('Remove the linked Move boulder steps first.');return}
+ if(k==='piece'){
  const old=trialStats({piece:obj.piece})
  for(const stat of ['bossHP','bossPower'])if(obj[stat]===old[stat])delete obj[stat]
 }
@@ -8020,7 +8180,7 @@ else if(tab===7)h+=dungeonEditor()
 else if(tab===8)h+=farmStudio()
 else if(tab===9)h+=itemStudio()
 else{
-w.intro??='';h+='<label>First message<input value="'+esc(w.intro)+'" onchange="w.intro=this.value"></label>';obj=map();h+=field('Region','name')+habitatEditor()+chartEditor()+'<hr><p>'+btn('Place event','place()')+btn('Connect Brindle Quay','buildQuay()')+btn('Blank world','blankWorld()')+btn('Set spawn','setSpawn()')+' '+btn('Remove','delete map().events[cell];ui()')+'</p>'
+w.intro??='';h+='<label>First message<input value="'+esc(w.intro)+'" onchange="w.intro=this.value"></label>';obj=map();h+=field('Region','name')+habitatEditor()+chartEditor()+'<hr><p>'+btn('Place event','place()')+btn('Connect Brindle Quay','buildQuay()')+btn('Blank world','blankWorld()')+btn('Set spawn','setSpawn()')+' '+btn('Remove','removeMapEvent()')+'</p>'
 obj=map().events[cell];if(obj)h+=eventEditor(obj)}
 }
 const panel=$('panel'),subject=!playing&&!menu?(tab===3?map().events[cell]||map():obj):null
@@ -8044,12 +8204,19 @@ if(!menu)previews()
 scheduleActors()} function previews(){actorPreview();if(!playing&&!menu&&tab===2&&$('moveDemo')){let g=$('moveDemo').getContext('2d');g.imageSmoothingEnabled=false;battlefield(g,null,0,Math.min(2,w.forms.length-1))}if(teamOpen){portraits();return}if(menu){if(!$('hero'))return;monster(playing?pet().id:run?run.party[run.active].id:0,0,0,1,$('hero').getContext('2d'));return}if(!playing&&tab==1)for(let i=0;i<2;i++){let g=$('sample'+i).getContext('2d');g.clearRect(0,0,96,96);monster(f,0,0,4,g,!!i)}if(!playing&&!tab)w.tiles.forEach((a,i)=>tile($('t'+i).getContext('2d'),i))}
 function setSpawn(){if(map().events[cell]||map().layers.some(row=>w.tiles[row[cell]]?.solid))return say('Choose open ground.');w.start=[m,cell];pos=cell;ui();say('Start set.')}
 function place(){if(map().events[cell])return say('Edit this event or remove it first.');map().events[cell]={kind:'NPC',text:'Hello!',enemy:0,target:0,x:3,y:5};ui()}
+function removeMapEvent(){
+ if(linkedStone(cell))return say('Remove the linked Move boulder steps first.')
+ delete map().events[cell];ui()
+}
 function resizeMap(){
  const W=+$('mw').value,H=+$('mh').value,r=map(),old=r.width
  if(![W,H].every(n=>Number.isInteger(n)&&n>=4&&n<=128))return say('Use whole numbers from 4 to 128 tiles.')
  if(W===old&&H===r.height)return
  if((W<old||H<r.height)&&!confirm('Crop the right or bottom edge? Tiles and events outside the new map will be removed.'))return
  const index=i=>Math.floor(i/old)*W+i%old,inside=i=>i%old<W&&Math.floor(i/old)<H
+ const links=Object.entries(r.events).filter(([i])=>inside(+i)).flatMap(([,e])=>e.steps||[]).filter(s=>s.op==='Move boulder')
+ if(links.some(s=>!inside(s.rock)))return say('Crop would remove a linked boulder. Edit its dialogue first.')
+ for(const s of links)s.rock=index(s.rock)
  r.layers=r.layers.map((layer,j)=>{let out=Array(W*H).fill(j?-1:0);layer.forEach((v,i)=>{if(inside(i))out[index(i)]=v});return out})
  r.events=Object.fromEntries(Object.entries(r.events).filter(([i])=>inside(+i)).map(([i,e])=>[index(+i),e]))
  for(let region of w.maps)for(let e of Object.values(region.events))if(e.target===m){e.x=Math.min(e.x,W-1);e.y=Math.min(e.y,H-1)}
@@ -8259,13 +8426,13 @@ function readProject(data){
    if(['ending','credits'].some(k=>e[k]!=null&&typeof e[k]!=='string'))throw Error('Invalid epilogue')
    if(['alsoNeeds','secondLock'].some(k=>e[k]!=null&&typeof e[k]!=='string'))throw Error('Invalid gate requirement')
    if(['remarkFlag','remark'].some(k=>e[k]!=null&&typeof e[k]!=='string'))throw Error('Invalid task dialogue')
-   if(e.steps!=null&&(!Array.isArray(e.steps)||!e.steps.every(validStep)))throw Error("Invalid story step")
+   if(e.steps!=null&&(!Array.isArray(e.steps)||!e.steps.every(q=>validStep(q,r))))throw Error("Invalid story step")
    // Early keeper dialogue omitted zero-coin rewards. Validate explicit values as usual.
    if(Array.isArray(e.choices))for(const q of e.choices){
     if(q&&typeof q==='object'&&!Array.isArray(q)&&!Object.hasOwn(q,'reward'))q.reward=0
    }
    if(e.points!=null&&(!Number.isInteger(e.points)||e.points<0||e.points>8))throw Error('Invalid quest reward')
-   if(e.choices!=null&&(!Array.isArray(e.choices)||e.choices.some(q=>!q||typeof q.label!=='string'||!Number.isInteger(q.reward)||q.reward<0||q.reward>9999||Object.keys(q).some(k=>k==='retry'?typeof q[k]!=='boolean':!['label','reply','flag','needs','ability','reward'].includes(k)||k!=='reward'&&typeof q[k]!=='string'))))throw Error('Invalid dialogue option')
+   if(e.choices!=null&&(!Array.isArray(e.choices)||!e.choices.every(validAnswer)))throw Error('Invalid dialogue option')
    if(e.cover!=null&&!valid(e.cover,a.tiles.length+1))throw Error('Invalid event cover tile')
    if(e.kind==='Gate'){
     const dest=a.maps[e.target]
@@ -8399,11 +8566,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F18-a1 · 2027-01-01')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F20-a1 · 2027-01-01')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?esc(run.deep.site?.name||'Lantern Deep')+' · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F18-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F20-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
@@ -8635,6 +8802,7 @@ function walk(dx,dy){
  const i=x+y*W
 let a=map().layers.map(z=>w.tiles[z[i]]).filter(Boolean),e=eventAt(i)
 if(e){
+ if(e.kind==='NPC'&&e.choices?.length&&hero.answers?.[eventKey(i)]!=null&&hasFlag(eventKey(i))){serviceEvent(e,i,dx,dy);break}
  const reason=meets(e)
  if(reason){say(taskLine(e,reason));break}
  if(e.once&&hasFlag(eventKey(i))&&!['Hollow','Dungeon','Boulder','Gate','Home','Care','Vendor'].includes(e.kind)){say(taskLine(e,e.after||'Already complete.'));break}
