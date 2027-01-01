@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F16-a1 · 2027-01-01</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F18-a1 · 2027-01-01</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -1488,15 +1488,44 @@ function deltaTile(old,i,width){
 function shiftActor(c,from,to,width){
  const [x,y]=deltaTile(from,to,width);c.translate(x,y)
 }
-const siteLooks=['Inherit map','Copper galleries','Tidal vaults','Storm prisms']
+const siteLooks=['Inherit map','Copper galleries','Tidal vaults','Storm prisms','Root lanterns']
 function siteInk(d){
  const look=d.site?.source?.scenery
+ if(look===siteLooks[4])return {grove:true,chart:['#7baf72','#284639','#425f48'],floor:['#55764d','#426954','#375c53'],edge:'#91b16b',joint:'#294737',wall:'#453136',cap:'#7d5340',rim:'#bb8552',shadow:'#172633'}
  if(look===siteLooks[3])return {storm:true,chart:['#8873ba','#413863','#615483'],floor:['#61568a','#514d80','#454372'],edge:'#948ac3',joint:'#302943',wall:'#292646',cap:'#534679',rim:'#aa9ade',shadow:'#17162e'}
  if(look===siteLooks[1])return {chart:['#b67848','#573f40','#735248'],floor:['#89614e','#805747','#764b43'],edge:'#bf8960',joint:'#523738',wall:'#423342',cap:'#684953',rim:'#cd8460',shadow:'#211c2b'}
  if(look===siteLooks[2])return {tide:true,chart:['#3c91a3','#204258','#305e72'],floor:['#427782','#396883','#405d80'],edge:'#6eafae',joint:'#224356',wall:'#20374e',cap:'#31526a',rim:'#6fbdb2',shadow:'#101d32'}
 }
 function galleryTile(c,d,i,p){
  const r=(...a)=>rect(c,...a),s=((Math.imul(i+41,179)+d.seed)>>>0)%101
+ if(p.grove){
+  if(d.floor[i]){
+   r(0,0,16,16,p.floor[d.depth-1])
+   for(const [step,x,y,w,h] of [[-DW,0,0,16,3],[DW,0,15,16,1],[-1,0,0,2,16],[1,15,0,1,16]])if(!d.floor[i+step])r(x,y,w,h,p.joint)
+   for(let k=0;k<4;k++){
+    const x=(s+7*k)%13,y=(3*s+5*k)%14
+    r(x,y,3,2,k%2?'#c1df7f28':'#092f2730')
+   }
+   if(s%4===0){r(5,8,5,2,p.joint);r(5,6,1,2,p.edge);r(7,4,1,5,p.edge);r(9,7,2,1,p.edge)}
+   if(!d.roomAt?.[i]){r(6,8,5,2,'#b5ae77');r(7,7,3,1,'#d3d294')}
+  }else{
+   r(0,0,16,16,p.shadow)
+   for(const x of [1,8]){
+    const bend=(s+x)%3
+    r(x,0,5,10,p.wall);r(x+bend,7,5,9,p.wall)
+    r(x+1,3,2,6,p.cap);r(x+1+bend,8,2,7,p.cap)
+   }
+   for(let k=0;k<4;k++){
+    const x=k*4,y=(s+3*k)%4
+    r(x,0,4,y+4,'#235043');r(x,y,4,2,'#398059');r(x+1,y,2,1,'#8ebf63')
+   }
+   if(s%5===0){
+    r(5,8,7,6,'#ffd45424');r(7,9,2,5,'#ffeab2');r(4,8,8,2,'#e88b44')
+    r(6,6,4,2,'#ffcc63');r(7,7,1,2,'#fffec2')
+   }
+  }
+  return
+ }
  if(d.floor[i]){
   r(0,0,16,16,p.floor[d.depth-1])
   r(0,0,16,1,p.joint);r(0,1,16,1,p.edge);r(0,1,1,15,p.joint)
@@ -3399,6 +3428,20 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
   add(pine,x,4,'Task','The crossing washed out. Look for cedar just southwest of the main bridge.',{needs:'cedar',flag:'footbridge',vanish:'footbridge',barrier:true,after:'Cedar planks click into place. A spring bubbles on the west bank.'})
  }
  paint(pine,10,4,1);paint(pine,10,4,-1,1);paint(pine,6,5,0)
+ const mossId=world.forms.findIndex(z=>z.formKey==='grove-mossbell')
+ if(mossId>=0){
+  for(const x of [7,8,9])pine.events[x+4*pine.width].after='Cedar planks settle. A spring bubbles west. A pine north of the east plank rings like a bell.'
+  add(pine,9,3,'Hollow','A hollow pine rings beneath your palm.',{
+   cover:3,needs:'footbridge',ability:'Echo',locked:'A severed root hangs over the water. Repair the upstream crossing and learn Echo from Iria north of the dunes.',
+   scenery:'Root lanterns',siteName:'Bellroot Bower',flag:'bowerClear',piece:'Bishop',solo:'Solo',bossName:'The Thorn Cantor',bossHP:144,bossPower:12,
+   species:mossId+1,rest:40,rewardSet:3,gearChance:20,enemyGearChance:10,fullGearCoins:22,room0:true,room1:true,room2:true,room3:false,room4:false,room5:false,
+   shapes:{
+    Hollow:shape(['#..#..#','.......','##...##','.......','#..#..#']),
+    Reliquary:shape(['##...##','#.....#','.......','#.....#','###.###']),
+    'Briar hall':shape(['.##.##.','..#.#..','.......','..#.#..','.##.##.'])
+   }
+  })
+ }
  add(pine,6,5,'Find','A sealed field kit beside the spring. The label reads “For the next traveller.”',{needs:'footbridge',locked:'Repair the upstream bridge to free the kit from its tangled ropes.',flag:'springKit',give:1,amount:2,vanish:'springKit'})
  add(pine,7,6,'Find','Brass lens found. Blue bells stir east of the bridge. Show Vale the lens at Brindle Quay.',{flag:'lens',reward:6})
  const coilId=world.forms.findIndex(z=>z.formKey==='dunes-embercoil')
@@ -7001,12 +7044,18 @@ function buildLookout(r){
 }
 function orchardWelcome(r){
  buildLookout(r)
+ // The bundled village turns the legacy training entrance into an orchard expedition.
+ r.events[51]={...trialEvent('Rook'),kind:'Dungeon',siteName:'Orchard Cellar',flag:'cellarClear',bossName:'The Seed Warden',
+  scenery:'Copper galleries',bossHP:48,bossPower:7,species:firstThorn+1,offset:-1,rest:50,
+  rewardSet:3,gearChance:15,enemyGearChance:6,fullGearCoins:10,
+  room0:true,room1:true,room2:false,room3:false,room4:true,room5:false,
+  shapes:{Hollow:'0011100'+'0111110'+'1111111'+'0111110'+'0011100',Cloister:'0111110'+'1101011'+'1111111'+'1101011'+'0111110'}}
  const talk=(i,text,extra={})=>{
   if(r.events[i])return
   r.layers[1][i]=-1
   r.events[i]={kind:'NPC',text,enemy:0,target:0,x:1,y:1,...extra}
  }
- talk(66,'Orla • My orchard bloomed twice last night. Take a Star fruit. Plant it in the cottage west of here.',{outfit:'Grower',give:3,amount:1,once:true,flag:'orchardGift',after:'Orla • Try growing a Sunberry at the cottage. Listen for bells when you pick it.'})
+ talk(66,'Orla • My orchard bloomed twice last night. Take a Star fruit. Plant it in the cottage west of here.',{outfit:'Grower',give:3,amount:1,once:true,flag:'orchardGift',after:'Orla • Try growing a Sunberry at the cottage. Listen for bells when you pick it. The Bramblets dug into our cellar just northeast of me. Open Map down there to come back.'})
  talk(98,'Fen • The grass is full of visitors. Weaken one, then open Bag and choose Catch. I record each new face in the Bestiary.',{outfit:'Scout'})
  r.layers[0][42]=8
  talk(42,'Ada • The brass lens vanished when the relay went dark. Go north to Quay, then west to Mothpine.',{outfit:'Scholar'})
@@ -8350,11 +8399,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F16-a1 · 2027-01-01')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F18-a1 · 2027-01-01')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?esc(run.deep.site?.name||'Lantern Deep')+' · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F16-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F18-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
