@@ -2,9 +2,19 @@
 
 **[Play current stable v9 — The Last Flight](https://sedna11infinity.github.io/Wildforge/?v=24bf15e9341e96ceaf)**
 
-**[Play current alpha — F14-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=b33ccf7456984ed4f8b9)**
+**[Play current alpha — F16-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=ac4842b703d0647beaf5)**
 
-**Alpha F14 • Guardian rewards**
+**Alpha F16 • Thunderhead Spire**
+
+The beacon at Starfall Landing has a second purpose. Learn Echo from Iria north of the dunes, align the west and east mirrors in that order, then light the tower. Approach the basalt just west of the tower twice to open the Spire and enter.
+
+- Follow the lit conduits through three floors of Tempestray territory. Find the Ash Key on the final floor.
+- Watch for the Gale Rider’s knight jumps and outer ring. The guardian favors Raincaller gear and awards 30 coins if you already own all nine pieces.
+- Visit the cleared Spire or claim it as your base. Claiming it reopens your former site and keeps the furnishings in storage.
+
+In **World creator → Events**, select a Dungeon or Hollow and change **Dungeon scenery**. Copper galleries, Tidal vaults and Storm prisms each have their own floors, walls and map colors. **Inherit map** keeps the previous appearance for existing projects. Start a new expedition after editing.
+
+**Guardian rewards**
 
 Fresh adventures now give floor enemies a 12% equipment chance in Lantern Mine and Undertow Cistern. If you already own all nine pieces, the Mine guardian awards 16 coins and the Cistern guardian awards 24. Chest rates are unchanged.
 
@@ -27,7 +37,7 @@ Start a fresh alpha adventure in a separate browser profile to explore the new s
 
 **Stable v9 • The Last Flight**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F14-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F16-a1 alpha keeps its own saves and controls.
 
 **What to try in v9**
 
