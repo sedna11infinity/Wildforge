@@ -1,12 +1,16 @@
-# Wildforge · Asterwake Basin v9 · The Last Flight
+# Wildforge · Asterwake Basin v10 · Five Sanctuaries
 
-**[Play current stable v9 — The Last Flight](https://sedna11infinity.github.io/Wildforge/?v=24bf15e9341e96ceaf)**
+**[Play current stable v10 — Five Sanctuaries](https://sedna11infinity.github.io/Wildforge/?v=d5bbbd81aeda48933fca)**
 
 **[Play current alpha — F18-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=4b09a1c0244c646377e3)**
 
-**Alpha F18 • Orchard Cellar and Bellroot Bower**
+**Five Sanctuaries • Stable v10**
 
-Start a fresh alpha adventure in a separate browser profile to see all five dungeon sites. Continue keeps your saved maps and encounters. Use Backup in World creator before replacing a project.
+Explore five dungeon sites across 24 maps. The Orchard Cellar makes an early base possible. Four hidden sites reward explorers who learn Echo. In World creator, change room shapes, scenery, opponents, guardians and loot for each entrance.
+
+**Orchard Cellar and Bellroot Bower**
+
+Start a fresh adventure in a separate browser profile to see all five dungeon sites. Continue keeps your saved maps and encounters. Use Backup in World creator before replacing a project.
 
 - **Orchard Cellar** is two steps north of the Fernvale starting point. Talk to Orla twice for a hint. Take your team through three floors of Bramblets and face the Seed Warden. You can claim your first base here. The Lantern Mine quest still needs its own victory.
 - **Bellroot Bower** lies beneath a pine at the east end of the broken upstream crossing in Mothpine. Collect cedar southwest of the main bridge, repair the crossing and learn Echo from Iria north of the dunes. Step north from the easternmost plank twice. Your monsters can help with the Mossbells, but the Thorn Cantor challenges the trainer alone. Watch the diagonals.
@@ -30,7 +34,7 @@ In **World creator → Events**, select a dungeon or hollow and open **Equipment
 
 **Undertow Cistern**
 
-Start a fresh alpha adventure in a separate browser profile to explore the new site. Continue keeps your existing world. Learn Echo from Iria north of the dunes, restore the Reedwater relay through either station plan, then visit the western pillar near the lost dial. Approach twice to reveal and enter the cistern.
+Start a fresh adventure in a separate browser profile to explore the new site. Continue keeps your existing world. Learn Echo from Iria north of the dunes, restore the Reedwater relay through either station plan, then visit the western pillar near the lost dial. Approach twice to reveal and enter the cistern.
 
 - Follow the flooded galleries to the Weir Keeper. Its diagonal strikes gain a cross pattern every fourth round. The boss favors Raincaller gear while pieces remain uncollected.
 - Open the floor map to return to the entrance. You keep your finds and restart on floor one next time.
@@ -43,11 +47,11 @@ Start a fresh alpha adventure in a separate browser profile to explore the new s
 - In **Settings**, try high menu contrast and Quick or Steady conversation speed. Tap a question or press the Wait key to finish it. Instant remains the default. These preferences stay on this browser.
 - On small screens all three active teammates fit across the Team page. Keyboard users can change Settings with arrow keys and open the trial guide with Enter.
 
-**Stable v9 • The Last Flight**
+**The Last Flight • Story campaign**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. The title screen offers an offline download. The F18-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F18-a1 alpha keeps its own saves and controls.
 
-**What to try in v9**
+**What to try in v10**
 
 - Open **Bag → Armory** and select an owned piece. Compare strike power, skill multipliers and bonuses for each teammate before you confirm a swap. Cancel keeps your current gear.
 - Open **Esc → Settings → Trial guide** for attack patterns and your current shortcuts. Choose **Trial motion → Reduced** to keep the hit and parry labels without the movement effects. The default follows your system preference.
@@ -109,7 +113,7 @@ Lead three monsters through Fernvale, hunt for a key in shifting dungeons, and f
 
 **The first ten families are waiting in Fernvale, Mothpine, Brindle Quay and Reedwater.** Each has two forms with separate field and battle artwork. In a fresh adventure, head south of the training court to find Bramblet, or follow the orchard path behind Orla to Rootjaw.
 
-**Already playing?** Continue keeps your saved maps and roster. To see the new encounters without replacing your stable adventure, open the alpha above and choose **Start adventure**. The alpha uses separate saves and controls. Back up any existing alpha adventure first. The title screen links to a single-file offline download. Back up your adventure before importing a different project.
+**Already playing?** Continue keeps your saved maps and roster. To see the new encounters without replacing your stable adventure, open the alpha above and choose **Start adventure**. The alpha uses separate saves and controls. Back up any existing alpha adventure first. The alpha title screen links to a single-file offline download. Back up your adventure before importing a different project.
 
 ## Start playing
 
@@ -214,7 +218,7 @@ In **Classes**, open Trainer attributes to set level 1 stats and per-level gains
 
 ## Asterwake Basin
 
-This release expands the Orchard Coast adventure with 19 interconnected maps, a discovery chart and new side quests. The first chapter ends with the Lantern Mine expedition. The alpha above continues the story beyond the expedition.
+The first chapter ends with the Lantern Mine expedition. Continue through the Meridian story in either edition. The discovery chart tracks connections between regions.
 
 Existing saves retain their original maps and quests. **To try the new world without replacing your own, open the game in a separate browser profile.** Make a full Backup before changing projects. Private windows typically discard saves when closed.
 
@@ -285,4 +289,4 @@ Local files and the Pages site have separate browser storage. Use Backup and Imp
 
 ## Play
 
-[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=24bf15e9341e96ceaf)
+[Play Wildforge on GitHub Pages](https://sedna11infinity.github.io/Wildforge/?v=d5bbbd81aeda48933fca)
