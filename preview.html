@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F23-a1 · 2027-01-01</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Wildforge · Alpha preview · Meridian Saga · F26-a1 · 2027-01-01</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:2vw;background:#101c21;color:#f6f1da;font:15px/1.45 system-ui}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}h1{font: bold 32px Georgia;margin:0 auto 0 0}b,small{color:#ffca75}small{font:bold 12px monospace;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 310px;gap:18px}aside,section{background:#1b3035;border:1px solid #385056;border-radius:14px;padding:14px;min-width:0}section{align-self:start}nav{margin-bottom:12px}button,input,select{background:#28454a;color:inherit;border:1px solid #476064;border-radius:7px;padding:9px;font:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd695}.on{background:#ffca75;color:#212d32}canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none;border-radius:5px}footer{margin-top:12px;color:#bed1cb}p{color:#bfd2cb;margin:10px 0}h2{font: bold 24px Georgia;margin:10px 0}label{display:grid;grid-template-columns:40% 60%;align-items:center;margin:6px 0}.tiles{max-height:36vh;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tiles button{font-size:12px;padding:5px}.tiles canvas{width:42px;margin:3px auto}hr{border:0;border-top:1px solid #395257;margin:16px 0}#msg{margin-right:auto}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}@media(max-width:850px){main{grid-template-columns:1fr}section{padding:7px}header{margin-bottom:8px}}
 .start{display:grid;gap:12px;text-align:center;padding:28px 8px}.start h2{font-size:36px;margin:0}.start canvas{width:120px;margin:12px auto}.start button{padding:13px}aside{align-self:start;position:sticky;top:10px}@media(max-width:850px){aside{position:static}.start{padding:0;gap:6px}.start canvas{display:none}main:has(.start) aside{grid-row:1}}
@@ -1746,7 +1746,7 @@ function upgradeFarm(world){
  if(!Array.isArray(world.plants)||world.plants.length<3)throw Error('Invalid plants')
  world.plants.forEach((a,i)=>{
   if(typeof a?.name!=='string'||!/^#[0-9a-f]{6}$/i.test(a.color))throw Error('Invalid plant')
-  if([a.harvestFlag,a.harvestNote].some(value=>value!=null&&typeof value!=='string'))throw Error('Invalid harvest event')
+  if([a.harvestFlag,a.harvestNote,a.craftFlag].some(value=>value!=null&&typeof value!=='string'))throw Error('Invalid harvest event')
   for(const [k,min,max] of plantLimits(world))if(!Number.isInteger(a[k])||a[k]<min||a[k]>max)throw Error('Invalid crop '+k)
   if(!Array.isArray(a.frames)||a.frames.length!==3||a.frames.some(x=>typeof x!=='string'||x&&!/^data:image\/(png|jpeg|webp);base64,/i.test(x)))throw Error('Invalid plant art')
  })
@@ -1760,14 +1760,14 @@ function cropInfo(p){
 function farmStudio(){
  if(!w.plants[plantEdit])plantEdit=0
  obj=w.plants[plantEdit]
- obj.harvestFlag??='';obj.harvestNote??=''
+ obj.harvestFlag??='';obj.harvestNote??='';obj.craftFlag??=''
  return '<h3>Farming Studio</h3>'+sel(w.plants,plantEdit,'plantEdit=+this.value')+btn('+ Species',"plantEdit=w.plants.push(makePlant(['New berry',18,'#ffa671',0,0,1,12,1,3,0]))-1;ui()")+
  field('Plant','name')+field('Family','group',cropKinds)+field('Fruit','color')+field('Steps','steps',null,1,9999)+field('Waterings','water',null,0,9)+field('Preferred soil','soil',soils)+field('Harvest','yieldCount',null,1,99)+
  field('Harvest flag','harvestFlag')+field('First harvest message','harvestNote')+'<p>Picking this crop sets the flag. The message appears when the flag is first earned.</p>'+
  '<hr><b>Growth artwork</b>'+field('Leaf %','sprout',null,1,49)+field('Bloom %','bloom',null,50,99)+
  ['Seedling','Leaf','Bloom'].map((label,i)=>'<label>'+label+(obj.frames[i]?' ✓':'')+'<input type=file accept="image/png,image/webp,image/jpeg" onchange="plantArt(this,'+i+')"></label>'+ (obj.frames[i]?btn('Reset '+label,'obj.frames['+i+']=&quot;&quot;;ui()'):'')).join('')+
  '<hr>'+field('Effect','benefit',benefits)+field('Amount','power',null,1,999)+field('Auto use','trigger',triggers)+field('HP %','threshold',null,1,100)+field('Element','element',w.types)+field('Stat','statIndex',farmStats)+field('Turns','turns',null,1,30)+
- field('Sale value','price')+field('Craft into','recipe',['Field tonic','Remedy','Revival bud'])+field('Units needed','cost',null,1,99)+'<p>'+esc(cropInfo(obj))+'</p>'
+  field('Sale value','price')+field('Craft into','recipe',['Field tonic','Remedy','Revival bud'])+field('Units needed','cost',null,1,99)+field('Craft flag','craftFlag')+'<p>Making this recipe sets the flag for dialogue and quests.</p><p>'+esc(cropInfo(obj))+'</p>'
 }
 async function plantArt(input,i){
  const p=obj,file=input.files[0]
@@ -1859,6 +1859,7 @@ function farmUse(i,k){
  if(k===3){
   if(id===[0,6,1][p.recipe]||bag[id]<p.cost)return
   bag[id]-=p.cost-1;bag[[0,6,1][p.recipe]]+=1+guardValue('batch')
+  if(p.craftFlag)hero.flags={...hero.flags,[p.craftFlag]:true}
  }
  bag[id]--;ui()
 }
@@ -2574,6 +2575,8 @@ async function finishRound({switching=false}={}){
   const offer=pendingOffer(battle,w,m)
   if(battle.trainer&&battle.offer==null)won[battle.trainer]=true
   const accepted=offer&&!hasFlag(offer.id)&&!meets(offer.e)&&!choiceLock(offer.e,offer.q,offer.id)
+  // Victory XP can evolve a party member. Resolve the offer against the team that fought.
+  const decision=accepted&&!offer.q.nextGoal?storyPlan(offer.e,offer.q,offer.id):null
   const bonus=battle.eventReward?grant(battle.eventReward.e,battle.eventReward.id):''
   let reward=gain(pet(),(battle.trainer?w.balance.duelXP:10)+2*(battle.lv-1))
   if(battle.trainer||Math.random()<.45){
@@ -2582,7 +2585,7 @@ async function finishRound({switching=false}={}){
   }
   if(battle.trainer||Math.random()<.4){const item=loot(-1);if(item)reward+=' · '+item}
   reward+=train(battle.trainer?w.balance.trainerXP:10);battle=null
-  if(accepted)commitAnswer(offer.e,offer.id,offer.index,'Victory! '+reward)
+  if(accepted)commitAnswer(offer.e,offer.id,offer.index,'Victory! '+reward,decision)
   else say('Victory! '+reward+' '+bonus+(offer?' Return to the challenger to try again.':''))
  }
 }
@@ -3178,7 +3181,14 @@ function coastTemplate(world,origin,anchor,afterRoutes=null){
   '~~~++++++~~~~.=.~~~++++++~~~~',
   '~~~~~~~~~~~~~~=~~~~~~~~~~~~~~'
  ],{'~':[3,-1],'+':[8,-1],'=':[1,-1],'.':[0,-1]})
- add(town,6,15,'NPC','Nell • At low tide I walk the western nets. At high tide the nets walk me.',{outfit:'Scout'})
+ add(town,6,15,'NPC','Nell • At low tide I walk the nets. Today a little shell tore its foot on one. Can you make a Sunberry tonic?',{
+  outfit:'Scout',flag:'netRescue',after:'Nell • Look for tiny tracks in the sand. Our patient went home on two good feet.',
+  choices:[
+   {label:'I’ll mix one',flag:'netAid',reward:0,nextGoal:'Nell • Make a Field tonic from two Sunberries in Bag. Bring one tonic to the west nets.'},
+   {label:'Hand over a tonic',needs:'sunTonic',locked:'Mix two Sunberries in Bag first.',requireItem:1,consume:true,give:2,amount:1,reward:5,reply:'Nell • It’s walking! Keep this Revival bud. I’ll mend the net.'},
+   {label:'Find Sunberries',retry:true,reward:0,reply:'Nell • Try the garden bed in your Fernvale cottage. Take a walk while the berries grow.'}
+  ]
+ })
  add(town,23,15,'NPC','Captain Senn • Starfall is three leagues away. Four if the lighthouse goes dark.',{outfit:'Skipper'})
  for(const x of [6,21])paint(town,x,16,8)
  const shellId=world.forms.findIndex(z=>z.formKey==='coast-shellwake')
@@ -4407,10 +4417,33 @@ function eventAt(i,moved=hero?.blocks?.[m]){
  return e?.kind==='Boulder'&&moved[i]!=null?null:e
 }
 function hasFlag(k){return !k||hero.flags?.[k]===true}
+function validCompanion(c,world){
+ return c===undefined||!!c&&typeof c.history==='boolean'&&typeof c.key==='string'&&
+  world.forms.some(f=>f.formKey===c.key)&&Object.keys(c).every(k=>k==='key'||k==='history')
+}
+function companionLock(rule){
+ if(!rule)return ''
+ const form=w.forms.find(f=>f.formKey===rule.key)
+ if(!form)return 'Choose a valid form in Creator.'
+ const matches=a=>w.forms[a.id]?.formKey===rule.key||rule.history&&a.lineage?.includes(rule.key)
+ if(party.some(matches))return ''
+ const waiting=reserves.find(matches)
+ if(waiting)return 'Move '+w.forms[waiting.id].name+' from reserves into Team.'
+ return 'Bring '+form.name+(rule.history?' or a monster evolved from it':'')+' in your team.'
+}
+function companionFields(q,ref,label){
+ const c=q.companion
+ const selected=c?w.forms.findIndex(z=>z.formKey===c.key)+1:0
+ const change='if(+this.value){'+ref+'.companion={key:w.forms[+this.value-1].formKey,history:false}}else{delete '+ref+'.companion}ui()'
+ return '<label>'+label+sel(['Any team',...w.forms],selected,change)+'</label>'+
+  (c?'<label>Include past forms<input type=checkbox '+(c.history?'checked':'')+' onchange="'+ref+'.companion.history=this.checked"></label><p>'+esc(w.forms[selected-1]?.name||'Missing form')+' must be in the active three. Include past forms to count a teammate that evolved from it.</p>':'')
+}
 function meets(e){
  if(['Gate','Task'].includes(e.kind)&&hasFlag(e.needs)&&e.alsoNeeds&&!hasFlag(e.alsoNeeds))return e.secondLock||'Requires '+e.alsoNeeds
  if(!hasFlag(e.needs))return e.locked||e.kind==='Task'&&e.text||'Requires '+e.needs
  if(e.ability&&!hero.abilities?.includes(e.ability))return e.locked||'Learn '+e.ability+' first.'
+ const missing=companionLock(e.companion)
+ if(missing)return e.locked||missing
  if(e.requireItem>0&&!(bag[e.requireItem-1]>0))return 'Bring '+goods()[e.requireItem-1].name+'.'
  if((e.minLevel||1)>(hero.level||1))return 'Trainer level '+e.minLevel+' required.'
  return ''
@@ -4515,9 +4548,36 @@ function stoneFields(q,ref){
 }
 function itemRef(value){return Number.isInteger(value)&&value>=0&&value<=stockDefaults.length}
 function rewardSize(n){return Number.isInteger(n)&&n>=1&&n<=99}
+// Intermediate answers use the same persistent flags as other event conditions.
+function stageIssue(e){
+ const stages=e.choices.filter(q=>q.nextGoal)
+ if(!stages.length)return ''
+ const edges=new Map()
+ for(const q of stages){
+  if(q.retry||!q.nextGoal.trim()||!q.flag?.trim()||q.flag!==q.flag.trim()||q.flag==='__proto__'||/^\d+:\d+$/.test(q.flag))return 'Give each stage a branch flag and a next objective.'
+  if(q.flag===e.flag||edges.has(q.flag))return 'Use distinct stage and completion flags.'
+  edges.set(q.flag,q.needs)
+ }
+ for(const start of edges.keys()){
+  const seen=new Set()
+  for(let f=start;edges.has(f);f=edges.get(f)){
+   if(seen.has(f))return 'Stage flags cannot require each other in a loop.'
+   seen.add(f)
+  }
+ }
+ return ''
+}
+function currentGoal(e){
+ const done=e.choices?.filter(q=>q.nextGoal&&q.flag&&hasFlag(q.flag))
+ if(!done?.length)return
+ const prior=new Set(done.map(q=>q.needs))
+ return done.reverse().find(q=>!prior.has(q.flag))?.nextGoal
+}
 function validAnswer(q,world){
  if(!q||typeof q.label!=='string'||!Number.isInteger(q.reward)||q.reward<0||q.reward>9999)return false
  return Object.entries(q).every(([k,v])=>{
+  if(k==='nextGoal')return typeof v==='string'&&(!v||!q.retry)
+  if(k==='companion')return validCompanion(v,world)
   if(k==='duel')return !q.retry&&v&&Number.isInteger(v.enemy)&&!!world.forms[v.enemy]&&Number.isInteger(v.level)&&v.level>=0&&v.level<=99&&Object.keys(v).every(k=>k==='enemy'||k==='level')
   if(k==='reward')return true
   if(k==='retry'||k==='consume')return typeof v==='boolean'
@@ -4572,7 +4632,9 @@ function travelFields(q,ref){
   axis('Arrival column','x',r.width-1)+axis('Arrival row','y',r.height-1)+
   '<p>Travel happens after all steps. Coordinates start at zero.</p>'
 }
-function validStep(q,region,world){
+function validStep(step,region,world){
+ if(!step||!validCompanion(step.companion,world))return false
+ const {companion,...q}=step
  if(q?.op==='Travel')return validDestination(q,world)&&
   Object.keys(q).every(k=>['op','target','x','y'].includes(k)||['needs','ability'].includes(k)&&typeof q[k]==='string')
  if(q?.op==='Move boulder')return Number.isInteger(q.rock)&&region.events[q.rock]?.kind==='Boulder'&&
@@ -4587,11 +4649,13 @@ function validStep(q,region,world){
 // Check a whole sequence before spending the player's items or committing a decision.
 function storyPlan(e,answer,id=conversation.id){
  let trip=null
- const plan=[],blocks={...hero.blocks?.[m]},skills=new Set(hero.abilities||[])
+ const plan=[],steps=[],blocks={...hero.blocks?.[m]},skills=new Set(hero.abilities||[])
  const flags=new Set([answer.flag,e.flag,id])
  if(e.teach)skills.add(e.teach)
  for(const step of e.steps||[]){
+  if(companionLock(step.companion))continue
   if(step.needs&&!flags.has(step.needs)&&!hasFlag(step.needs)||step.ability&&!skills.has(step.ability))continue
+  steps.push(step)
   if(step.op==='Set flag')flags.add(step.value)
   if(step.op==='Teach skill')skills.add(step.value)
   if(step.op==='Travel')trip=step
@@ -4603,12 +4667,12 @@ function storyPlan(e,answer,id=conversation.id){
   plan.push([step.rock,to])
  }
  const dest=trip?landing(trip,trip.target===m?blocks:undefined):null
- return {moves:plan,trip,dest}
+ return {moves:plan,trip,dest,steps}
 }
-function storySteps(e,returning=false){
+function storySteps(e,returning=false,planned=null){
  const lines=[]
- for(const q of e.steps||[]){
-  if((q.op==='On return')!==returning||meets(q))continue
+ for(const q of planned??e.steps??[]){
+  if((q.op==='On return')!==returning||(!planned&&meets(q)))continue
   if(q.op==='Give item'){lines.push(grant(q));continue}
   if(!q.value)continue
   if(q.op==='Set flag')grant({flag:q.value})
@@ -4619,17 +4683,17 @@ function storySteps(e,returning=false){
  return lines.filter(Boolean).join(' · ')
 }
 function setStoryOp(i,op){
- const {needs='',ability=''}=obj.steps[i]
+ const {needs='',ability='',companion}=obj.steps[i]
  if(op==='Travel'){
   if(obj.steps.some((s,j)=>j!==i&&s.op==='Travel')){ui();say('Use one Travel step per conversation.');return}
-  obj.steps[i]={op,needs,ability,target:m,x:0,y:0};ui();return
+  obj.steps[i]={op,needs,ability,companion,target:m,x:0,y:0};ui();return
  }
  if(op==='Move boulder'){
   const rock=stoneSources()[0]
   if(rock==null){ui();say('Place a Boulder event on this map first.');return}
-  obj.steps[i]={op,needs,ability,rock,direction:'North'};ui();return
+  obj.steps[i]={op,needs,ability,companion,rock,direction:'North'};ui();return
  }
- obj.steps[i]={op,needs,ability,...(op==='Give item'?{give:1,amount:1}:{value:op==='Award coins'?'0':''})}
+ obj.steps[i]={op,needs,ability,companion,...(op==='Give item'?{give:1,amount:1}:{value:op==='Award coins'?'0':''})}
  ui()
 }
 function itemRewardFields(q,ref,branch){
@@ -4649,7 +4713,7 @@ function stepEditor(e){
   const ref='obj.steps['+i+']'
   const input=(label,key)=>'<label>'+label+'<input value="'+esc(q[key]||'')+'" onchange="'+ref+'.'+key+'=this.value"></label>'
   return '<hr><small>STEP '+(i+1)+'</small><label>Effect<select aria-label="Effect" onchange="setStoryOp('+i+',this.value)">'+storyOps.map(op=>'<option '+(q.op===op?'selected':'')+'>'+op+'</option>').join('')+'</select></label>'+
-   input('If flag','needs')+input('If skill','ability')+
+   input('If flag','needs')+input('If skill','ability')+companionFields(q,ref,'If teammate')+
    (q.op==='Travel'?travelFields(q,ref):q.op==='Move boulder'?stoneFields(q,ref):q.op==='Give item'?itemRewardFields(q,ref,false):q.op==='Award coins'?'<label>Coin amount<input type="number" min="0" max="9999" value="'+esc(q.value)+'" onchange="'+ref+'.value=String(Math.min(9999,Math.max(0,Math.floor(+this.value)||0)));ui()"></label>':input({'Set flag':'New flag','Teach skill':'New skill','Say':'Message','On return':'Return line'}[q.op],'value'))+
    (i?btn('Move earlier','obj.steps.splice('+(i-1)+',0,obj.steps.splice('+i+',1)[0]);ui()'):'')+btn('Delete step','obj.steps.splice('+i+',1);ui()')
  }).join('')
@@ -4674,9 +4738,14 @@ function conversationLine(text){
   words.map((word,i)=>'<span aria-hidden="true" style="--delay:'+Math.round(i*gap)+'ms">'+esc(word)+'</span>').join('')+'</h2>'
 }
 function choiceLock(e,q,id=conversation.id){
+ if(!q.locked&&q.needs&&!hasFlag(q.needs)){
+  const previous=e.choices.find(a=>a.nextGoal&&a.flag===q.needs)
+  if(previous)return 'First choose “'+previous.label+'”.'
+ }
  if(q.retry)return meets({...q,requireItem:0})
  const reason=meets(q)
  if(reason)return reason
+ if(q.nextGoal)return stageIssue(e)||(hasFlag(q.flag)?'Stage complete.':'')
  if(q.consume&&q.requireItem&&e.consume&&e.requireItem===q.requireItem&&bag[q.requireItem-1]<2)return 'Bring 2 '+goods()[q.requireItem-1].name+'.'
  const plan=storyPlan(e,q,id)
  if(!plan)return 'Boulder blocked. Clear its path first.'
@@ -4686,9 +4755,10 @@ function choiceLock(e,q,id=conversation.id){
 function choicePanel(){
  if(conversation.finished)return endingPanel(conversation)
  const {e}=conversation
- return '<section class="card fieldPause dialogue'+(pos%map().width>=map().width/2?' leftSide':'')+'"><small>CONVERSATION</small>'+conversationLine(e.text)+e.choices.map((q,i)=>{
+ return '<section class="card fieldPause dialogue'+(pos%map().width>=map().width/2?' leftSide':'')+'"><small>CONVERSATION</small>'+conversationLine(currentGoal(e)||e.text)+e.choices.map((q,i)=>{
+  if(q.nextGoal&&q.flag&&hasFlag(q.flag))return ''
   const reason=choiceLock(e,q)
-  const cost=[e,q].filter(a=>!q.retry&&a.consume&&a.requireItem).map(a=>goods()[a.requireItem-1].name)
+  const cost=(q.nextGoal?[q]:[e,q]).filter(a=>!q.retry&&a.consume&&a.requireItem).map(a=>goods()[a.requireItem-1].name)
   const duel=q.duel?'Duel · '+w.forms[q.duel.enemy].name+' Lv '+(q.duel.level||pet().lv):''
   const note=reason||[duel,cost.length?'Spend '+cost.join(' + ')+(duel?' on victory':''):''].filter(Boolean).join(' · ')
   return '<p><button '+(reason?'disabled':'onclick="answerChoice('+i+')"')+'>'+esc(q.label)+'</button>'+(note?' '+esc(note):'')+'</p>'
@@ -4722,17 +4792,23 @@ function reservedForDuel(i){
  if(battle?.offer==null)return 0
  const pending=pendingOffer(battle,w,m)
  if(!pending)return 0
- const costs=[pending.e,pending.q].filter(q=>q.requireItem===i+1)
+ const costs=(pending.q.nextGoal?[pending.q]:[pending.e,pending.q]).filter(q=>q.requireItem===i+1)
  return costs.length?Math.max(1,costs.filter(q=>q.consume).length):0
 }
-function commitAnswer(e,id,index,victory=''){
+function commitAnswer(e,id,index,victory='',decision=null){
  const q=e.choices[index]
- const {moves,trip,dest}=storyPlan(e,q,id)
+ if(q.nextGoal){
+  const bonus=grant(q,id)
+  resumeGame()
+  say([q.reply,bonus,q.nextGoal,victory].filter(Boolean).join(' · '))
+  return
+ }
+ const {moves,trip,dest,steps}=decision??storyPlan(e,q,id)
  moveStones(moves)
  const bonus=grant(q,id),common=grant(e,id)
  hero.flags[id]=true
  ;(hero.answers??={})[id]=index
- const outcome=[moves.length?'Stone moved.':'',storySteps(e)].filter(Boolean).join(' · ')
+ const outcome=[moves.length?'Stone moved.':'',storySteps(e,false,steps)].filter(Boolean).join(' · ')
  if(trip){
   arrive(trip,dest)
   roam=null;pushFx=null;fieldPatrol();grow()
@@ -4753,13 +4829,22 @@ function duelFields(q,i){
   '<p>Level 0 matches the lead monster. Only victory spends items and completes this answer. Defeat allows another try.</p>'
  return h
 }
+function addFollowup(i){
+ const q=obj.choices[i],issue=stageIssue(obj)
+ if(issue||!q.nextGoal){say(issue||'Set a branch flag and next objective first.');return}
+ obj.choices.push({label:'New answer',reply:'',reward:0,needs:q.flag})
+ ui()
+ const box=document.querySelectorAll('[data-answer]')
+ box[box.length-1]?.select()
+}
 function choiceEditor(e){
  const list=e.choices||[]
  return '<section class=card><h3>Dialogue choices</h3>'+list.map((q,i)=>{
-  const input=(label,k,type='text')=>'<label>'+label+'<input type="'+type+'" min="0" max="9999" value="'+esc(q[k]??'')+'" onchange="obj.choices['+i+'].'+k+'='+(type==='number'?'Math.max(0,Math.min(9999,Math.floor(+this.value)))':'this.value')+'"></label>'
-  const hint='<label>Hint only · allow retry<input type=checkbox '+(q.retry?'checked':'')+' onchange="obj.choices['+i+'].retry=this.checked;if(this.checked)delete obj.choices['+i+'].duel;ui()"></label>'
-  return '<hr><small>OPTION '+(i+1)+'</small>'+input('Answer','label')+input('Requires flag','needs')+input('Requires skill','ability')+input('Flag or skill hint','locked')+input('Reply','reply')+hint+(q.retry?'<p>Shows the reply without spending items, setting flags or awarding rewards.</p>':duelFields(q,i)+input('Branch flag','flag')+input('Branch coins','reward','number')+itemRewardFields(q,'obj.choices['+i+']',true))+btn('Remove option','obj.choices.splice('+i+',1);ui()')
- }).join('')+btn('Add option',"(obj.choices??=[]).push({label:'New answer',reply:'',reward:0});ui()")+(list.length?'<p>One decision per adventure. The selected branch and common rewards apply together.</p>':'')+'</section>'
+  const input=(label,k,type='text')=>'<label>'+label+'<input '+(k==='label'?'data-answer ':'')+'type="'+type+'" min="0" max="9999" value="'+esc(q[k]??'')+'" onchange="obj.choices['+i+'].'+k+'='+(type==='number'?'Math.max(0,Math.min(9999,Math.floor(+this.value)))':'this.value')+'"></label>'
+  const hint='<label>Hint only · allow retry<input type=checkbox '+(q.retry?'checked':'')+' onchange="obj.choices['+i+'].retry=this.checked;if(this.checked){delete obj.choices['+i+'].duel;delete obj.choices['+i+'].nextGoal}ui()"></label>'
+  const stage=input('Branch flag','flag')+input('Next objective','nextGoal')+btn('Add follow-up','addFollowup('+i+')')
+  return '<hr><small>OPTION '+(i+1)+'</small>'+input('Answer','label')+input('Requires flag','needs')+input('Requires skill','ability')+companionFields(q,'obj.choices['+i+']','Branch teammate')+input('Flag or skill hint','locked')+input('Reply','reply')+hint+(q.retry?'<p>Shows the reply without spending items, setting flags or awarding rewards.</p>':duelFields(q,i)+stage+input('Branch coins','reward','number')+itemRewardFields(q,'obj.choices['+i+']',true))+btn('Remove option','obj.choices.splice('+i+',1);ui()')
+ }).join('')+btn('Add option',"(obj.choices??=[]).push({label:'New answer',reply:'',reward:0});ui()")+(list.length?'<p>For a one-time stage, set a unique Branch flag and Next objective. Put that flag in Requires flag on the next answer. Order stages from first to last. Only the branch pays out at each stage. Leave Next objective blank on a final answer to run common rewards and story steps.</p>'+esc(stageIssue(e)):'')+'</section>'
 }
 function taskLine(e,line){
  return e.kind==='Task'&&e.remarkFlag&&hasFlag(e.remarkFlag)&&e.remark?line+' '+e.remark:line
@@ -4801,7 +4886,7 @@ function eventEditor(e){
  const toggle=(label,k)=>'<label>'+label+'<input type=checkbox '+(e[k]?'checked':'')+' onchange="obj.'+k+'=this.checked;ui()"></label>'
  const list=['None',...goods().map(a=>a.name)]
  let h='<section class=card><small>WHEN YOU APPROACH · '+cell%map().width+', '+Math.floor(cell/map().width)+'</small>'+field('Action','kind',eventKinds)+field('Dialogue','text')+field('Objective','objective')+field('Sequence','rank')+'</section>'
- h+='<details class=card open><summary>Requirements</summary>'+field('Quest flag','needs')+field('Ability','ability')+field('Trainer level','minLevel',null,1,999)+field('Bring','requireItem',list)+field('If locked','locked')+field('Remove on flag','vanish')+field('Cover tile','cover',['Default',...w.tiles.map(a=>a.name)])+toggle('Broken crossing artwork','barrier')+'</details>'
+ h+='<details class=card open><summary>Requirements</summary>'+field('Quest flag','needs')+field('Ability','ability')+companionFields(e,'obj','Required teammate')+field('Trainer level','minLevel',null,1,999)+field('Bring','requireItem',list)+field('If locked','locked')+field('Remove on flag','vanish')+field('Cover tile','cover',['Default',...w.tiles.map(a=>a.name)])+toggle('Broken crossing artwork','barrier')+'</details>'
  if(['Gate','Task'].includes(e.kind)){
   e.alsoNeeds??='';e.secondLock??=''
   h+='<section class=card>'+field('Also requires flag','alsoNeeds')+field('Second lock message','secondLock')+'</section>'
@@ -7316,6 +7401,7 @@ function orchardWelcome(r){
 }
 coastTemplate(w,0,9,()=>orchardWelcome(w.maps[0]))
 w.plants[0].harvestFlag='sunberryPicked'
+w.plants[0].craftFlag='sunTonic'
 w.plants[0].harvestNote='A bell rings south of the cottage.'
 w.plants[3].harvestFlag='clearleafPicked'
 w.plants[3].harvestNote='A pink flower stirs at the lily dock east of Reedwater’s wheel.'
@@ -8546,8 +8632,10 @@ function readProject(data){
    if(Array.isArray(e.choices))for(const q of e.choices){
     if(q&&typeof q==='object'&&!Array.isArray(q)&&!Object.hasOwn(q,'reward'))q.reward=0
    }
+   if(!validCompanion(e.companion,a))throw Error('Invalid required teammate')
    if(e.points!=null&&(!Number.isInteger(e.points)||e.points<0||e.points>8))throw Error('Invalid quest reward')
    if(e.choices!=null&&(!Array.isArray(e.choices)||!e.choices.every(q=>validAnswer(q,a))))throw Error('Invalid dialogue option')
+   if(e.choices&&stageIssue(e))throw Error('Invalid quest stage: '+stageIssue(e))
    if(e.cover!=null&&!valid(e.cover,a.tiles.length+1))throw Error('Invalid event cover tile')
    if(e.kind==='Gate'){
     const dest=a.maps[e.target]
@@ -8580,15 +8668,22 @@ $('file').onchange=async e=>{
 const pet=()=>party[active],max=a=>w.forms[a.id].hp+4*(a.lv-1)
 let journal=''
 function questBook(){
+ const errands=[]
+ for(const [index,r] of w.maps.entries())for(const [i,e] of Object.entries(r.events)){
+  if(e.kind!=='NPC'||e.objective||hasFlag(index+':'+i))continue
+  const goal=currentGoal(e)
+  if(goal)errands.push('<p>'+esc(goal)+'<br><b>'+esc(r.name)+' · '+i%r.width+', '+Math.floor(i/r.width)+'</b></p>')
+ }
+ const side=errands.length?'<section class=card><small>LOCAL REQUESTS</small>'+errands.join('')+'</section>':''
  const list=w.maps.flatMap((r,index)=>Object.entries(r.events).filter(([,e])=>e.objective).map(([i,e])=>({e,r,i,index}))).sort((a,b)=>a.e.rank-b.e.rank)
- if(!list.length)return ''
+ if(!list.length)return side
  let current=false
  return '<section class=card><small>FIELD JOURNAL</small>'+list.map(({e,r,i,index})=>{
   const done=e.flag?hasFlag(e.flag):hero.flags?.[index+':'+i]||won[index+'-'+i]
   if(!done&&current)return ''
   if(!done)current=true
-  return '<p>'+(done?'✓ ':'➤ ')+esc(e.objective)+(done?'':'<br><b>'+esc(r.name)+' · '+i%r.width+', '+Math.floor(i/r.width)+'</b>')+'</p>'
- }).join('')+(!current?'<strong>All objectives complete</strong>':'')+'</section>'
+  return '<p>'+(done?'✓ ':'➤ ')+esc(!done&&currentGoal(e)||e.objective)+(done?'':'<br><b>'+esc(r.name)+' · '+i%r.width+', '+Math.floor(i/r.width)+'</b>')+'</p>'
+ }).join('')+(!current?'<strong>All objectives complete</strong>':'')+'</section>'+side
 }
 function chartEditor(){
  const ref=map().chart
@@ -8682,11 +8777,11 @@ function startPanel(){
  if(playing)return fieldMenuPage()
  const a=run?.party[run.active]
  const title=playing?'Adventure paused':'Wildforge'
- let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F23-a1 · 2027-01-01')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
+ let h='<div class=start><small>'+(playing?'PAUSED':'Alpha preview · Meridian Saga · F26-a1 · 2027-01-01')+'</small><canvas id=hero width=24 height=24></canvas><h2>'+title+'</h2>'
  if(a&&!playing){
   h+='<div class=slot><b>'+esc(w.maps[run.m].name)+'</b> · '+(run.trial?'In trial':run.battle?'In battle':run.deep?esc(run.deep.site?.name||'Lantern Deep')+' · '+run.deep.depth:'Exploring')+'<br>'+esc(w.forms[a.id].name)+' · Lv '+a.lv+' · '+run.party.length+' in team<br><span>'+new Date(run.updated).toLocaleString()+'</span></div>'
  }else if(!playing)h+='<p>'+esc(map().name)+' · '+w.maps.length+' regions</p>'
- if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F23-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
+ if(location.protocol==='https:'||location.protocol==='http:')h+='<a style="color:#89e5d8;font-size:14px" href="preview.html'+(/^\?v=[a-f0-9]+$/i.test(location.search)?location.search:'')+'" download="Wildforge-F26-a1.html">Download offline preview</a><span style="font-size:13px;color:#dcebdc">Test build · Separate local save · Back up before updates</span>'
  h+=btn(playing?'Resume':run?'▶ Continue':'▶ Start adventure','resumeGame()',true)
  h+=btn('Controls','draft=copyKeys(bindings);menuView()')+btn('World creator','mode(false)')
  if(run)h+=btn('New adventure','restartGame()')
