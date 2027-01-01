@@ -2,9 +2,15 @@
 
 **[Play current stable v10 — Five Sanctuaries](https://sedna11infinity.github.io/Wildforge/?v=d5bbbd81aeda48933fca)**
 
-**[Play current alpha — F26-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=4dc9a0b9342765439ff2)**
+**[Play current alpha — F28-a1 (separate saves)](https://sedna11infinity.github.io/Wildforge/preview.html?v=c19da4ef27c3b6378d90)**
 
-**Alpha F26 • Familiar faces**
+**Alpha F28 • The fog whistle**
+
+In **World creator → Events**, add a greeting to an NPC. Combine a flag, skill, item or teammate requirement and use **Raise priority** to put specific lines first. The first matching greeting plays without spending items. Otherwise the current objective or original dialogue appears.
+
+Back up your alpha save before starting fresh. Find Pip just inside Spindle Market in Brindle Quay. Repair Ivo’s ferry bell, catch Driftpup on the east pier and bring it into your active three from Team. Pip recognizes an evolved Galeskip too, with an extra gift for it.
+
+**Familiar faces**
 
 In **World creator → Events**, set **Required teammate** for an interaction, **Branch teammate** for a dialogue answer or **If teammate** on a story step. Only the three active slots count. Choose **Include past forms** to recognize a monster that evolved from the selected form. Duel outcomes use the team that fought, before victory XP changes anyone’s form.
 
@@ -88,7 +94,7 @@ Start a fresh adventure in a separate browser profile to explore the new site. C
 
 **The Last Flight • Story campaign**
 
-The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F26-a1 alpha keeps its own saves and controls.
+The Last Flight takes the Meridian story through two endings across 24 maps. Start a fresh adventure in a separate browser profile to keep earlier worlds intact. **Continue** preserves your saved maps. For offline play, download [index.html](https://github.com/sedna11infinity/Wildforge/raw/refs/heads/main/index.html) and open it locally. The F28-a1 alpha keeps its own saves and controls.
 
 **What to try in v10**
 
